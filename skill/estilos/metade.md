@@ -27,7 +27,7 @@ Clique nos cartões, teclado na digitação, notificação na mensagem, whoosh e
 
 ## Como montar
 
-1. Corte normal e o recorte da pessoa (`recortar`, demora no processador).
+1. Corte normal e o recorte da pessoa (`recortar`: uns 2 min por minuto de vídeo com placa NVIDIA, bem mais no processador).
 2. Uma animação de painel para o vídeo inteiro, posta primeiro, e uma animação por cena. O `mm-palco.html` dos exemplos só muda a altura do painel (meio, cheia, fora); a prancheta que anda de estação em estação, como uma câmera, você cria para o vídeo. A base dos cartões é o `mm-base.css`, incluída dentro do `<style>` de cada cena, com a cena envolvida num `<div class="mm">`. Veja `mm-titulo.html`.
 3. No `roteiro.json`: `"recorte"`, `"cabeca_por_cima": true`, camadas `zoom` com `"y": 170` e `"dura": .42` para o vídeo descer junto com a entrada do painel, e em cada animação `"legenda_y"` (e `"legenda_classe": "leg-clara"` em fundo claro).
    - **O painel e as cenas dentro dele levam `"atras": true`**: é isso que os põe entre o vídeo e o recorte, para a cabeça passar por cima. Sem ele, o painel cobre a cabeça.

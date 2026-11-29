@@ -37,7 +37,7 @@ Clique em cada palavra que entra, whoosh nas etiquetas e nos quadros, batida gra
 ## Como montar
 
 1. Corte normal (`tentativas` se houver repetições, `transcrever`, `cortar`).
-2. `python .ferramenta/sistema/editar.py recortar PASTA/corte/base.mp4 --saida PROJETO_FONTE/recorte.webm`. Demora uns 15 a 20 minutos para 80 s de vídeo: avise a pessoa antes e vá criando as animações enquanto roda.
+2. `python .ferramenta/sistema/editar.py recortar PASTA/corte/base.mp4 --saida PROJETO_FONTE/recorte.webm`. Com placa NVIDIA, uns 2 minutos para 1 minuto de vídeo; no processador, uns 15 a 20 minutos para 80 s. Avise a pessoa antes e vá criando as animações enquanto roda.
 3. No `roteiro.json`: `"recorte": "recorte.webm"`, `"atras": true` nas camadas da parede, camadas `zoom`, e `"legenda": {"classe": "leg-grande", "x": 0, "largura": 1080, "y": 1250, "destaques": [...]}`.
 4. `montar`, olhar os quadros, `parede`, `renderizar`, `escutar`, `finalizar`.
 
