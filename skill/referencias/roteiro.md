@@ -2,6 +2,8 @@
 
 A pessoa chega com a ideia do vídeo: o assunto, o que quer contar, às vezes um rascunho. A IA transforma isso num roteiro que prende, sugere o estilo da edição e só depois vem a gravação ou a voz. **Achar a ideia é da pessoa:** se ela chegar sem nenhuma, pergunte do que ela entende, o que o público dela pergunta e o que deu certo no perfil dela, e deixe que ela escolha.
 
+**Se a pasta da pessoa tem o `viral-ia/`** (a busca de assuntos), os assuntos que ela escolheu estão lá: `python viral-ia/sistema/assuntos.py listar Escolhido` mostra a lista, e o `viral-ia/dados/assuntos.json` traz por que o original deu certo, o que modelar, o ângulo e o gancho. O nicho, o público e o que ela vende estão em `viral-ia/dados/ficha.json`: não pergunte de novo. **Quem escreve o roteiro é este guia, e não o do `viral-ia`:** um só por pasta, para as correções dela não ficarem divididas. Com o roteiro aprovado, rode `python viral-ia/sistema/assuntos.py status ID Usado`.
+
 ## Uma frase basta
 
 A pessoa pode mandar só uma frase ("quero um vídeo sobre por que o limite do Claude acaba rápido") e você escreve o roteiro inteiro. **Não devolva um questionário.** Decida você o ângulo, o gancho, a duração, o estilo, o tom e o pedido final, e mostre tudo pronto no roteiro ("O que entregar à pessoa", abaixo): é mais fácil para ela corrigir um roteiro do que responder perguntas.
