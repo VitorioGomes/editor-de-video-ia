@@ -4,6 +4,8 @@
 //   node scripts/quadros.mjs 0 --vitrine lupa       (a peça sozinha, na vitrine)
 //   node scripts/quadros.mjs 1.2,3.5 --guias        (com as faixas do enquadramento: laterais, topo, olhos, selo e legenda;
 //                                                    sai em 1080 x 1920, o tamanho cheio)
+//   node scripts/quadros.mjs 4.2 --post '{"ao":false}'  (sem um efeito: ao, ink, lens, bloom, grade; para achar
+//                                                    de onde vem um defeito)
 // A primeira montagem leva uns 30 s; cada quadro, de 2 a 8 s.
 import fs from "node:fs";
 import path from "node:path";
@@ -20,7 +22,7 @@ fs.mkdirSync(pasta, { recursive: true });
 const serveUrl = await montar();
 const { renderStill, selectComposition } = await import("@remotion/renderer");
 const id = a.vitrine ? "Vitrine" : "Curta";
-const inputProps = a.vitrine ? { peca: a.vitrine } : a.guias ? { guias: true } : {};
+const inputProps = { ...(a.vitrine ? { peca: a.vitrine } : a.guias ? { guias: true } : {}), ...(a.post ? { post: JSON.parse(a.post) } : {}) };
 const composition = await selectComposition({ serveUrl, id, browserExecutable, chromiumOptions, inputProps, logLevel: "error" });
 for (const t of tempos) {
   const t0 = Date.now();

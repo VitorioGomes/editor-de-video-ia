@@ -22,7 +22,7 @@ import cfg from "../gerado/config.json";
 export type Contexto = { kit: Kit; mundo: Mundo; root: THREE.Group; gl: THREE.WebGLRenderer };
 /** `luz`: "frente" (padrão: a principal de três quartos pela frente do assunto), "contra" (o sol do look, para plano aberto)
  *  ou "lado" (close de rosto: a principal quente de lado, com sombra no outro lado do rosto) */
-export type Pose = { cam: Cam; foco: V3 | null; cInf: number; luz?: "frente" | "contra" | "lado" };
+export type Pose = { cam: Cam; foco: V3 | null; cInf: number; luz?: "frente" | "contra" | "lado"; luzDe?: V3 };
 /**
  * `contorno`: opções do traço (InkPass) por cima do padrão, ou false para tirar. No Estilo Conversa, o traço fica
  * discreto e só na silhueta (`CONTORNO_DISCRETO`): o volume vem da luz e do material, como na referência.
@@ -30,7 +30,10 @@ export type Pose = { cam: Cam; foco: V3 | null; cInf: number; luz?: "frente" | "
  * `granulado`: a força do grão do tratamento de cor (0,012 no padrão) e se ele fica parado entre os quadros. À noite,
  *  com muita área escura, o grão que muda a cada quadro vira tremido: use { forca: 0.005, fixo: true }.
  */
-export type Cena = { look?: Look; construir: (c: Contexto) => void; posar: (f: number) => Pose; contorno?: Partial<InkOptions> | false; vinheta?: number; granulado?: { forca: number; fixo?: boolean } };
+export type Cena = { look?: Look; construir: (c: Contexto) => void; posar: (f: number) => Pose; contorno?: Partial<InkOptions> | false; vinheta?: number; granulado?: { forca: number; fixo?: boolean };
+  /** raio da oclusão de ambiente, em metros (padrão 1,5). No depósito, 1,5 desenhava uma faixa diagonal clara que andava
+   *  pelo chão e pelo corpo do Claude quando a câmera se movia (subagente, 2026-12-09); com 0,6 ela some. */
+  aoRaio?: number };
 /** traço fino, de espessura quase constante, só na silhueta (sem as linhas de dobra por dentro do corpo) */
 export const CONTORNO_DISCRETO: Partial<InkOptions> = { widthNear: 1.7, widthFar: 1.3, creaseScale: 0, concaveGain: 0, strength: 0.75, farOpacity: 0.6, color: "#1a1210" };
 
@@ -100,7 +103,7 @@ const Dentro: React.FC<{ kit: Kit; cena: Cena }> = ({ kit, cena }) => {
     const W = gl.domElement.width, H = gl.domElement.height;
     if (on.ao) {
       const ao = new N8AOPostPass(scene, cam, W, H);
-      Object.assign(ao.configuration, { aoRadius: 1.5, distanceFalloff: 0.9, intensity: 1.6, aoSamples: 16, denoiseSamples: 8, denoiseRadius: 10, gammaCorrection: false, halfRes: false, color: new THREE.Color("#2e2724") });
+      Object.assign(ao.configuration, { aoRadius: cena.aoRaio ?? 1.5, distanceFalloff: 0.9, intensity: 1.6, aoSamples: 16, denoiseSamples: 8, denoiseRadius: 10, gammaCorrection: false, halfRes: false, color: new THREE.Color("#2e2724") });
       // intensidade 1,6 e cor quase neutra: com 2,4 e roxo, o laranja do Claude virava tijolo nas sombras
       composer.addPass(ao);
     }
@@ -125,7 +128,7 @@ const Dentro: React.FC<{ kit: Kit; cena: Cena }> = ({ kit, cena }) => {
   if (cam.fov !== c.fov) { cam.fov = c.fov; cam.updateProjectionMatrix(); }
   cam.updateMatrixWorld();
   const foco = new THREE.Vector3(...(p.foco ?? c.look));
-  mundo.seguir(cam, foco, f, p.luz ?? "frente");
+  mundo.seguir(cam, foco, f, p.luz ?? "frente", p.luzDe ? new THREE.Vector3(...p.luzDe) : undefined);
   fx.grade.semente = cena.granulado?.fixo ? 0 : f;
   cam.getWorldDirection(fwd);
   fx.lens.focus = Math.max(0.3, tmp.copy(foco).sub(cam.position).dot(fwd));

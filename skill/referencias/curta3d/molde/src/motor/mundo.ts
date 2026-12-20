@@ -59,6 +59,26 @@ export const LOOKS: Record<string, Look> = {
     skyTop: "#dfe8f0", skyMid: "#e8eef2", horizon: "#f2f2ee", sunGlow: "#000000", fog: "#e2e6e6", fogNear: 25, fogFar: 140,
     sun: "#fff6ea", sunI: 2.6, sunDir: [-0.7, 0.55, 0.3], hemiSky: "#e6eef5", hemiGround: "#9a9080", hemiI: 1.0, env: 0.38, rim: 0.7, ladoCor: "#fff0d8",
   },
+  /** a oficina à noite: principal quente (a luminária), recorte azul da rua e o fundo mais escuro */
+  oficina: {
+    skyTop: "#0a0b12", skyMid: "#10131f", horizon: "#191a24", sunGlow: "#000000", fog: "#1b1916", fogNear: 14, fogFar: 60,
+    sun: "#ffdcb4", sunI: 1.7, sunDir: [0.4, 0.5, 0.75], hemiSky: "#5a5f78", hemiGround: "#2a2018", hemiI: 0.55, env: 0.22, rim: 1.4, ladoCor: "#ffc084", claudeProprio: 0.12,
+  },
+  /** o cartório no fim da tarde: principal creme, recorte dourado da janela e o fundo verde mais escuro que os dois */
+  cartorio: {
+    skyTop: "#2a2c24", skyMid: "#33352b", horizon: "#3d3c30", sunGlow: "#000000", fog: "#3a3a2e", fogNear: 14, fogFar: 70,
+    sun: "#ffe6c6", sunI: 1.75, sunDir: [0.4, 0.5, 0.75], hemiSky: "#8f9a86", hemiGround: "#3a2a1c", hemiI: 0.55, env: 0.22, rim: 1.2, ladoCor: "#ffca8e", claudeProprio: 0.08,
+  },
+  /** a escola de manhã: principal clara e neutra, recorte frio da janela e a parede petróleo mais escura que os dois */
+  escola: {
+    skyTop: "#26343a", skyMid: "#2f3f45", horizon: "#3c4a4c", sunGlow: "#000000", fog: "#33454b", fogNear: 14, fogFar: 70,
+    sun: "#fff1dc", sunI: 1.8, sunDir: [0.4, 0.5, 0.75], hemiSky: "#a3bcc6", hemiGround: "#4a3420", hemiI: 0.55, env: 0.22, rim: 1.2, ladoCor: "#ffddb0", claudeProprio: 0.08,
+  },
+  /** o consultório à noite: principal quase neutra, recorte frio do raio-x e a parede azul-lavanda mais escura que os dois */
+  consultorio: {
+    skyTop: "#1c2233", skyMid: "#262d40", horizon: "#31394c", sunGlow: "#000000", fog: "#2b3346", fogNear: 14, fogFar: 70,
+    sun: "#fff0dd", sunI: 1.8, sunDir: [0.4, 0.5, 0.75], hemiSky: "#98a6c2", hemiGround: "#3a3634", hemiI: 0.55, env: 0.22, rim: 1.2, ladoCor: "#ffddb8", claudeProprio: 0.08,
+  },
   /** estúdio: fundo infinito escuro em degradê, luz principal de estúdio e recorte forte (uma coisa no centro) */
   estudio: {
     skyTop: "#0b0e15", skyMid: "#121722", horizon: "#1d2433", sunGlow: "#000000", fog: "#141925", fogNear: 25, fogFar: 120,
@@ -122,11 +142,12 @@ export class Mundo {
    * `luz`: "frente" (três quartos pela frente), "contra" (o sol do look) ou "lado" (o close de rosto: a principal
    * quente bem de lado e mais baixa, com o outro lado do rosto na sombra, como o sol da referência).
    */
-  seguir(cam: THREE.Camera, foco: THREE.Vector3, f = 0, luz: "frente" | "contra" | "lado" = "frente") {
+  seguir(cam: THREE.Camera, foco: THREE.Vector3, f = 0, luz: "frente" | "contra" | "lado" = "frente", luzDe?: THREE.Vector3) {
     this.ceu.position.copy(cam.position);
     (this.ceu.material as THREE.ShaderMaterial).uniforms.quadro.value = f % 97;
-    // a direção da principal neste quadro
-    const v = new THREE.Vector3().subVectors(cam.position, foco).setY(0);
+    // a direção da principal sai de uma câmera fixa do plano (`luzDe`, quando a cena passa), não da câmera do quadro:
+    // assim a luz e as sombras não giram enquanto a câmera anda dentro do plano
+    const v = new THREE.Vector3().subVectors(luzDe ?? cam.position, foco).setY(0);
     this.sol.color.set(luz === "lado" ? this.look.ladoCor ?? this.look.sun : this.look.sun);
     this.sol.intensity = this.look.sunI * (luz === "lado" ? 1.8 : 1);
     // o recorte frio por trás separa o personagem do fundo escuro; no close, mais forte
@@ -146,7 +167,9 @@ export class Mundo {
     }
     this.rim.target.updateMatrixWorld();
     const dist = foco.distanceTo(cam.position);
-    const half = THREE.MathUtils.clamp(dist * 1.15, 6, 46);
+    // a área da sombra cobre bem mais que o quadro (no mínimo 44 m de lado), para peça alta perto, como as estantes do
+    // depósito, sempre ter sombra. Com 4096 px, ainda dá ~1 cm por texel.
+    const half = THREE.MathUtils.clamp(dist * 1.15, 22, 46);
     const sc = this.sol.shadow.camera;
     if (sc.right !== half) { sc.left = -half; sc.right = half; sc.top = half; sc.bottom = -half; sc.updateProjectionMatrix(); }
     const texel = (2 * half) / 4096;

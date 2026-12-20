@@ -69,6 +69,15 @@ def _limpa(p: str) -> str:
     return re.sub(r"[^\w%]", "", p.lower())
 
 
+def _bate(tela: str, regra: str) -> bool:
+    """Sigla da regra (IA, CRM) só bate escrita em maiúsculas: sem isso, o verbo "ia" ("o que ia pra edição")
+    virava a sigla na voz (2026-11-30)."""
+    r = re.sub(r"[^\w%]", "", regra)
+    if len(r) >= 2 and r.isupper():
+        return re.sub(r"[^\w%]", "", tela) == r
+    return _limpa(tela) == _limpa(regra)
+
+
 def para_voz(tela: list[str]) -> tuple[list[str], list[tuple[int, int]]]:
     """Troca as palavras do banco. A grafia da voz pode ter outro número de palavras ("QR code" vira "quê erre côudi"):
     mapa[i] diz quais palavras da voz formam a palavra i da tela."""
@@ -77,7 +86,7 @@ def para_voz(tela: list[str]) -> tuple[list[str], list[tuple[int, int]]]:
     while i < len(tela):
         for tt, vv in regras:
             k = len(tt)
-            if [_limpa(x) for x in tela[i:i + k]] == [_limpa(x) for x in tt]:
+            if len(tela[i:i + k]) == k and all(_bate(x, y) for x, y in zip(tela[i:i + k], tt)):
                 antes = re.match(r"^[^\w%]*", tela[i]).group(0)
                 depois = re.search(r"[^\w%]*$", tela[i + k - 1]).group(0)
                 # o sinal que faz parte da própria palavra da regra ("/" de "/clear") não volta para a voz: ela já

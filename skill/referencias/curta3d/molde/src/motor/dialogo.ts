@@ -207,5 +207,7 @@ export const dialogo = (atores: Record<string, Ator>, o: { max?: number; conjunt
   };
   /** a luz de cada plano: de lado no close (sombra no outro lado do rosto), de frente nos outros */
   const luzEm = (f: number): "lado" | "frente" => (planoEm(f).tipo === "close" ? "lado" : "frente");
-  return { planos, focos, cortes, lista, legendaY, planoEm, luzEm, medir };
+  /** de onde a luz é calculada: a câmera do meio do plano, fixa durante ele (a luz não gira quando a câmera anda) */
+  const luzDe = (f: number): V3 => { const p = planoEm(f); return camDo(Math.round((p.f + p.ate) / 2)).pos as V3; };
+  return { planos, focos, cortes, lista, legendaY, planoEm, luzEm, luzDe, medir };
 };

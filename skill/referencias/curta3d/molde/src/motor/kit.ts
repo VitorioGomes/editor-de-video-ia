@@ -279,7 +279,11 @@ export const escrever = (raiz: THREE.Object3D, parte: string, desenho: Desenho, 
   raiz.updateMatrixWorld(true);
   const sw = new THREE.Vector3(); face.getWorldScale(sw);
   const fator = Math.max(1, sw.x, sw.y, 512 / Math.max(1, Math.max(w, h) * pxPorMetro));
-  canvas.width = Math.min(2048, Math.max(64, Math.round(w * pxPorMetro * esc * fator))); canvas.height = Math.min(2048, Math.max(64, Math.round(h * pxPorMetro * esc * fator)));
+  // o limite de 2048 px vale para o lado maior, com a MESMA proporção nos dois: cortado lado a lado, a tela comprida
+  // de um celular aumentado virava um quadrado esticado, com as letras espremidas e os círculos em ovo (vídeo do
+  // Muse, 2026-12-04)
+  const cw = w * pxPorMetro * esc * fator, ch = h * pxPorMetro * esc * fator, lim = Math.min(1, 2048 / Math.max(cw, ch));
+  canvas.width = Math.max(64, Math.round(cw * lim)); canvas.height = Math.max(64, Math.round(ch * lim));
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 16; tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter;
   // placa e papel ("_face") recebem a luz da cena, como tinta; tela ("_tela") acende sozinha

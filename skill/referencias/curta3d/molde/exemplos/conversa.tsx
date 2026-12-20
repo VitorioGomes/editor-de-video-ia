@@ -102,7 +102,7 @@ export const cena: Cena = {
     somA.posar(POS_A[0], POS_A[2]); somB.posar(POS_B[0], POS_B[2]);
     const c = camera(D.planos, [], f);
     const fo = foco(D.focos, D.cortes, f);
-    return { cam: c, foco: fo.alvo, cInf: fo.cInf, luz: D.luzEm(f) };
+    return { cam: c, foco: fo.alvo, cInf: fo.cInf, luz: D.luzEm(f), luzDe: D.luzDe(f) };
   },
 };
 

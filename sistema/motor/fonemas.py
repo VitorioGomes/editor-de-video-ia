@@ -20,7 +20,7 @@ M = "facebook/wav2vec2-xlsr-53-espeak-cv-ft"
 
 # Na tela (palavras seguidas, como no palavras.json) -> regex que os sons têm que seguir.
 REGRAS = {
-    ("Claude", "Code"): r"k l .*k o",  # o "Code" com O; com A ("cádi") soa como outro "Claude"
+    ("Claude", "Code"): r"k l aʊ.*k o",  # o "Code" com O; com A ("cádi") soa como outro "Claude"
 }
 
 _mod = None

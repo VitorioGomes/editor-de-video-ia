@@ -95,4 +95,4 @@
 .leg.leg-forte { font-weight: 700; font-size: 58px; letter-spacing: -.015em; text-shadow: none; line-height: 1.15; }
 .leg.leg-forte .leg-futura { opacity: 1; color: #8f8c85; }
 .leg.leg-forte .leg-destaque { color: inherit; text-decoration: underline; text-decoration-color: #d4704e; text-decoration-thickness: 6px; text-underline-offset: 12px; }
-.leg.leg-forte .leg-futura.leg-destaque { text-decoration-color: transparent; }
+.leg.leg-forte .leg-futura.leg-destaque { color: #8f8c85; text-decoration-color: transparent; }

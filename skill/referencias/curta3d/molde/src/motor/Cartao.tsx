@@ -45,17 +45,23 @@ const Cabe: React.FC<{ maxBase: number; f: number; children: React.ReactNode }> 
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    // a medida sem escala: a altura e a largura de tudo, inclusive do que transborda (posição absoluta)
-    let alto = el.scrollHeight, largo = el.scrollWidth;
-    const r0 = el.getBoundingClientRect(), z = r0.width / (el.offsetWidth || 1) || 1;
-    el.querySelectorAll("*").forEach((n) => {
-      const r = (n as HTMLElement).getBoundingClientRect();
-      alto = Math.max(alto, (r.bottom - r0.top) / z); largo = Math.max(largo, (r.right - r0.left) / z);
+    // a medida é só a do LAYOUT (offset), que não muda com transform: nem a escala daqui nem a animação do conteúdo
+    // entram. Com getBoundingClientRect, o conteúdo entrando de lado encolhia a janela inteira, e cada processo do
+    // render guardava uma escala um pouco diferente: o cartão tremia 2 px a cada 4 quadros
+    let alto = el.offsetHeight, largo = el.offsetWidth;
+    el.querySelectorAll<HTMLElement>("*").forEach((n) => {
+      if (n.offsetParent === undefined) return; // svg não tem offset (quem conta é a caixa dele)
+      // o que está dentro de uma janela que corta (overflow: hidden) não conta: quem ocupa lugar é a janela
+      for (let a = n.parentElement; a && a !== el; a = a.parentElement) if (getComputedStyle(a).overflowX !== "visible") return;
+      let x = 0, y = 0, p: HTMLElement | null = n;
+      while (p && p !== el) { x += p.offsetLeft; y += p.offsetTop; p = p.offsetParent as HTMLElement | null; }
+      if (p !== el) return;
+      alto = Math.max(alto, y + n.offsetHeight); largo = Math.max(largo, x + n.offsetWidth);
     });
     let topo = 0; for (let n: HTMLElement | null = el; n && n.dataset.cartao === undefined; n = n.offsetParent as HTMLElement | null) topo += n.offsetTop;
     const livre = maxBase - 330 - topo - 30; // 30: o respiro de baixo do vidro (padding e borda)
     const esc = Math.min(1, livre / Math.max(1, alto), el.clientWidth / Math.max(1, largo));
-    if (Math.abs(esc - m.esc) > 0.004 || Math.abs(alto - m.h) > 1) setM({ esc, h: alto });
+    if (esc !== m.esc || alto !== m.h) setM({ esc, h: alto });
   });
   return (
     <div style={{ height: m.h ? m.h * m.esc : undefined, position: "relative" }}>
@@ -82,7 +88,7 @@ export const Cartoes: React.FC<{ lista: Cartao[] }> = ({ lista }) => {
           {c.passo ? <div style={{ display: "flex", gap: 8 }}>{Array.from({ length: c.passo[1] }, (_, i) => <div key={i} style={{ width: 34, height: 6, borderRadius: 3, background: i < c.passo![0] ? LARANJA : "rgba(255,255,255,0.22)" }} />)}</div> : null}
         </div>
       ) : null}
-      <div style={{ width: "100%", minHeight: c.altura ?? 0, borderRadius: 30, padding: "26px 30px", background: "linear-gradient(180deg, rgba(28,26,36,0.94), rgba(14,13,20,0.96))",
+      <div style={{ width: "100%", minHeight: c.altura ?? 0, borderRadius: 30, padding: "26px 30px", background: "linear-gradient(180deg, rgba(28,26,36,0.985), rgba(14,13,20,0.99))",
         border: "1.5px solid rgba(255,255,255,0.13)", boxShadow: "0 24px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.10)", backdropFilter: "blur(16px)", color: "#f4efe6", fontFamily: FONTE, boxSizing: "border-box" }}>
         <Cabe maxBase={Math.min(BASE_MAX, c.base ?? BASE_MAX)} f={f}>{c.conteudo(f, k)}</Cabe>
       </div>

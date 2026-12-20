@@ -21,11 +21,17 @@ Peça **2 ou 3 vídeos** do mesmo estilo, se ela tiver: com um só, não dá par
 python .ferramenta/sistema/editar.py referencia analisar LINK_OU_ARQUIVO --saida .projetos/referencias/NOME
 ```
 
-Aceita link público do Instagram, TikTok ou YouTube, ou o arquivo. Vídeo privado não baixa: peça para ela baixar ou gravar a tela do celular e passar o arquivo. Leva uns 2 minutos para 1 minuto de vídeo; na primeira vez baixa o separador de voz (uns 80 MB).
+Aceita link público do Instagram, TikTok ou YouTube, ou o arquivo. Vídeo privado não baixa: peça para ela baixar ou gravar a tela do celular e passar o arquivo. Leva de 1 a 2 minutos para 1 minuto de vídeo, conforme o computador; na primeira vez baixa o separador de voz (uns 80 MB).
 
-Ele mede o ritmo (cortes e coisas que entram na tela por minuto), as cores, a música, cada efeito sonoro (com a duração, o timbre e o que acontece na tela no mesmo instante) e transcreve a fala, em qualquer língua. E monta folhas de quadros: o gancho, cada corte, cada coisa que entra na tela, cada efeito sonoro e o vídeo inteiro, um quadro por segundo.
+Ele mede o ritmo, as cores, a música e os efeitos sonoros, e transcreve a fala, em qualquer língua:
 
-**O som é medido, não ouvido.** Os efeitos certos saem a menos de 0,1 s; os marcados "fraco" podem ser som da própria gravação (mão, objeto, ambiente). O tipo de cada efeito você tira da duração, do timbre e da tela: estalo agudo quando um texto aparece é clique; som médio numa troca de cena é whoosh; som grave quando algo grande bate na tela é impacto.
+- **Cortes:** passa por todos os quadros do vídeo (30 por segundo, num Reel comum) e marca cada troca de cena.
+- **O que entra na tela sem corte** (texto, print, animação): olha 10 quadros por segundo e anota o momento e a altura na tela.
+- **Som:** separa a voz do resto e mede a música e cada efeito, com a duração, o timbre e o volume perto da voz.
+
+E monta as folhas de quadros que você vai ler: o vídeo inteiro com um quadro por segundo, o gancho com 4 por segundo e um quadro a mais no instante de cada corte, de cada coisa que entra na tela e de cada efeito sonoro.
+
+**O som é medido, não ouvido.** Os efeitos certos saem a menos de 0,1 s; os marcados "fraco" podem ser som da própria gravação (mão, objeto, ambiente). **Efeito baixo e por baixo da voz escapa:** num vídeo com 63 efeitos suaves (whoosh baixo, tique, teclado), ele achou 19 certos e 11 fracos. Num vídeo assim, conte os efeitos pelas folhas e pelo que entra na tela, não só pelo número. O tipo de cada efeito você tira da duração, do timbre e da tela: estalo agudo quando um texto aparece é clique; som médio numa troca de cena é whoosh; som grave quando algo grande bate na tela é impacto.
 
 ## 3. Ler
 

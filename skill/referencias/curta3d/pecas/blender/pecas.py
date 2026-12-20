@@ -1546,6 +1546,573 @@ def janela():
     return root
 
 
+# ---------------- a oficina mecânica (2026-12-15) ----------------
+def _mats_oficina():
+    g = globals()
+    g.update(
+        LATARIA=E.mat("lataria", "#2c7f86", 0.35, 0.15, coat=0.8),
+        CROMO=E.mat("cromo", "#b9c0c6", 0.22, 0.85),
+        BORRACHA=E.mat("borracha", "#1f2024", 0.85),
+        VIDRO_ESC=E.mat("tinta_vidro", "#16252e", 0.12, 0.2, coat=0.9),
+        FAROL=E.mat("farol", "#f3ead2", 0.25, coat=0.9),
+        PISCA=E.mat("pisca", "#f08a2a", 0.3, coat=0.8),
+        MOTOR=E.mat("motor", "#6d7278", 0.5, 0.6),
+        VAO=E.mat("vao", "#17191d", 0.9),
+        EUCATEX=E.mat("eucatex", "#3f5a63", 0.8),
+        FURO=E.mat("tinta_furo", "#1d2b30", 0.9),
+        CABO=E.mat("cabo", "#d8452e", 0.45, coat=0.5),
+        CABO2=E.mat("cabo2", "#e8b52c", 0.45, coat=0.5),
+        VERMELHO_F=E.mat("vermelho_ferramenta", "#b8352a", 0.4, 0.1, coat=0.7),
+        PORTAO=E.mat("portao_chapa", "#7c8890", 0.5, 0.5),
+        ESTOPA=E.mat("estopa", "#b9b2a4", 0.95),
+        TAMBOR=E.mat("tambor", "#274f8a", 0.45, 0.2, coat=0.5),
+    )
+
+
+def carro_oficina():
+    """Hatch antigo de capô aberto, 3,5 x 1,6 x 1,45 m, com o motor à mostra. Frente para -Y. O capô gira em
+    carro_capo."""
+    _mats_oficina()
+    root = empty("carro_oficina")
+    v = empty("carro_lado", (0, 0, 0), root)   # modelado de frente para -X e girado
+    L = 0.8
+    E.extrude([(-1.66, 0.3), (1.66, 0.3), (1.74, 0.5), (1.7, 0.86), (1.5, 0.93), (-0.58, 0.93), (-0.62, 0.6), (-1.66, 0.58)], -L, L, LATARIA, bevel=0.06, parent=v)
+    for sy in (-1, 1):  # os para-lamas da frente (o vão do motor fica entre eles)
+        E.extrude([(-1.7, 0.36), (-0.52, 0.36), (-0.52, 0.93), (-1.45, 0.88), (-1.68, 0.78)], sy * 0.69 - 0.11, sy * 0.69 + 0.11, LATARIA, bevel=0.04, parent=v)
+    box((0.14, 1.5, 0.5), (-1.66, 0, 0.58), LATARIA, bevel=0.05, parent=v)
+    box((0.03, 0.8, 0.17), (-1.735, 0, 0.63), VAO, bevel=0.01, parent=v)
+    for k in range(4):
+        box((0.02, 0.78, 0.014), (-1.752, 0, 0.57 + k * 0.04), CROMO, bevel=0.004, seg=1, parent=v)
+    for sy in (-1, 1):
+        cyl(0.125, 0.08, (-1.74, sy * 0.57, 0.65), CROMO, rot=(0, PI / 2, 0), bevel=0.015, parent=v)
+        cyl(0.105, 0.09, (-1.75, sy * 0.57, 0.65), FAROL, rot=(0, PI / 2, 0), bevel=0.03, parent=v)
+        box((0.03, 0.16, 0.05), (-1.745, sy * 0.57, 0.46), PISCA, bevel=0.01, parent=v)
+        box((0.04, 0.1, 0.2), (1.735, sy * 0.66, 0.66), E.VERMELHO, bevel=0.015, parent=v)
+    box((0.14, 1.66, 0.11), (-1.78, 0, 0.36), CROMO, bevel=0.04, parent=v)
+    box((0.14, 1.66, 0.11), (1.78, 0, 0.38), CROMO, bevel=0.04, parent=v)
+    box((0.02, 0.4, 0.12), (-1.86, 0, 0.38), E.BRANCO, bevel=0.005, parent=v)
+    # a cabine e os vidros
+    E.extrude([(-0.6, 0.9), (1.6, 0.9), (1.2, 1.42), (1.0, 1.46), (-0.02, 1.46), (-0.16, 1.42)], -0.68, 0.68, LATARIA, bevel=0.06, parent=v)
+    for sy in (-1, 1):
+        y = sy * 0.685
+        E.extrude([(-0.38, 0.97), (0.42, 0.97), (0.42, 1.37), (-0.06, 1.37)], y - 0.004, y + 0.004, VIDRO_ESC, bevel=0.0, parent=v)
+        E.extrude([(0.52, 0.97), (1.36, 0.97), (1.1, 1.37), (0.52, 1.37)], y - 0.004, y + 0.004, VIDRO_ESC, bevel=0.0, parent=v)
+        box((0.14, 0.02, 0.025), (0.34, sy * 0.81, 0.8), CROMO, bevel=0.008, parent=v)
+        box((0.06, 0.13, 0.1), (-0.36, sy * 0.82, 1.0), LATARIA, bevel=0.03, parent=v)
+    ang = math.atan2(0.44, 0.52)
+    box((0.6, 1.16, 0.008), (-0.385, 0, 1.165), VIDRO_ESC, bevel=0.0, parent=v, rot=(0, -ang - 0.17, 0))
+    # as rodas
+    for x in (-1.12, 1.08):
+        for sy in (-1, 1):
+            cyl(0.36, 0.1, (x, sy * 0.78, 0.36), VAO, rot=(PI / 2, 0, 0), bevel=0.01, parent=v)
+            cyl(0.31, 0.2, (x, sy * 0.79, 0.31), BORRACHA, rot=(PI / 2, 0, 0), bevel=0.05, parent=v)
+            cyl(0.19, 0.21, (x, sy * 0.795, 0.31), CROMO, rot=(PI / 2, 0, 0), bevel=0.02, parent=v)
+            cyl(0.07, 0.23, (x, sy * 0.8, 0.31), E.ESCURO, rot=(PI / 2, 0, 0), bevel=0.02, parent=v)
+    # o motor
+    box((0.95, 1.14, 0.03), (-1.1, 0, 0.6), VAO, bevel=0.0, parent=v)
+    box((0.5, 0.42, 0.26), (-1.08, 0.02, 0.74), MOTOR, bevel=0.03, parent=v)
+    box((0.42, 0.2, 0.1), (-1.08, 0.02, 0.9), VERMELHO_F, bevel=0.03, parent=v)
+    for k in range(4):
+        cyl(0.022, 0.06, (-1.23 + k * 0.1, 0.02, 0.97), E.ESCURO, verts=12, bevel=0.005, parent=v)
+        E.tube([(-1.23 + k * 0.1, 0.02, 0.99), (-1.23 + k * 0.1, 0.16, 1.02), (-1.1, 0.34, 0.9)], 0.01, E.ESCURO, parent=v)
+    cyl(0.15, 0.1, (-0.82, -0.3, 0.86), E.ESCURO, bevel=0.02, parent=v)
+    cyl(0.05, 0.06, (-0.82, -0.3, 0.93), CROMO, bevel=0.01, parent=v)
+    box((0.24, 0.18, 0.2), (-1.32, 0.4, 0.74), E.ESCURO, bevel=0.015, parent=v)
+    box((0.24, 0.18, 0.03), (-1.32, 0.4, 0.855), CABO2, bevel=0.01, parent=v)
+    box((0.06, 0.7, 0.26), (-1.5, 0, 0.72), MOTOR, bevel=0.01, parent=v)
+    # o capô aberto, com a vareta
+    capo = E.pivot("carro_capo", (-0.56, 0, 0.95), v)
+    adopt(box((1.1, 1.36, 0.045), (-1.11, 0, 0.965), LATARIA, bevel=0.02), capo)
+    adopt(box((0.9, 1.1, 0.02), (-1.1, 0, 0.935), E.ACO_ESCURO, bevel=0.005), capo)
+    capo.rotation_euler = (0, 1.02, 0)
+    E.tube([(-1.42, 0.52, 0.86), (-0.98, 0.52, 1.6)], 0.012, CROMO, parent=v)
+    v.rotation_euler = (0, 0, PI / 2)
+    return root
+
+
+def pneus():
+    """Pilha de quatro pneus e um encostado nela. 0,9 x 0,7 x 0,86 m."""
+    _mats_oficina()
+    root = empty("pneus")
+    for k, (x, y) in enumerate(((0, 0), (0.03, -0.02), (-0.02, 0.02), (0.02, 0.01))):
+        z = 0.105 + k * 0.205
+        torus(0.225, 0.105, (x, y, z), BORRACHA, parent=root)
+        for s in (-0.05, 0, 0.05):
+            torus(0.318, 0.012, (x, y, z + s), E.ESCURO, parent=root)
+    torus(0.225, 0.105, (0.47, -0.16, 0.315), BORRACHA, rot=(PI / 2, 0, 0.3), parent=root)
+    cyl(0.17, 0.12, (0.47, -0.16, 0.315), CROMO, rot=(PI / 2, 0, 0.3), bevel=0.02, parent=root)
+    return root
+
+
+def _chave(x, z, h, m, y, parent):
+    """Chave de boca: a haste e as duas bocas."""
+    box((h * 0.1, 0.02, h * 0.74), (x, y, z), m, bevel=0.006, seg=2, parent=parent)
+    for s, r in ((1, 0.13), (-1, 0.11)):
+        cz = z + s * h * 0.43
+        for a in (-1, 1):
+            box((h * 0.07, 0.022, h * 0.15), (x + a * h * r * 0.62, y, cz + s * h * 0.03), m, bevel=0.005, seg=2, parent=parent, rot=(0, a * s * 0.25, 0))
+        box((h * 0.2, 0.022, h * 0.07), (x, y, cz - s * h * 0.04), m, bevel=0.006, seg=2, parent=parent)
+
+
+def painel_ferramentas():
+    """Painel perfurado de 2,6 x 1,1 m com chaves, martelo, chaves de fenda, serrote e alicate. Encosta na parede,
+    frente para -Y. Assentado no chão: suba na posição."""
+    _mats_oficina()
+    root = empty("painel_ferramentas")
+    box((2.6, 0.04, 1.1), (0, 0, 0.55), EUCATEX, bevel=0.01, parent=root)
+    for sz in (0.02, 1.08):
+        box((2.66, 0.06, 0.05), (0, -0.005, sz), E.MADEIRA_ESC, bevel=0.01, parent=root)
+    for sx in (-1, 1):
+        box((0.05, 0.06, 1.1), (sx * 1.31, -0.005, 0.55), E.MADEIRA_ESC, bevel=0.01, parent=root)
+    for i in range(20):
+        for j in range(8):
+            box((0.014, 0.002, 0.014), (-1.2 + i * 0.126, -0.021, 0.12 + j * 0.125), FURO, bevel=0.0, parent=root)
+    for k in range(6):  # as chaves em escada
+        h = 0.52 - k * 0.055
+        _chave(-1.16 + k * 0.135, 0.94 - h * 0.5, h, CROMO, -0.045, root)
+    # o martelo
+    cyl(0.018, 0.42, (-0.2, -0.05, 0.66), E.MADEIRA, verts=14, bevel=0.004, parent=root)
+    box((0.22, 0.05, 0.06), (-0.2, -0.055, 0.89), E.ACO_ESCURO, bevel=0.012, parent=root)
+    # as chaves de fenda
+    for k in range(5):
+        x = 0.02 + k * 0.095
+        cyl(0.022, 0.13, (x, -0.05, 0.9), (CABO, CABO2, CABO, E.AZUL, CABO2)[k], verts=14, bevel=0.008, parent=root)
+        cyl(0.007, 0.2 + (k % 3) * 0.04, (x, -0.05, 0.74 - (k % 3) * 0.02), CROMO, verts=10, bevel=0.0, parent=root)
+    # o serrote
+    E.extrude([(0.56, 0.6), (1.14, 0.72), (1.14, 0.94), (0.56, 0.76)], -0.05, -0.04, CROMO, bevel=0.0, parent=root)
+    box((0.1, 0.035, 0.26), (1.19, -0.05, 0.83), E.MADEIRA, bevel=0.015, parent=root, rot=(0, 0.2, 0))
+    # o alicate
+    for a in (-1, 1):
+        box((0.03, 0.025, 0.24), (0.1 + a * 0.035, -0.05, 0.28), CABO, bevel=0.01, parent=root, rot=(0, a * 0.2, 0))
+    box((0.05, 0.03, 0.13), (0.1, -0.05, 0.46), E.ACO_ESCURO, bevel=0.01, parent=root)
+    # rolo de fita, trena e um cabo enrolado
+    torus(0.075, 0.03, (0.42, -0.06, 0.34), CABO2, rot=(PI / 2, 0, 0), parent=root)
+    for r in (0.13, 0.15, 0.17):
+        torus(r, 0.014, (0.86, -0.05, 0.33), LATARIA, rot=(PI / 2, 0, 0), parent=root)
+    _chave(-0.62, 0.24, 0.3, CROMO, -0.045, root)
+    _chave(-0.46, 0.24, 0.26, CROMO, -0.045, root)
+    return root
+
+
+def bancada():
+    """Bancada de oficina de 2,6 x 0,7 x 0,92 m: tampo grosso de madeira, pés de aço, gaveteiro vermelho, o torno,
+    latas, estopa e caixas embaixo. Frente para -Y."""
+    _mats_oficina()
+    root = empty("bancada")
+    box((2.6, 0.74, 0.09), (0, 0, 0.875), E.MADEIRA, bevel=0.015, parent=root)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            box((0.08, 0.08, 0.83), (sx * 1.22, sy * 0.3, 0.415), E.ACO_ESCURO, bevel=0.01, parent=root)
+    box((2.4, 0.6, 0.04), (0, 0, 0.2), E.MADEIRA_ESC, bevel=0.008, parent=root)
+    box((0.62, 0.64, 0.6), (0.82, -0.02, 0.52), VERMELHO_F, bevel=0.02, parent=root)
+    for k in range(4):
+        z = 0.74 - k * 0.145
+        box((0.56, 0.02, 0.115), (0.82, -0.345, z), VERMELHO_F, bevel=0.008, parent=root)
+        box((0.3, 0.03, 0.02), (0.82, -0.365, z + 0.02), CROMO, bevel=0.006, parent=root)
+    for x, w, h, m in ((-0.9, 0.42, 0.3, E.PAPELAO), (-0.4, 0.36, 0.36, E.PAPELAO_ESC), (0.08, 0.4, 0.24, E.AZUL)):
+        box((w, 0.4, h), (x, -0.04, 0.22 + h / 2), m, bevel=0.015, parent=root)
+    # o torno
+    box((0.2, 0.24, 0.08), (-1.02, -0.16, 0.96), TAMBOR, bevel=0.02, parent=root)
+    box((0.14, 0.1, 0.13), (-1.02, -0.1, 1.05), TAMBOR, bevel=0.02, parent=root)
+    box((0.16, 0.08, 0.13), (-1.02, -0.3, 1.05), TAMBOR, bevel=0.02, parent=root)
+    cyl(0.018, 0.34, (-1.02, -0.36, 1.0), CROMO, rot=(PI / 2, 0, 0), verts=14, bevel=0.004, parent=root)
+    cyl(0.009, 0.24, (-1.02, -0.52, 1.0), CROMO, rot=(0, PI / 2, 0), verts=10, bevel=0.0, parent=root)
+    # latas, estopa e uma chave largada
+    cyl(0.055, 0.15, (1.08, 0.12, 0.995), CABO2, bevel=0.008, parent=root)
+    cyl(0.05, 0.19, (0.93, 0.16, 1.015), CABO, bevel=0.008, parent=root)
+    cyl(0.012, 0.07, (0.93, 0.16, 1.14), E.ESCURO, verts=10, bevel=0.0, parent=root)
+    sphere(0.1, (0.62, -0.18, 0.945), ESTOPA, scale=(1.3, 0.9, 0.35), sub=3, jitter=0.12, parent=root)
+    box((0.3, 0.035, 0.016), (-0.62, -0.22, 0.93), CROMO, bevel=0.005, parent=root, rot=(0, 0, 0.35))
+    return root
+
+
+def carrinho_ferramentas():
+    """Carrinho vermelho de ferramentas com gavetas e rodízios, 0,74 x 0,5 x 1,02 m. Frente para -Y."""
+    _mats_oficina()
+    root = empty("carrinho_ferramentas")
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            cyl(0.055, 0.04, (sx * 0.29, sy * 0.17, 0.055), BORRACHA, rot=(0, PI / 2, 0), verts=18, bevel=0.01, parent=root)
+    box((0.7, 0.46, 0.78), (0, 0, 0.51), VERMELHO_F, bevel=0.025, parent=root)
+    for k, h in enumerate((0.1, 0.1, 0.13, 0.13, 0.17)):
+        z = 0.84 - sum((0.1, 0.1, 0.13, 0.13, 0.17)[:k]) - h / 2 - k * 0.012
+        box((0.64, 0.02, h), (0, -0.235, z), VERMELHO_F, bevel=0.008, parent=root)
+        box((0.5, 0.03, 0.018), (0, -0.255, z + h * 0.25), CROMO, bevel=0.006, parent=root)
+    box((0.74, 0.5, 0.04), (0, 0, 0.92), E.ACO_ESCURO, bevel=0.01, parent=root)
+    cyl(0.04, 0.13, (0.22, 0.08, 1.0), CABO2, bevel=0.008, parent=root)
+    _m = box((0.28, 0.035, 0.016), (-0.1, -0.05, 0.948), CROMO, bevel=0.005, parent=root, rot=(0, 0, -0.4))
+    return root
+
+
+def portao_enrolar():
+    """Portão de enrolar de 3,2 m de vão por 2,7 m, aberto até 1,9 m: as ripas, a barra de baixo, as guias e a caixa
+    do rolo. Encosta na parede (o vão é da parede). Frente para -Y."""
+    _mats_oficina()
+    root = empty("portao_enrolar")
+    for sx in (-1, 1):
+        box((0.12, 0.14, 2.75), (sx * 1.66, 0, 1.375), E.ACO_ESCURO, bevel=0.015, parent=root)
+        for k in range(6):  # a faixa amarela e preta da guia
+            box((0.122, 0.004, 0.1), (sx * 1.66, -0.072, 0.2 + k * 0.2), E.AMARELO, bevel=0.0, parent=root)
+    n = 8
+    for k in range(n):
+        box((3.22, 0.045, 0.098), (0, 0, 1.95 + k * 0.1), PORTAO, bevel=0.02, parent=root)
+    box((3.22, 0.07, 0.07), (0, 0, 1.87), E.AMARELO, bevel=0.015, parent=root)
+    box((0.22, 0.05, 0.04), (0, -0.05, 1.9), E.ESCURO, bevel=0.012, parent=root)
+    cyl(0.2, 3.4, (0, 0.02, 2.82), PORTAO, rot=(0, PI / 2, 0), bevel=0.01, parent=root)
+    return root
+
+
+def tambor_oleo():
+    """Tambor de óleo de 200 litros, 0,58 x 0,88 m."""
+    _mats_oficina()
+    root = empty("tambor_oleo")
+    cyl(0.28, 0.86, (0, 0, 0.44), TAMBOR, verts=40, bevel=0.015, parent=root)
+    for z in (0.02, 0.3, 0.58, 0.87):
+        torus(0.282, 0.014, (0, 0, z), TAMBOR, parent=root)
+    cyl(0.035, 0.03, (0.14, 0.05, 0.885), CROMO, verts=16, bevel=0.005, parent=root)
+    return root
+
+
+# ---------------- o cartório (2026-12-15) ----------------
+# as pilhas de processos têm degraus de papel (o --kit avisa RASO): no cartorio() elas ficam fora do contorno
+def _mats_cartorio():
+    globals().update(
+        MOGNO=E.mat("mogno", "#6b3a24", 0.5, coat=0.35),
+        MOGNO_ESC=E.mat("mogno_escuro", "#452416", 0.55, coat=0.3),
+        MARMORE=E.mat("marmore_verde", "#2f4a40", 0.25, coat=0.8),
+        LATAO=E.mat("latao", "#c69a45", 0.28, 0.85),
+        FOLHA=E.mat("folha_papel", "#e3dac6", 0.9),
+        FOLHA2=E.mat("folha_papel_b", "#d6cab0", 0.9),
+        BORRACHA_C=E.mat("borracha_carimbo", "#1f2024", 0.85),
+        CARIMBO=E.mat("carimbo_cabo", "#8a2f24", 0.35, coat=0.8),
+        TINTA_AZ=E.mat("almofada_azul", "#263f7a", 0.85),
+        LATA=E.mat("lata_almofada", "#2a2d33", 0.4, 0.4, coat=0.5),
+        COURO_V=E.mat("couro_vinho", "#6e2530", 0.6, coat=0.2),
+        COURO_A=E.mat("couro_azul", "#27405c", 0.6, coat=0.2),
+        COURO_VD=E.mat("couro_verde", "#2f5040", 0.6, coat=0.2),
+        COURO_M=E.mat("couro_marrom", "#7a5230", 0.6, coat=0.2),
+        FITA=E.mat("fita_vermelha", "#b23a32", 0.6),
+        ACO_F=E.mat("arquivo_aco", "#6f7d78", 0.5, 0.25, coat=0.3),
+        VIDRO_V=E.mat("abajur_verde", "#1f7a55", 0.2, emit="#2fbf7f", emit_k=0.35, coat=0.9),
+    )
+
+
+def balcao_cartorio():
+    """Balcão de atendimento de 3,4 x 0,7 x 1,08 m, de mogno com painéis, tampo de mármore verde e rodapé. Frente para -Y."""
+    _mats_cartorio()
+    r = empty("balcao_cartorio")
+    box((3.3, 0.56, 0.98), (0, 0, 0.53), MOGNO, bevel=0.02, parent=r)
+    box((3.42, 0.8, 0.1), (0, -0.02, 1.05), MARMORE, bevel=0.025, parent=r)
+    box((3.36, 0.78, 0.12), (0, -0.02, 0.06), MOGNO_ESC, bevel=0.015, parent=r)
+    for k in range(4):  # os painéis: molduras que avançam de verdade
+        x = -1.2 + k * 0.8
+        for sz in (0.24, 0.88):
+            box((0.62, 0.12, 0.06), (x, -0.33, sz), MOGNO_ESC, bevel=0.012, parent=r)
+        for sx in (-0.28, 0.28):
+            box((0.06, 0.12, 0.7), (x + sx, -0.33, 0.56), MOGNO_ESC, bevel=0.012, parent=r)
+        cyl(0.05, 0.12, (x, -0.33, 0.56), LATAO, rot=(PI / 2, 0, 0), bevel=0.015, parent=r)
+    return r
+
+
+def carimbo():
+    """Carimbo de madeira com cabo torneado, 0,12 x 0,08 x 0,17 m."""
+    _mats_cartorio()
+    r = empty("carimbo")
+    box((0.12, 0.075, 0.016), (0, 0, 0.008), BORRACHA_C, bevel=0.003, parent=r)
+    box((0.13, 0.085, 0.03), (0, 0, 0.031), MOGNO, bevel=0.008, parent=r)
+    cyl(0.02, 0.07, (0, 0, 0.08), CARIMBO, r2=0.014, verts=24, bevel=0.003, parent=r)
+    sphere(0.032, (0, 0, 0.135), CARIMBO, scale=(1, 1, 1.05), parent=r)
+    return r
+
+
+def almofada_carimbo():
+    """Almofada de carimbo aberta, azul, com a tampa atrás. 0,2 x 0,13 m."""
+    _mats_cartorio()
+    r = empty("almofada_carimbo")
+    box((0.2, 0.13, 0.024), (0, 0, 0.012), LATA, bevel=0.006, parent=r)
+    box((0.17, 0.1, 0.014), (0, 0, 0.026), TINTA_AZ, bevel=0.004, parent=r)
+    box((0.2, 0.014, 0.13), (0, 0.085, 0.08), LATA, bevel=0.005, parent=r, rot=(-0.3, 0, 0))
+    return r
+
+
+def pilha_processos(nome="pilha_processos", n=9, semente=3):
+    """Pilha torta de processos: maços de folhas com capa e fita. 0,36 x 0,28 m, uns 5 cm por maço."""
+    _mats_cartorio()
+    rd = random.Random(semente)
+    r = empty(nome)
+    z = 0.0
+    capas = (COURO_V, E.PAPELAO, COURO_A, E.PAPELAO_ESC, COURO_VD, E.PAPELAO, COURO_M)
+    for k in range(n):
+        h = 0.04 + rd.random() * 0.035
+        a, dx, dy = (rd.random() - 0.5) * 0.3, (rd.random() - 0.5) * 0.05, (rd.random() - 0.5) * 0.04
+        box((0.32, 0.235, h), (dx, dy, z + h / 2), (FOLHA, FOLHA2)[k % 2], bevel=0.004, parent=r, rot=(0, 0, a))
+        box((0.36, 0.275, 0.012), (dx, dy, z + h + 0.006), capas[k % 7], bevel=0.004, parent=r, rot=(0, 0, a))
+        z += h + 0.012
+    return r
+
+
+def pilha_processos_alta():
+    """A pilha alta de chão, 1,1 m."""
+    return pilha_processos("pilha_processos_alta", 18, 11)
+
+
+def estante_livros_registro():
+    """Estante de livros de registro, 1,5 x 0,42 x 2,7 m: seis prateleiras de livros grossos de couro com etiqueta. Frente
+    para -Y."""
+    _mats_cartorio()
+    rd = random.Random(21)
+    r = empty("estante_livros_registro")
+    L, P, A = 1.5, 0.42, 2.7
+    box((L, 0.04, A), (0, P / 2 - 0.02, A / 2), MOGNO_ESC, bevel=0.008, parent=r)
+    for s in (-1, 1):
+        box((0.07, P, A), (s * (L / 2 - 0.035), 0, A / 2), MOGNO, bevel=0.012, parent=r)
+    box((L + 0.12, P + 0.12, 0.12), (0, -0.02, A + 0.04), MOGNO, bevel=0.03, parent=r)
+    couros = (COURO_V, COURO_A, COURO_VD, COURO_M)
+    for j in range(6):
+        z = 0.1 + j * 0.43
+        box((L - 0.1, P - 0.02, 0.05), (0, 0, z), MOGNO, bevel=0.008, parent=r)
+        x = -L / 2 + 0.1
+        cor = couros[(j * 3) % 4]
+        while x < L / 2 - 0.17:
+            w, h = 0.085 + rd.random() * 0.045, 0.29 + rd.random() * 0.04
+            if rd.random() < 0.08:
+                x += w
+                continue
+            if rd.random() < 0.3:
+                cor = couros[rd.randrange(4)]
+            y = -0.02 - rd.random() * 0.02
+            box((w, 0.28, h), (x + w / 2, y, z + 0.025 + h / 2), cor, bevel=0.014, seg=3, parent=r)
+            x += w + 0.001
+    return r
+
+
+def arquivo_aco():
+    """Arquivo de aço de quatro gavetas, 0,48 x 0,6 x 1,34 m. Frente para -Y."""
+    _mats_cartorio()
+    r = empty("arquivo_aco_gavetas")
+    box((0.48, 0.6, 1.34), (0, 0, 0.67), ACO_F, bevel=0.015, parent=r)
+    VAO = E.mat("tinta_vao_gaveta", "#39423f", 0.8)
+    for k in range(5):
+        box((0.46, 0.004, 0.012), (0, -0.301, 0.06 + k * 0.306), VAO, bevel=0.0, parent=r)
+    for k in range(4):
+        z = 0.21 + k * 0.306
+        box((0.14, 0.004, 0.06), (0, -0.301, z + 0.06), E.mat("tinta_etiqueta", "#e3dac6", 0.8), bevel=0.0, parent=r)
+        E.tube([(-0.07, -0.3, z - 0.03), (-0.07, -0.34, z - 0.03), (0.07, -0.34, z - 0.03), (0.07, -0.3, z - 0.03)], 0.009, LATAO, parent=r)
+    return r
+
+
+def luminaria_banqueiro():
+    """Luminária de banqueiro: base e haste de latão e a cúpula verde. 0,34 x 0,2 x 0,42 m."""
+    _mats_cartorio()
+    r = empty("luminaria_banqueiro")
+    cyl(0.09, 0.025, (0, 0, 0.0125), LATAO, bevel=0.008, parent=r)
+    E.tube([(0, 0.03, 0.02), (0, 0.05, 0.2), (0, 0.02, 0.35)], 0.011, LATAO, parent=r)
+    cyl(0.085, 0.34, (0, -0.01, 0.34), VIDRO_V, rot=(0, PI / 2, 0), bevel=0.03, parent=r)
+    for s in (-1, 1):
+        sphere(0.02, (s * 0.18, -0.01, 0.34), LATAO, parent=r)
+    return r
+
+
+def painel_senha():
+    """Painel de senha pendurado, 0,8 x 0,1 x 0,42 m, com a tela que acende (painel_senha_tela). Frente para -Y."""
+    _mats_cartorio()
+    r = empty("painel_senha")
+    box((0.8, 0.12, 0.42), (0, 0, 0.21), LATA, bevel=0.025, parent=r)
+    E.screen((0.7, 0.006, 0.32), (0, -0.063, 0.21), E.mat("tela_senha", "#101418", 0.4), r, "painel_senha_tela")
+    return r
+
+
+def fila_poste():
+    """Poste de fila com a fita para a direita (1,3 m até o próximo). 0,3 x 0,3 x 0,95 m."""
+    _mats_cartorio()
+    r = empty("fila_poste")
+    cyl(0.15, 0.03, (0, 0, 0.015), LATAO, bevel=0.01, parent=r)
+    cyl(0.025, 0.88, (0, 0, 0.46), LATAO, bevel=0.005, parent=r)
+    sphere(0.045, (0, 0, 0.92), LATAO, parent=r)
+    E.tube([(0.02 + 1.26 * t / 12, 0, 0.84 - 0.16 * math.sin(PI * t / 12)) for t in range(13)], 0.018, FITA, parent=r)
+    return r
+
+
+# ---------------- o consultório (2026-12-16) ----------------
+# as pastas do armário têm degraus (o --kit avisa RASO): no consultorio() as peças ficam fora do contorno
+def _mats_consultorio():
+    globals().update(
+        ESMALTE=E.mat("esmalte_consultorio", "#b4b5a8", 0.4, coat=0.5),
+        ESMALTE_ESC=E.mat("esmalte_consultorio_vao", "#4b5054", 0.8),
+        CROMO_CS=E.mat("cromo_consultorio", "#9aa3aa", 0.25, 0.8),
+        COURINO=E.mat("courino_maca", "#2f5f73", 0.45, coat=0.4),
+        LENCOL_CS=E.mat("papel_maca", "#d9d6cb", 0.9),
+        PANO=E.mat("pano_biombo", "#a9c0bd", 0.9),
+        OSSO=E.mat("osso_esqueleto", "#d8cdb2", 0.6, coat=0.2),
+        ORBITA=E.mat("osso_vao", "#2c2822", 0.9),
+        ETIQ=E.mat("etiqueta_prontuario", "#e3dfd2", 0.85),
+        PRETO_C=E.mat("base_preta_consultorio", "#25282c", 0.5, coat=0.4),
+        PAST=[E.mat("pasta_parda", "#c9a566", 0.85), E.mat("pasta_parda_b", "#b98f50", 0.85), E.mat("pasta_azul_c", "#5c86a8", 0.8),
+              E.mat("pasta_rosa_c", "#bb7a78", 0.8), E.mat("pasta_verde_c", "#7f9f78", 0.8)],
+        TARJA=[E.mat("tarja_a", "#c8483c", 0.7), E.mat("tarja_b", "#d9a33a", 0.7), E.mat("tarja_c", "#3f7f9f", 0.7), E.mat("tarja_d", "#5b8f55", 0.7)],
+    )
+
+
+def armario_prontuarios():
+    """Armário de prontuários, 2,9 x 0,46 x 2,2 m: gavetas embaixo e três prateleiras de pastas com tarja colorida. Frente para -Y."""
+    _mats_consultorio()
+    rd = random.Random(8)
+    r = empty("armario_prontuarios")
+    L, P, A, B = 2.9, 0.46, 2.2, 0.74
+    box((L, 0.04, A), (0, P / 2 - 0.02, A / 2), ESMALTE_ESC, bevel=0.006, parent=r)
+    box((L, P, B), (0, 0, B / 2), ESMALTE, bevel=0.015, parent=r)
+    for x in (-L / 2 + 0.03, -L / 6, L / 6, L / 2 - 0.03):
+        box((0.06, P, A - B), (x, 0, B + (A - B) / 2), ESMALTE, bevel=0.01, parent=r)
+    box((L + 0.08, P + 0.08, 0.08), (0, -0.01, A + 0.02), ESMALTE, bevel=0.02, parent=r)
+    # as gavetas: o vão pintado, a etiqueta e o puxador
+    for k in range(1, 5):
+        box((0.012, 0.004, B - 0.08), (-L / 2 + k * L / 5, -P / 2 - 0.001, B / 2), ESMALTE_ESC, bevel=0.0, parent=r)
+    box((L - 0.06, 0.004, 0.012), (0, -P / 2 - 0.001, B / 2), ESMALTE_ESC, bevel=0.0, parent=r)
+    for j in range(2):
+        for k in range(5):
+            x, z = -L / 2 + (k + 0.5) * L / 5, 0.2 + j * 0.37
+            box((0.17, 0.004, 0.07), (x, -P / 2 - 0.002, z + 0.05), ETIQ, bevel=0.0, parent=r)
+            tube([(x - 0.08, -P / 2, z - 0.05), (x - 0.08, -P / 2 - 0.04, z - 0.05), (x + 0.08, -P / 2 - 0.04, z - 0.05), (x + 0.08, -P / 2, z - 0.05)], 0.01, CROMO_CS, parent=r)
+    # as pastas
+    for j in range(3):
+        z = B + 0.02 + j * 0.47
+        box((L - 0.06, P - 0.02, 0.04), (0, 0, z), ESMALTE, bevel=0.006, parent=r)
+        for m in range(3):
+            x0, x1 = -L / 2 + 0.07 + m * (L / 3), -L / 2 + (m + 1) * L / 3 - 0.07
+            x, cor, tar = x0, rd.randrange(5), rd.randrange(4)
+            while x < x1 - 0.05:
+                w, h = 0.034 + rd.random() * 0.03, 0.32 + rd.random() * 0.025
+                if rd.random() < 0.16:
+                    cor = rd.choice((0, 0, 1, 1, 2, 3, 4))
+                if rd.random() < 0.3:
+                    tar = rd.randrange(4)
+                if rd.random() < 0.05:
+                    x += w
+                    continue
+                y = -0.04 - rd.random() * 0.03
+                box((w - 0.004, 0.3, h), (x + w / 2, y, z + 0.02 + h / 2), PAST[cor], bevel=0.004, seg=1, parent=r)
+                box((w - 0.006, 0.006, 0.05), (x + w / 2, y - 0.152, z + 0.09), TARJA[tar], bevel=0.0, parent=r)
+                box((w - 0.012, 0.006, 0.08), (x + w / 2, y - 0.152, z + 0.2), ETIQ, bevel=0.0, parent=r)
+                x += w
+    return r
+
+
+def maca():
+    """Maca de consultório, 1,9 x 0,68 m, assento a 0,78 m, com a cabeceira levantada à direita e o lençol de papel. Frente para -Y."""
+    _mats_consultorio()
+    r = empty("maca")
+    box((1.9, 0.62, 0.07), (0, 0, 0.66), CROMO_CS, bevel=0.015, parent=r)
+    box((1.3, 0.68, 0.11), (-0.3, 0, 0.75), COURINO, bevel=0.045, parent=r)
+    box((0.66, 0.68, 0.11), (0.62, 0, 0.88), COURINO, bevel=0.045, parent=r, rot=(0, -0.48, 0))
+    box((1.24, 0.5, 0.014), (-0.3, 0, 0.812), LENCOL_CS, bevel=0.005, parent=r)
+    box((0.6, 0.5, 0.014), (0.59, 0, 0.938), LENCOL_CS, bevel=0.005, parent=r, rot=(0, -0.48, 0))
+    box((0.32, 0.015, 0.2), (-0.8, -0.35, 0.72), LENCOL_CS, bevel=0.005, parent=r)
+    for sx in (-0.82, 0.82):
+        for sy in (-0.26, 0.26):
+            cyl(0.025, 0.64, (sx, sy, 0.32), CROMO_CS, bevel=0.005, parent=r)
+            cyl(0.035, 0.03, (sx, sy, 0.015), PRETO_C, bevel=0.006, parent=r)
+        cyl(0.018, 0.52, (sx, 0, 0.2), CROMO_CS, rot=(PI / 2, 0, 0), bevel=0.004, parent=r)
+    cyl(0.018, 1.64, (0, 0, 0.2), CROMO_CS, rot=(0, PI / 2, 0), bevel=0.004, parent=r)
+    return r
+
+
+def balanca_medica():
+    """Balança de médico antiga, com a régua de altura. 0,5 x 0,6 x 1,9 m. Frente para -Y."""
+    _mats_consultorio()
+    r = empty("balanca_medica")
+    box((0.42, 0.56, 0.1), (0, 0, 0.06), ESMALTE, bevel=0.03, parent=r)
+    box((0.34, 0.4, 0.02), (0, -0.05, 0.118), PRETO_C, bevel=0.006, parent=r)
+    box((0.09, 0.07, 1.22), (0, 0.22, 0.68), ESMALTE, bevel=0.02, parent=r)
+    cyl(0.016, 0.8, (0, 0.22, 1.58), CROMO_CS, bevel=0.004, parent=r)
+    box((0.045, 0.26, 0.02), (0, 0.1, 1.9), CROMO_CS, bevel=0.006, parent=r)
+    box((0.5, 0.05, 0.1), (0, 0.16, 1.3), ESMALTE, bevel=0.02, parent=r)
+    for z in (1.4, 1.46):
+        box((0.46, 0.025, 0.022), (0, 0.14, z), CROMO_CS, bevel=0.004, parent=r)
+    box((0.05, 0.05, 0.07), (-0.12, 0.135, 1.4), PRETO_C, bevel=0.01, parent=r)
+    box((0.035, 0.045, 0.05), (0.07, 0.135, 1.465), PRETO_C, bevel=0.008, parent=r)
+    return r
+
+
+def biombo():
+    """Biombo de três folhas, com pano e armação de metal. 1,5 x 0,3 x 1,75 m."""
+    _mats_consultorio()
+    r = empty("biombo")
+    x, y = -0.75, 0.12
+    for k, a in enumerate((-0.45, 0.45, -0.45)):
+        L = 0.54
+        dx, dy = L * math.cos(a), L * math.sin(a)
+        cx, cy = x + dx / 2, y + dy / 2
+        box((L - 0.07, 0.012, 1.42), (cx, cy, 0.95), PANO, bevel=0.004, parent=r, rot=(0, 0, a))
+        for u in range(1, 5):  # as pregas do pano
+            cyl(0.012, 1.4, (x + dx * u / 5, y + dy * u / 5 - 0.006, 0.95), PANO, bevel=0.002, verts=12, parent=r)
+        for z in (0.2, 1.7):
+            tube([(x, y, z), (x + dx, y + dy, z)], 0.014, CROMO_CS, parent=r)
+        for p in ((x, y), (x + dx, y + dy)):
+            cyl(0.017, 1.72, (p[0], p[1], 0.86), CROMO_CS, bevel=0.004, verts=16, parent=r)
+        x, y = x + dx, y + dy
+    return r
+
+
+def negatoscopio():
+    """Caixa de luz de raio-x, de parede, 1,5 x 0,12 x 0,9 m, com a tela que acende (negatoscopio_tela). Frente para -Y."""
+    _mats_consultorio()
+    r = empty("negatoscopio")
+    box((1.5, 0.14, 0.9), (0, 0, 0.45), ESMALTE, bevel=0.03, parent=r)
+    E.screen((1.38, 0.006, 0.76), (0, -0.073, 0.46), E.mat("tela_raio_x", "#bcd8e6", 0.4), r, "negatoscopio_tela")
+    return r
+
+
+def esqueleto():
+    """Esqueleto de aula, pendurado no suporte com rodinhas. 0,55 x 0,45 x 1,8 m. Frente para -Y."""
+    _mats_consultorio()
+    r = empty("esqueleto")
+    cyl(0.2, 0.035, (0, 0.08, 0.02), PRETO_C, bevel=0.012, parent=r)
+    cyl(0.016, 1.72, (0, 0.14, 0.88), CROMO_CS, bevel=0.004, parent=r)
+    # a cabeça
+    sphere(0.125, (0, 0, 1.64), OSSO, scale=(0.95, 1.05, 1.0), parent=r)
+    box((0.13, 0.1, 0.09), (0, -0.06, 1.535), OSSO, bevel=0.03, parent=r)
+    for s in (-1, 1):
+        sphere(0.036, (s * 0.047, -0.108, 1.64), ORBITA, parent=r)
+    sphere(0.017, (0, -0.122, 1.59), ORBITA, scale=(1, 0.6, 1.3), parent=r)
+    box((0.09, 0.006, 0.012), (0, -0.112, 1.53), ORBITA, bevel=0.0, parent=r)
+    # a coluna, as costelas e a bacia
+    for k in range(13):
+        cyl(0.026, 0.034, (0, 0.04, 0.95 + k * 0.043), OSSO, bevel=0.008, verts=16, parent=r)
+    for k, (a, b) in enumerate(((0.1, 0.07), (0.13, 0.085), (0.15, 0.095), (0.155, 0.1), (0.15, 0.095), (0.135, 0.085))):
+        z = 1.41 - k * 0.052
+        for s in (-1, 1):
+            tube([(s * a * math.sin(PI * t / 12), 0.04 - b * (1 - math.cos(PI * t / 12)), z - 0.035 * t / 12) for t in range(13)], 0.0115, OSSO, parent=r)
+    box((0.035, 0.016, 0.24), (0, -0.14, 1.26), OSSO, bevel=0.006, parent=r)
+    tube([(-0.2, 0, 1.43), (0, -0.07, 1.45), (0.2, 0, 1.43)], 0.014, OSSO, parent=r)
+    torus(0.095, 0.034, (0, 0.02, 0.91), OSSO, rot=(0.35, 0, 0), parent=r)
+    for s in (-1, 1):
+        sphere(0.06, (s * 0.1, 0.02, 0.93), OSSO, scale=(0.6, 0.8, 1.2), parent=r)
+        # os braços e as pernas
+        for z in (1.42, 1.13):
+            sphere(0.029, (s * (0.215 + (0.02 if z < 1.2 else 0)), 0, z), OSSO, parent=r)
+        tube([(s * 0.215, 0, 1.42), (s * 0.235, 0, 1.13)], 0.018, OSSO, parent=r)
+        tube([(s * 0.235, 0, 1.13), (s * 0.24, -0.04, 0.88)], 0.015, OSSO, parent=r)
+        box((0.045, 0.025, 0.13), (s * 0.24, -0.05, 0.8), OSSO, bevel=0.011, parent=r)
+        tube([(s * 0.1, 0, 0.88), (s * 0.085, -0.01, 0.5)], 0.022, OSSO, parent=r)
+        sphere(0.037, (s * 0.085, -0.01, 0.5), OSSO, parent=r)
+        tube([(s * 0.085, -0.01, 0.5), (s * 0.085, 0, 0.14)], 0.019, OSSO, parent=r)
+        box((0.065, 0.17, 0.04), (s * 0.085, -0.05, 0.11), OSSO, bevel=0.016, parent=r)
+    return r
+
+
+def banco_giratorio():
+    """Banco redondo de rodinhas, do médico. 0,44 x 0,44 x 0,55 m."""
+    _mats_consultorio()
+    r = empty("banco_giratorio")
+    cyl(0.19, 0.09, (0, 0, 0.5), COURINO, bevel=0.035, parent=r)
+    cyl(0.025, 0.36, (0, 0, 0.28), CROMO_CS, bevel=0.004, parent=r)
+    for k in range(5):
+        a = 2 * PI * k / 5
+        tube([(0, 0, 0.12), (0.2 * math.cos(a), 0.2 * math.sin(a), 0.07)], 0.016, CROMO_CS, parent=r)
+        sphere(0.032, (0.2 * math.cos(a), 0.2 * math.sin(a), 0.033), PRETO_C, parent=r)
+    return r
+
+
 PECAS = {
     "claude": claude, "pessoa": pessoa, "pessoa_b": pessoa_b,
     "computador": computador, "notebook": notebook, "celular": celular, "mesa": mesa,
@@ -1563,6 +2130,10 @@ PECAS = {
     "xicara": xicara, "mesinha": mesinha, "cadeira_cafe": cadeira_cafe, "banqueta": banqueta, "carteira": carteira, "janela": janela,
     "boneco": boneco, "boneco_magro": boneco_magro, "boneco_gordo": boneco_gordo, "boneco_crianca": boneco_crianca, "gato": gato, "coruja": coruja, "claude_rosto": claude_rosto, "robo": robo, "parapeito": parapeito, "caixa_dagua": caixa_dagua, "antena": antena,
     "vaso_planta": vaso_planta, "ar_condicionado": ar_condicionado, "banco": banco,
+    "carro_oficina": carro_oficina, "pneus": pneus, "painel_ferramentas": painel_ferramentas, "bancada": bancada, "carrinho_ferramentas": carrinho_ferramentas, "portao_enrolar": portao_enrolar, "tambor_oleo": tambor_oleo,
+    "armario_prontuarios": armario_prontuarios, "maca": maca, "balanca_medica": balanca_medica, "biombo": biombo, "negatoscopio": negatoscopio, "esqueleto": esqueleto, "banco_giratorio": banco_giratorio,
+    "balcao_cartorio": balcao_cartorio, "carimbo": carimbo, "almofada_carimbo": almofada_carimbo, "pilha_processos": pilha_processos, "pilha_processos_alta": pilha_processos_alta, "estante_livros_registro": estante_livros_registro,
+    "arquivo_aco_gavetas": arquivo_aco, "luminaria_banqueiro": luminaria_banqueiro, "painel_senha": painel_senha, "fila_poste": fila_poste,
     "arvore_cone": lambda: _arvore_cone("arvore_cone", 3.4, 11), "arvore_cone_baixa": lambda: _arvore_cone("arvore_cone_baixa", 2.6, 12),
     "arvore_redonda": lambda: _arvore_redonda("arvore_redonda", 13), "arvore_redonda_b": lambda: _arvore_redonda("arvore_redonda_b", 14),
     "arbusto": lambda: _arbusto("arbusto", 15), "arbusto_b": lambda: _arbusto("arbusto_b", 16),
