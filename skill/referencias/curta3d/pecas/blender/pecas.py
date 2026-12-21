@@ -2303,6 +2303,244 @@ def freezer_sorvete():
     return r
 
 
+# ---------------- a barbearia (2026-12-21) ----------------
+# a cadeira e a bancada têm degraus (o --kit avisa RASO): a de trás fica fora do contorno, e a da frente usa o contorno discreto
+def _mats_barbearia():
+    globals().update(
+        COURO_BB=E.mat("couro_barbeiro", "#8f2f2a", 0.42, coat=0.45),
+        COURO2_BB=E.mat("couro_barbeiro_vivo", "#6d211e", 0.5, coat=0.3),
+        CROMO_BB=E.mat("cromo_barbeiro", "#aeb4ba", 0.22, 0.85),
+        LAMINA_BB=E.mat("lamina_barbeiro", "#dfe3e6", 0.34, 0.35),
+        LATAO_BB=E.mat("latao_barbeiro", "#b98d4a", 0.32, 0.75),
+        PRETO_B_BB=E.mat("preto_barbeiro", "#22252b", 0.45, coat=0.4),
+        MAD_BB=E.mat("madeira_barbeiro", "#6b4128", 0.62, coat=0.15),
+        MAD2_BB=E.mat("madeira_barbeiro_clara", "#8a5a37", 0.62, coat=0.15),
+        MARM_BB=E.mat("marmore_barbeiro", "#cfcabd", 0.32, coat=0.4),
+        CAPA_BB=E.mat("capa_barbeiro", "#ddd6c6", 0.78, sheen=0.3),
+        CAPA2_BB=E.mat("capa_barbeiro_risca", "#33476b", 0.78, sheen=0.3),
+        TOALHA_BB=E.mat("toalha_barbeiro", "#d9d2c2", 0.95),
+        LAMP_BB=E.mat("lampada_barbeiro", "#ffe9c2", 0.4, emit="#ffd894", emit_k=2.6),
+        ESP_BB=E.mat("espelho_barbeiro", "#8fa3b4", 0.12, 0.3),
+        FR_BB=[E.mat("frasco_" + n, c, 0.28, coat=0.7) for n, c in (("verde", "#3d8a5f"), ("ambar", "#b5702a"), ("azul", "#3f78b5"), ("vinho", "#8c3546"), ("claro", "#c9d6da"))],
+    )
+
+
+def cadeira_barbeiro():
+    """Cadeira de barbeiro, 1,2 x 1,1 x 1,5 m, assento a 0,66 m. Frente para -Y."""
+    _mats_barbearia()
+    r = empty("cadeira_barbeiro")
+    cyl(0.36, 0.05, (0, 0, 0.025), CROMO_BB, verts=40, bevel=0.015, parent=r)
+    cyl(0.29, 0.05, (0, 0, 0.07), CROMO_BB, r2=0.12, verts=40, bevel=0.0, parent=r)
+    cyl(0.075, 0.42, (0, 0, 0.28), CROMO_BB, verts=24, bevel=0.0, parent=r)
+    cyl(0.1, 0.14, (0, 0, 0.44), PRETO_B_BB, verts=24, bevel=0.02, parent=r)
+    tube([(0.1, 0.0, 0.42), (0.3, 0.06, 0.4), (0.4, 0.08, 0.47)], 0.018, CROMO_BB, parent=r)
+    sphere(0.035, (0.4, 0.08, 0.47), PRETO_B_BB, parent=r)
+    box((0.72, 0.62, 0.07), (0, 0.02, 0.515), CROMO_BB, bevel=0.025, parent=r)
+    box((0.68, 0.6, 0.13), (0, 0.0, 0.6), COURO_BB, bevel=0.055, seg=6, parent=r)
+    # o encosto, com três gomos, e o apoio da cabeça
+    for i in range(3):
+        box((0.19, 0.12, 0.62), (-0.195 + i * 0.195, 0.31, 0.98), COURO_BB, bevel=0.05, seg=6, parent=r, rot=(-0.05, 0, 0))
+    box((0.64, 0.05, 0.66), (0, 0.375, 0.98), PRETO_B_BB, bevel=0.02, parent=r, rot=(-0.05, 0, 0))
+    for sx in (-1, 1):
+        cyl(0.014, 0.2, (sx * 0.08, 0.36, 1.36), CROMO_BB, verts=12, bevel=0.0, parent=r)
+        # os braços: a haste cromada, o apoio de couro e o disco lateral
+        tube([(sx * 0.36, 0.28, 0.56), (sx * 0.52, 0.28, 0.62), (sx * 0.54, 0.28, 0.86), (sx * 0.54, -0.2, 0.88), (sx * 0.53, -0.24, 0.62), (sx * 0.36, -0.22, 0.55)], 0.022, CROMO_BB, parent=r)
+        box((0.11, 0.46, 0.07), (sx * 0.54, 0.03, 0.915), COURO_BB, bevel=0.03, seg=5, parent=r)
+        # as hastes do apoio dos pés
+        tube([(sx * 0.2, -0.22, 0.5), (sx * 0.2, -0.42, 0.38), (sx * 0.2, -0.62, 0.22)], 0.018, CROMO_BB, parent=r)
+    box((0.36, 0.11, 0.17), (0, 0.33, 1.46), COURO_BB, bevel=0.05, seg=6, parent=r)
+    box((0.5, 0.2, 0.035), (0, -0.64, 0.2), CROMO_BB, bevel=0.012, parent=r, rot=(0.35, 0, 0))
+    for i in range(4):
+        box((0.42, 0.012, 0.012), (0, -0.7 + i * 0.038, 0.2 + i * 0.015), PRETO_B_BB, bevel=0.003, parent=r, seg=1)
+    return r
+
+
+def capa_barbeiro():
+    """A capa de corte por cima do boneco sentado: gola, ombros, o colo e a barra com pregas. Nas medidas do boneco (o
+    pé dele no chão, as pernas esticadas para a frente). Frente para -Y."""
+    _mats_barbearia()
+    r = empty("capa_barbeiro")
+    # anéis de cima para baixo: (meia largura, frente, trás, altura, quadrado, prega)
+    ANEIS_BB = [(0.17, 0.17, 0.17, 1.045, 2.0, 0), (0.2, 0.2, 0.19, 1.02, 2.0, 0), (0.33, 0.235, 0.21, 0.985, 2.6, 0), (0.425, 0.27, 0.225, 0.93, 3.2, 0.0),
+             (0.45, 0.32, 0.23, 0.83, 3.4, 0.004), (0.455, 0.43, 0.235, 0.73, 3.6, 0.008), (0.46, 0.55, 0.235, 0.665, 3.8, 0.01), (0.465, 0.615, 0.24, 0.6, 3.8, 0.016), (0.475, 0.63, 0.245, 0.5, 3.6, 0.024), (0.485, 0.645, 0.25, 0.405, 3.4, 0.034)]
+    N, v, f = 96, [], []
+    for (a, fr, tr, z, e, pr) in ANEIS_BB:
+        for i in range(N):
+            t = 2 * PI * i / N
+            c, s = math.cos(t), math.sin(t)
+            k = (abs(c) ** e + abs(s) ** e) ** (-1 / e)
+            g = 1 + pr * math.sin(t * 13 + 0.6) / 0.3 + pr * 0.6 * math.sin(t * 7) / 0.3
+            v.append((a * c * k * g, (tr if s > 0 else fr) * s * k * g, z))
+    for j in range(len(ANEIS_BB) - 1):
+        for i in range(N):
+            m = (i + 1) % N
+            f.append((j * N + i, (j + 1) * N + i, (j + 1) * N + m, j * N + m))
+    me = E.bpy.data.meshes.new("capa"); me.from_pydata(v, [], f); me.update()
+    o = E.bpy.data.objects.new("capa", me); E.bpy.context.scene.collection.objects.link(o)
+    me.materials.append(CAPA_BB); me.materials.append(CAPA2_BB)
+    for p in me.polygons:
+        p.material_index = 1 if (p.index % N) % 8 == 0 else 0
+    E.active(o)
+    sol = o.modifiers.new("s", "SOLIDIFY"); sol.thickness = 0.014; sol.offset = 1
+    sub = o.modifiers.new("u", "SUBSURF"); sub.levels = 1; sub.render_levels = 1
+    for m in ("s", "u"):
+        E.bpy.ops.object.modifier_apply(modifier=m)
+    E.bpy.ops.object.shade_smooth()
+    o.parent = r
+    torus(0.185, 0.026, (0, 0, 1.045), CAPA2_BB, parent=r)
+    return r
+
+
+def tesoura_barbeiro():
+    """Tesoura aberta, 0,2 x 0,04 x 0,5 m, o eixo a 0,21 m. As duas lâminas giram: tesoura_a e tesoura_b."""
+    _mats_barbearia()
+    r = empty("tesoura_barbeiro")
+    for nm, s in (("tesoura_a", 1), ("tesoura_b", -1)):
+        p = pivot(nm, (0, 0, 0.21), r)
+        y = 0.008 * s
+        lam = E.extrude([(-0.022 * s, 0.19), (0.02 * s, 0.2), (0.012 * s, 0.36), (-0.006 * s, 0.5), (-0.022 * s, 0.34)][::s], y - 0.006, y + 0.006, LAMINA_BB, bevel=0.003)
+        adopt(lam, p)
+        adopt(tube([(0, y, 0.21), (-0.02 * s, y, 0.16), (-0.045 * s, y, 0.12)], 0.013, LAMINA_BB), p)
+        adopt(torus(0.05, 0.016, (-0.06 * s, y, 0.066), COURO_BB, rot=(PI / 2, 0, 0)), p)
+    cyl(0.018, 0.045, (0, 0, 0.21), LATAO_BB, rot=(PI / 2, 0, 0), verts=20, bevel=0.004, parent=r)
+    return r
+
+
+def espelho_mao():
+    """Espelho de mão redondo, 0,42 x 0,05 x 0,72 m (grande, de brinquedo). O vidro olha para -Y."""
+    _mats_barbearia()
+    r = empty("espelho_mao")
+    cyl(0.21, 0.045, (0, 0, 0.51), MAD_BB, rot=(PI / 2, 0, 0), verts=48, bevel=0.015, parent=r)
+    cyl(0.175, 0.02, (0, -0.022, 0.51), ESP_BB, rot=(PI / 2, 0, 0), verts=48, bevel=0.004, parent=r)
+    box((0.055, 0.04, 0.32), (0, 0, 0.17), MAD_BB, bevel=0.018, parent=r)
+    sphere(0.04, (0, 0, 0.04), LATAO_BB, parent=r)
+    return r
+
+
+def _frasco_bb(x, y, z, h, rr, m, pai):
+    cyl(rr, h * 0.66, (x, y, z + h * 0.33), m, bevel=0.012, verts=20, parent=pai)
+    cyl(rr * 0.42, h * 0.2, (x, y, z + h * 0.76), m, bevel=0.004, verts=14, parent=pai)
+    cyl(rr * 0.5, h * 0.14, (x, y, z + h * 0.92), LATAO_BB, bevel=0.006, verts=14, parent=pai)
+
+
+def bancada_barbeiro():
+    """Bancada com gavetas, tampo de mármore, frascos, pincéis e toalhas, 3,4 x 0,5 x 0,9 m. Frente para -Y."""
+    _mats_barbearia()
+    rd = random.Random(8)
+    r = empty("bancada_barbeiro")
+    L, P, A = 3.4, 0.5, 0.86
+    box((L, P, A - 0.1), (0, 0, 0.1 + (A - 0.1) / 2), MAD_BB, bevel=0.015, parent=r)
+    box((L - 0.1, P - 0.1, 0.1), (0, 0.03, 0.05), PRETO_B_BB, bevel=0.0, parent=r)
+    box((L + 0.08, P + 0.08, 0.055), (0, 0, A + 0.028), MARM_BB, bevel=0.018, parent=r)
+    for i in range(6):
+        x = -L / 2 + (i + 0.5) * L / 6
+        for j in range(3):
+            z = 0.22 + j * 0.24
+            box((L / 6 - 0.05, 0.03, 0.2), (x, -P / 2 - 0.012, z), MAD2_BB, bevel=0.012, parent=r)
+            sphere(0.022, (x, -P / 2 - 0.045, z), LATAO_BB, sub=2, parent=r)
+    z = A + 0.055
+    for i, x in enumerate((-1.52, -1.4, -1.28, -0.2, -0.08, 0.05, 0.17, 1.3, 1.42, 1.53)):
+        _frasco_bb(x, 0.02 + 0.05 * (i % 2), z, 0.24 + 0.05 * (i * 7 % 3), 0.045 + 0.006 * (i % 2), FR_BB[i * 3 % 5], r)
+    # o copo de pincéis e pentes
+    for x in (-0.95, 0.95):
+        cyl(0.055, 0.14, (x, 0, z + 0.07), FR_BB[4], bevel=0.008, verts=20, parent=r)
+        for k in range(4):
+            a = k * 1.6
+            cyl(0.009, 0.24, (x + 0.022 * math.cos(a), 0.022 * math.sin(a), z + 0.17), (MAD2_BB, PRETO_B_BB, COURO_BB, LATAO_BB)[k], bevel=0.0, verts=10, rot=(0.14 * math.sin(a), 0.14 * math.cos(a), 0), parent=r)
+            sphere(0.018, (x + 0.055 * math.cos(a), 0.05 * math.sin(a) * -1, z + 0.29), (MARM_BB, PRETO_B_BB, MARM_BB, PRETO_B_BB)[k], sub=2, parent=r)
+    # as toalhas enroladas, em pirâmide
+    for (dx, dz) in ((0, 0), (0.13, 0), (0.26, 0), (0.065, 0.11), (0.195, 0.11), (0.13, 0.22)):
+        cyl(0.062, 0.3, (0.44 + dx, 0.02, z + 0.062 + dz), TOALHA_BB, rot=(PI / 2, 0, 0), bevel=0.014, verts=20, parent=r)
+        cyl(0.03, 0.305, (0.44 + dx, 0.02, z + 0.062 + dz), CAPA2_BB, rot=(PI / 2, 0, 0), bevel=0.0, verts=16, parent=r)
+    return r
+
+
+def espelho_lampadas():
+    """Espelho de parede com moldura de madeira e lâmpadas em volta, 1,3 x 0,1 x 1,45 m. A face (espelho_lampadas_tela) olha para -Y."""
+    _mats_barbearia()
+    r = empty("espelho_lampadas")
+    L, A = 1.3, 1.45
+    for sz in (0.06, A - 0.06):
+        box((L, 0.08, 0.12), (0, 0, sz), MAD_BB, bevel=0.02, parent=r)
+    for sx in (-1, 1):
+        box((0.12, 0.08, A - 0.1), (sx * (L / 2 - 0.06), 0, A / 2), MAD_BB, bevel=0.02, parent=r)
+    E.screen((L - 0.22, 0.02, A - 0.22), (0, 0.02, A / 2), ESP_BB, r, "espelho_lampadas_tela")
+    pts = [(-L / 2 + 0.06, 0.2 + k * 0.262) for k in range(5)] + [(L / 2 - 0.06, 0.2 + k * 0.262) for k in range(5)] + [(-0.39 + k * 0.26, A - 0.06) for k in range(4)]
+    for x, z in pts:
+        cyl(0.03, 0.03, (x, -0.05, z), LATAO_BB, rot=(PI / 2, 0, 0), bevel=0.005, verts=16, parent=r)
+        sphere(0.043, (x, -0.085, z), LAMP_BB, sub=2, parent=r)
+    return r
+
+
+def poste_barbeiro():
+    """O poste listrado: as duas cúpulas de latão e o suporte de parede, 0,3 x 0,36 x 1,1 m. O tubo listrado, que gira, é
+    feito no three.js (raio 0,1, de 0,2 a 0,9 m)."""
+    _mats_barbearia()
+    r = empty("poste_barbeiro")
+    for z, s in ((0.16, -1), (0.94, 1)):
+        cyl(0.135, 0.09, (0, 0, z), LATAO_BB, bevel=0.02, verts=32, parent=r)
+        sphere(0.115, (0, 0, z + s * 0.045), LATAO_BB, scale=(1, 1, 0.75), parent=r)
+        box((0.07, 0.22, 0.06), (0, 0.17, z), LATAO_BB, bevel=0.015, parent=r)
+    sphere(0.035, (0, 0, 0.035), LATAO_BB, parent=r)
+    box((0.14, 0.03, 1.0), (0, 0.285, 0.55), LATAO_BB, bevel=0.01, parent=r)
+    return r
+
+
+def degrau_barbeiro():
+    """O degrau de madeira em que o Claude sobe, 1,02 x 0,72 x 0,3 m."""
+    _mats_barbearia()
+    r = empty("degrau_barbeiro")
+    for i in range(4):
+        box((1.02, 0.172, 0.05), (0, -0.273 + i * 0.182, 0.275), MAD2_BB, bevel=0.012, parent=r)
+    for sx in (-1, 1):
+        box((0.07, 0.66, 0.25), (sx * 0.44, 0, 0.125), MAD_BB, bevel=0.012, parent=r)
+    box((0.84, 0.05, 0.16), (0, -0.29, 0.16), MAD_BB, bevel=0.012, parent=r)
+    return r
+
+
+def cabelo_torto():
+    """O corte que o Claude fez: o cabelo padrão do boneco com uma faixa raspada no meio e a franja em escada. Nas medidas da
+    cabeça do boneco; a peça sai assentada no chão, 1,30 m abaixo (a nuca começa em 1,30)."""
+    r = empty("cabelo_torto")
+    C = E.CABELO
+    # a calota em dois pedaços, com a faixa raspada torta entre eles (a pele aparece)
+    box((0.27, 0.58, 0.17), (-0.185, 0.01, 1.66), C, bevel=0.07, seg=7, parent=r, rot=(0, 0, 0.1))
+    box((0.22, 0.56, 0.12), (0.21, 0.02, 1.645), C, bevel=0.055, seg=7, parent=r, rot=(0, 0.05, 0.1))
+    box((0.64, 0.17, 0.4), (0, 0.22, 1.5), C, bevel=0.07, seg=6, parent=r)
+    box((0.05, 0.4, 0.24), (-0.305, 0.06, 1.53), C, bevel=0.02, seg=4, parent=r)
+    box((0.05, 0.4, 0.13), (0.305, 0.06, 1.585), C, bevel=0.02, seg=4, parent=r)
+    # a franja em escada, e um tufo teimoso em pé
+    for x, w, h, z, gira in ((-0.24, 0.12, 0.2, 1.6, 0.05), (-0.13, 0.11, 0.12, 1.645, 0.12), (0.17, 0.1, 0.07, 1.665, 0.1), (0.265, 0.09, 0.17, 1.61, 0.22)):
+        box((w, 0.085, h), (x, -0.272, z), C, bevel=0.035, seg=5, parent=r, rot=(-0.15, gira, 0))
+    for dx, a in ((-0.03, -0.35), (0.0, 0.05), (0.03, 0.4)):
+        cyl(0.024, 0.13, (0.2 + dx * 1.6, 0.05, 1.755), C, r2=0.006, rot=(0.1, a, 0), verts=12, bevel=0.0, parent=r)
+    return r
+
+
+def tufo_cabelo():
+    """Um tufo de cabelo cortado, 0,2 m: o que cai a cada tesourada."""
+    r = empty("tufo_cabelo")
+    rd = random.Random(4)
+    for k in range(7):
+        a = -0.9 + k * 0.3
+        tube([(0.0 + k * 0.012, 0, 0.02), (0.05 * math.sin(a) + k * 0.012, rd.uniform(-0.02, 0.02), 0.09), (0.12 * math.sin(a) + 0.03, rd.uniform(-0.03, 0.03), 0.17)], 0.014, E.CABELO, parent=r)
+    return r
+
+
+def pernas_sentado():
+    """As canelas e os tênis de quem está sentado, por baixo da barra da capa. Nas medidas do boneco. Frente para -Y."""
+    r = empty("pernas_sentado")
+    for sx in (-1, 1):
+        x = sx * 0.115
+        box((0.165, 0.18, 0.42), (x, -0.5, 0.3), E.CALCA, bevel=0.055, seg=6, parent=r, rot=(-0.12, 0, 0))
+        box((0.19, 0.3, 0.045), (x, -0.585, 0.0725), E.SOLA, bevel=0.018, seg=4, parent=r)
+        box((0.175, 0.27, 0.09), (x, -0.58, 0.135), E.SAPATO, bevel=0.036, seg=5, parent=r)
+        box((0.165, 0.08, 0.06), (x, -0.705, 0.12), E.SOLA, bevel=0.025, seg=4, parent=r)
+        for j in range(3):
+            box((0.09, 0.012, 0.012), (x, -0.67 + j * 0.045, 0.182), E.CADARCO, bevel=0.004, seg=1, parent=r)
+    return r
+
+
 PECAS = {
     "claude": claude, "pessoa": pessoa, "pessoa_b": pessoa_b,
     "computador": computador, "notebook": notebook, "celular": celular, "mesa": mesa,
@@ -2323,6 +2561,7 @@ PECAS = {
     "carro_oficina": carro_oficina, "pneus": pneus, "painel_ferramentas": painel_ferramentas, "bancada": bancada, "carrinho_ferramentas": carrinho_ferramentas, "portao_enrolar": portao_enrolar, "tambor_oleo": tambor_oleo,
     "armario_prontuarios": armario_prontuarios, "maca": maca, "balanca_medica": balanca_medica, "biombo": biombo, "negatoscopio": negatoscopio, "esqueleto": esqueleto, "banco_giratorio": banco_giratorio,
     "geladeira_bebidas": geladeira_bebidas, "gondola_salgadinhos": gondola_salgadinhos, "balcao_loja": balcao_loja, "caixa_registradora": caixa_registradora, "estufa_salgados": estufa_salgados, "maquina_raspadinha": maquina_raspadinha, "freezer_sorvete": freezer_sorvete,
+    "cadeira_barbeiro": cadeira_barbeiro, "capa_barbeiro": capa_barbeiro, "tesoura_barbeiro": tesoura_barbeiro, "espelho_mao": espelho_mao, "bancada_barbeiro": bancada_barbeiro, "espelho_lampadas": espelho_lampadas, "poste_barbeiro": poste_barbeiro, "degrau_barbeiro": degrau_barbeiro, "cabelo_torto": cabelo_torto, "tufo_cabelo": tufo_cabelo, "pernas_sentado": pernas_sentado,
     "balcao_cartorio": balcao_cartorio, "carimbo": carimbo, "almofada_carimbo": almofada_carimbo, "pilha_processos": pilha_processos, "pilha_processos_alta": pilha_processos_alta, "estante_livros_registro": estante_livros_registro,
     "arquivo_aco_gavetas": arquivo_aco, "luminaria_banqueiro": luminaria_banqueiro, "painel_senha": painel_senha, "fila_poste": fila_poste,
     "arvore_cone": lambda: _arvore_cone("arvore_cone", 3.4, 11), "arvore_cone_baixa": lambda: _arvore_cone("arvore_cone_baixa", 2.6, 12),

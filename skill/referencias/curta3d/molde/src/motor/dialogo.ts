@@ -98,6 +98,10 @@ export const dialogo = (atores: Record<string, Ator>, o: { max?: number; conjunt
     if (dur > max && primeiro !== "conjunto") {
       const meioF = Math.round(f0 + (f1 - f0) * 0.55);
       lista.push({ f: f0, ate: meioF, tipo: primeiro, quem }, { f: meioF, ate: f1, tipo: (trocas + i) % 2 ? "medio" : "conjunto", quem });
+    } else if (dur > max + 0.5 && primeiro === "conjunto") {
+      // o plano dos dois também se divide na fala longa: abre nos dois e fecha em quem fala (na primeira fala, mais tarde)
+      const m = Math.round(f0 + (f1 - f0) * (i === 0 ? 0.69 : 0.5));
+      lista.push({ f: f0, ate: m, tipo: "conjunto", quem }, { f: m, ate: f1, tipo: "close", quem });
     } else lista.push({ f: f0, ate: f1, tipo: primeiro, quem });
   });
   const planoEm = (f: number) => [...lista].reverse().find((x) => f >= x.f) ?? lista[0];

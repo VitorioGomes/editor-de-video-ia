@@ -84,6 +84,11 @@ export const LOOKS: Record<string, Look> = {
     skyTop: "#141f24", skyMid: "#1d2c31", horizon: "#263a40", sunGlow: "#000000", fog: "#22343a", fogNear: 14, fogFar: 70,
     sun: "#fff0dd", sunI: 1.8, sunDir: [0.4, 0.5, 0.75], hemiSky: "#93aeb2", hemiGround: "#3a3530", hemiI: 0.55, env: 0.22, rim: 1.2, ladoCor: "#ffddb8", claudeProprio: 0.08,
   },
+  /** a barbearia no começo da noite: principal quente das lâmpadas do espelho, recorte frio da rua e a parede azul-marinho mais escura que os dois */
+  barbearia: {
+    skyTop: "#141a28", skyMid: "#1c2536", horizon: "#263044", sunGlow: "#000000", fog: "#222b3e", fogNear: 14, fogFar: 70,
+    sun: "#ffeed8", sunI: 1.8, sunDir: [0.4, 0.5, 0.75], hemiSky: "#8f9cb8", hemiGround: "#3d3028", hemiI: 0.55, env: 0.22, rim: 1.2, ladoCor: "#ffd6a6", claudeProprio: 0.13,
+  },
   /** estúdio: fundo infinito escuro em degradê, luz principal de estúdio e recorte forte (uma coisa no centro) */
   estudio: {
     skyTop: "#0b0e15", skyMid: "#121722", horizon: "#1d2433", sunGlow: "#000000", fog: "#141925", fogNear: 25, fogFar: 120,

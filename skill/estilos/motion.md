@@ -37,7 +37,7 @@ Do `marca.json`, em `cores`: `caneta` (azul), `marca_texto` (amarelo) e `folha` 
 
 ## Som
 
-Os sons são os da mesa: `writing-marker-tick` no marca-texto, `writing-pen-tick` e `writing-pen-draw` na caneta, `writing-scribble` no riscado, `foley-paper-slide` e `foley-card-slide` no papel, `whoosh-medium-soft` em cada viagem da câmera e `impact-light-soft` quando o número bate. Clique no cursor, contagem no número que sobe. Papel e cartão são baixos: dê uns 4 dB de `ganho` a mais quando a voz está em cima. Com voz de IA, `"efeitos": {"ganho": -6}`.
+Os sons são os da mesa: `writing-marker-tick` no marca-texto, `writing-pen-tick` e `writing-pen-draw` na caneta, `writing-scribble` no riscado, `foley-paper-slide` e `foley-card-slide` no papel, `whoosh-medium-soft` em cada viagem da câmera e `impact-light-soft` quando o número bate. Clique no cursor, contagem no número que sobe. Papel e cartão são baixos: dê uns 4 dB de `ganho` a mais quando a voz está em cima. Com voz de IA, `"efeitos": {"ganho": -11}`, e batida, estalo, clique e número com mais 3 dB a menos (com -6, eles ficam quase na altura da voz e incomodam). Um som por gesto: um X é um risco, não dois.
 
 ## Como montar
 
