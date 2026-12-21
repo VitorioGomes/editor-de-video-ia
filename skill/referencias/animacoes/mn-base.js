@@ -1,0 +1,53 @@
+// Base do Estilo Motion (a mesa de projeto): entra no script do palco com o comentário "#inclui mn-base.js", depois do mo-base.js
+// (que traz T, digita, cursor, impacto, conjunto, vai e conta). O palco é um bloco só, do início ao fim do vídeo. Ids sem o $ID.
+const pega = (i) => typeof i === "string" ? document.getElementById("$ID" + i) : i;
+const todos = (sel, raiz) => Array.from((raiz ? pega(raiz) : pega("c")).querySelectorAll(sel));
+todos(".mn-cur").forEach((c) => { c.innerHTML = '<svg viewBox="0 0 26 30"><path d="M2 2 L2 24 L8 18.5 L12.5 28 L16.5 26.2 L12.2 17 L20.5 17 Z" fill="#161b33" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>'; });
+// ---- câmera: um objeto guarda o centro, o tamanho e o giro; o mundo é redesenhado a cada quadro. Com texto para ler na tela, ela fica parada
+const cam = { x: 540, y: 960, s: 1, r: 0 };
+const foca = () => { pega("w").style.transform = `translate(540px,960px) scale(${cam.s}) rotate(${cam.r}deg) translate(${-cam.x}px,${-cam.y}px)`; };
+foca();
+// viaja: vai para a estação que começa em (x, y) na folha. Afasta um pouco, gira de leve e chega. Comece uns 0,34 s antes da palavra
+const viaja = (t, x, y, d = .75) => {
+  ["x", "y"].forEach((e) => tl.to(cam, { [e]: (e === "x" ? x + 540 : y + 960), duration: d, ease: "expo.inOut", onUpdate: foca }, t));
+  tl.to(cam, { s: .8, r: 1.6, duration: d * .5, ease: "power2.in", onUpdate: foca }, t);
+  tl.to(cam, { s: 1, r: 0, duration: d * .5, ease: "power2.out", onUpdate: foca }, t + d * .5);
+};
+// abre: mostra a folha inteira no pedido final. (x, y) é o centro, em px da folha, e s o tamanho (0,36 mostra 2 colunas e 3 fileiras).
+// Escolha o y para as fileiras caírem nos vãos: a legenda ocupa de y 498 a 610 da tela, e a caixa de comentário, de 1166 a 1330. As cotas somem, porque ficam miúdas
+const abre = (t, x, y, s, d = .8) => { tl.to(todos(".mn-folha .mn-cota"), { opacity: 0, duration: .2 }, t); tl.to(cam, { x, y, s, r: 0, duration: d, ease: "expo.inOut", onUpdate: foca }, t); };
+// folha: o papel com a grade e as cotas, por trás de tudo. colunas = os x das cotas; de/ate = a altura coberta pelas estações
+const folha = (id, larg, alt, colunas = [-150, 1180, 2450]) => {
+  const f = pega(id); f.className = "mn-folha"; f.style.cssText = `left:-2160px;top:-2160px;width:${larg + 4320}px;height:${alt + 4320}px`;
+  let h = ""; for (let y = -270; y <= alt; y += 270) colunas.forEach((x) => { h += `<div class="mn-cota" style="left:${x + 2160}px;top:${y + 2166}px">${String((y + 270) / 54).padStart(3, "0")}</div>`; });
+  f.innerHTML = h;
+};
+// ---- a mão na folha
+// risca: a caneta desenha o traço (path, ellipse, line), em "d" segundos
+const risca = (id, t, d = .4, ease = "power2.inOut") => { const p = pega(id), n = Math.ceil(p.getTotalLength()) + 2; p.style.strokeDasharray = n + " " + (n + 40); p.style.strokeDashoffset = n + 20; tl.fromTo(p, { strokeDashoffset: n + 20 }, { strokeDashoffset: 0, duration: d, ease }, t); };
+// marca: o marca-texto corre da esquerda para a direita, na hora em que a palavra é falada
+const marca = (id, t, d = .28) => tl.fromTo(pega(id), { scaleX: 0 }, { scaleX: 1, duration: d, ease: "power2.inOut" }, t);
+const moldura = (id, t, d = .4) => { tl.set(pega(id), { opacity: 1 }, t); tl.fromTo(pega(id), { scaleX: .04, scaleY: .04 }, { scaleX: 1, scaleY: 1, duration: d, ease: "power3.out" }, t); };
+const sobe = (id, t, y = 60, d = .4) => tl.fromTo(pega(id), { opacity: 0, y }, { opacity: 1, y: 0, duration: d, ease: "power3.out" }, t);
+const some = (ids, t, y = -40) => tl.to(ids.map(pega), { opacity: 0, y, duration: .2, ease: "power2.in" }, t);
+// cabeca: o número cai e achata em t, cada palavra do nome entra no seu tempo, e a linha de apoio vem depois.
+// O número e a primeira peça da estação já estão na tela quando a câmera chega (t = a palavra que abre a parte, menos 0,1)
+const cabeca = (num, nome, apoio, t, tempos) => {
+  impacto("#$ID" + num, t, { de: 1.8, giro: -12 });
+  todos(".w", nome).forEach((w, k) => tl.fromTo(w, { opacity: 0, y: 40, scale: .9 }, { opacity: 1, y: 0, scale: 1, duration: .3, ease: "back.out(1.9)" }, tempos[Math.min(k, tempos.length - 1)]));
+  if (apoio) tl.fromTo(pega(apoio), { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: .3, ease: "power3.out" }, tempos[tempos.length - 1] + .22);
+};
+// legenda: poucas palavras por vez, cada uma sobe na fala; as de "chaves" (índices) levam o marca-texto.
+// clara: [[t0, t1]] em que o fundo é a folha azul. fim: índice da palavra em que o pedido começa (a legenda sobe para o vão da folha)
+const legenda = (id, palavrasDaFala, { chaves = [], clara = [], fim = 1e9, letras = 17 } = {}) => {
+  const P = palavrasDaFala, grupos = []; let g = [], n = 0;
+  P.forEach((w, i) => { if (g.length && (i === fim || n + w.length > letras || /[.:?!]$/.test(P[i - 1]) || (/,$/.test(P[i - 1]) && n > 8))) { grupos.push(g); g = []; n = 0; } g.push(i); n += w.length + 1; });
+  if (g.length) grupos.push(g);
+  grupos.forEach((g, k) => {
+    const ini = Math.max(t0, T(g[0]) - .04), ate = k + 1 < grupos.length ? T(grupos[k + 1][0]) - .04 : t0 + D, e = document.createElement("div");
+    e.className = "mn-leg" + (clara.some(([a, b]) => ini > a && ini < b) ? " clara" : "") + (g[0] >= fim ? " fim" : "");
+    e.innerHTML = g.map((i) => { const w = P[i].replace(/[.,:]$/, ""); return chaves.includes(i) ? `<span class="mn-m"><i></i>${w}</span>` : `<span>${w}</span>`; }).join(" ");
+    pega(id).appendChild(e); tl.set(e, { opacity: 1 }, ini); tl.set(e, { opacity: 0 }, ate);
+    Array.from(e.children).forEach((s, j) => { const t = Math.max(t0, T(g[j]) - .04); tl.fromTo(s, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: .16, ease: "power3.out" }, t); const m = s.querySelector("i"); if (m) marca(m, t + .08, .2); });
+  });
+};

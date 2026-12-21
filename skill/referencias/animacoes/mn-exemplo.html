@@ -1,0 +1,56 @@
+<!-- Estilo Motion: exemplo curto do palco (uma folha, três estações e o pedido), para ver como as funções se juntam. NÃO é molde: em cada vídeo, as estações e os desenhos são novos, feitos para a fala.
+     Fala: "Três ideias pra essa semana. A primeira é gravar tudo num dia só. A segunda é cortar o que sobra. Comenta IDEIA que eu te mando." M: os tempos de todas as palavras. troca: "__PALAVRAS__" com a lista delas. -->
+<style>
+<!--#inclui mn-base.css-->
+.mx-gig { position: absolute; left: 116px; top: 196px; font-size: 660px; line-height: .9; letter-spacing: -.06em; color: var(--caneta); }
+.mx-lado { position: absolute; left: 584px; top: 410px; font-size: 84px; line-height: 1.15; white-space: nowrap; } .mx-lado .w { display: inline-block; opacity: 0; }
+.mx-dia { position: absolute; width: 118px; height: 150px; border-radius: 16px; background: #fff; box-shadow: 0 10px 26px rgba(22,27,51,.1); font-size: 44px; line-height: 150px; text-align: center; opacity: 0; }
+.mx-l { position: absolute; left: 60px; height: 22px; border-radius: 11px; background: var(--traco); transform: scaleX(0); transform-origin: 0 50%; }
+</style>
+<div class="mn" id="$IDc">
+  <div class="mn-mundo" id="$IDw">
+    <div id="$IDfolha"></div>
+    <div class="mn-azul" style="left:1300px;top:1920px"></div>
+    <div class="mn-est" style="left:0;top:0">
+      <div class="mx-gig" id="$IDg">3</div><div class="mn-sel" id="$IDgs" style="left:96px;top:236px;width:440px;height:530px"><u></u><u></u><u></u><u></u></div>
+      <div class="mx-lado" id="$IDgt"><span class="w">ideias</span><br><span class="w"><span class="mn-m"><i id="$IDgm"></i>da semana</span></span></div>
+    </div>
+    <div class="mn-est" style="left:1300px;top:0">
+      <div class="mn-num" id="$IDn1">1</div><div class="mn-nome" id="$IDt1"><span class="w">Gravar</span> <span class="w">junto</span></div>
+      <div id="$IDdias"></div>
+      <svg class="mn-tr" style="left:0;top:0" width="1080" height="1300"><ellipse id="$IDvolta" cx="540" cy="1010" rx="330" ry="110" stroke="var(--caneta)" stroke-width="10"/></svg>
+      <div class="mx-lado" id="$IDum" style="left:240px;width:600px;top:940px;font-size:130px;text-align:center"><span class="w">um dia só</span></div>
+    </div>
+    <div class="mn-est clara" style="left:1300px;top:1920px">
+      <div class="mn-num" id="$IDn2">2</div><div class="mn-nome" id="$IDt2"><span class="w">Cortar</span></div>
+      <div class="mn-cart" id="$IDp" style="left:210px;top:500px;width:660px;height:640px;opacity:0"><div id="$IDl"></div></div>
+      <svg class="mn-tr" id="$IDx" style="left:210px;top:500px" width="660" height="640"><path id="$IDxp" d="M70 250 L590 320 L80 390 L600 460 L70 540" stroke="var(--erro)" stroke-width="13"/></svg>
+    </div>
+  </div>
+  <div class="mn-coment" id="$IDcx"><b></b><p><span class="mn-m"><i id="$IDcm"></i><span id="$IDct">IDEIA</span></span></p><em id="$IDcp">Publicar</em></div>
+  <div id="$IDleg"></div>
+  <div class="mn-cur" id="$IDk"></div>
+</div>
+<script>
+<!--#inclui mo-base.js-->
+<!--#inclui mn-base.js-->
+folha("folha", 2380, 3840);
+// gancho: o primeiro quadro já tem a peça grande
+tl.fromTo(pega("g"), { scale: 1.22, rotation: -4 }, { scale: 1, rotation: 0, duration: .2, ease: "power3.in" }, t0); moldura("gs", t0 + .16);
+todos(".w", "gt").forEach((w, k) => tl.fromTo(w, { opacity: 0, x: 70 }, { opacity: 1, x: 0, duration: .32, ease: "back.out(1.6)" }, T(k ? 3 : 1) - .05)); marca("gm", T(4));
+// 1: seis dias que se juntam num só
+viaja(T(5) - .34, 1300, 0); cabeca("n1", "t1", null, T(5) - .1, [T(8), T(9)]);
+{ let h = ""; ["seg", "ter", "qua", "qui", "sex", "sáb"].forEach((d, k) => { h += `<div class="mx-dia" style="left:${106 + k * 150}px;top:560px">${d}</div>`; }); pega("dias").innerHTML = h; }
+const dias = todos(".mx-dia"); dias.forEach((d, k) => sobe(d, T(5) + .04 + k * .05, 80, .3));
+dias.forEach((d, k) => { tl.to(d, { x: (2.5 - k) * 150, duration: .4, ease: "back.in(1.3)" }, T(10) - .1); tl.to(d, { y: 260, opacity: k ? 0 : 1, duration: .4, ease: "power3.in" }, T(10) - .1); });
+tl.to(dias[0], { opacity: 0, duration: .1 }, T(11)); sobe(todos(".w", "um")[0], T(11), 30, .25); risca("volta", T(12), .4);
+// 2: na folha azul, a caneta risca o que sobra
+viaja(T(13) - .34, 1300, 1920); cabeca("n2", "t2", null, T(13) - .1, [T(16)]); sobe("p", T(13) + .04, 100);
+{ let h = ""; [300, 430, 380, 520, 260, 460, 340, 490, 410, 300].forEach((w, k) => { h += `<div class="mx-l" style="top:${60 + k * 54}px;width:${w}px"></div>`; }); pega("l").innerHTML = h; }
+const lin = todos(".mx-l"); tl.fromTo(lin, { scaleX: 0 }, { scaleX: 1, duration: .18, stagger: .04, ease: "power2.out" }, T(14)); risca("xp", T(17), .5, "none");
+tl.to(lin.slice(3), { opacity: 0, x: 60, duration: .2, stagger: .015 }, T(19) + .1); tl.to(pega("x"), { opacity: 0, duration: .15 }, T(19) + .2); tl.to(pega("p"), { height: 240, duration: .4, ease: "back.inOut(1.4)" }, T(19) + .2);
+// pedido: a câmera abre e mostra a folha inteira
+abre(T(20) - .3, 1190, 2657, .36); tl.fromTo(pega("cx"), { opacity: 0, y: 130, scale: .92 }, { opacity: 1, y: 0, scale: 1, duration: .38, ease: "back.out(1.5)" }, T(20) + .16);
+pega("ct").style.opacity = 0; tl.set(pega("ct"), { opacity: 1 }, T(21)); digita("$IDct", T(21), .3); marca("cm", T(22)); cursor("#$IDk", [[T(22), 940, 1500, false], [T(25), 880, 1256, true]]);
+legenda("leg", __PALAVRAS__, { chaves: [1, 11, 16, 21], clara: [[T(13) - .1, T(20) - .1]], fim: 20 });
+</script>

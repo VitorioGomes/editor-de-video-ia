@@ -1,0 +1,53 @@
+/* Base do Estilo Motion (a mesa de projeto): inclua com <!--#inclui mn-base.css--> no <style> do palco.
+   Uma folha de projeto só, com caneta e marca-texto, e a câmera viajando de estação em estação.
+   Cores da marca: caneta, marca_texto e folha (padrao.json ou marca.json). Letra: a "projeto".
+   Área segura de cada estação (1080 x 1920): conteúdo entre y 230 e 1240 e entre x 90 e 990; a legenda fica em y 1330. */
+.mn { --papel: var(--c-folha); --tinta: #161b33; --caneta: var(--c-caneta); --marca: var(--c-marca-texto); --erro: #f0432f; --apagado: #6b6f82; --traco: #cfd4ea;
+  --fio: color-mix(in srgb, var(--caneta) 16%, transparent); --fio2: color-mix(in srgb, var(--caneta) 6%, transparent);
+  position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--papel); font-family: var(--f-projeto), sans-serif; font-weight: 800; color: var(--tinta); letter-spacing: -.03em; }
+.mn * { box-sizing: border-box; }
+.mn img { box-shadow: none; border-radius: 0; background: none; border: 0; }
+/* o mundo é a folha inteira; quem o move é a câmera (mn-base.js) */
+.mn-mundo { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+.mn-folha, .mn-azul { position: absolute; background-size: 270px 270px, 270px 270px, 54px 54px, 54px 54px;
+  background-image: linear-gradient(var(--fio) 2px, transparent 2px), linear-gradient(90deg, var(--fio) 2px, transparent 2px), linear-gradient(var(--fio2) 1px, transparent 1px), linear-gradient(90deg, var(--fio2) 1px, transparent 1px); }
+/* a folha azul: uma estação por vídeo, no máximo, com o papel na cor da caneta e o traço branco. <div class="mn-azul" style="left:X;top:Y"> no lugar da estação */
+.mn-azul { --fio: rgba(255,255,255,.2); --fio2: rgba(255,255,255,.08); margin-left: -60px; width: 1200px; height: 1920px; background-color: color-mix(in srgb, var(--caneta) 94%, #000); background-position: 60px 0; }
+/* uma estação: a tela inteira de uma parte do roteiro. left e top são o lugar dela na folha */
+.mn-est { position: absolute; width: 1080px; height: 1920px; }
+.mn-est.clara { color: #fff; }
+.mn-cota { position: absolute; font-family: var(--f-mono), monospace; font-weight: 500; font-size: 22px; letter-spacing: 0; color: color-mix(in srgb, var(--caneta) 62%, transparent); white-space: nowrap; }
+/* cabeçalho da estação: número num quadrado, nome grande e uma linha de apoio (endereço, fonte) */
+.mn-num { position: absolute; left: 100px; top: 262px; width: 124px; height: 124px; background: var(--caneta); color: #fff; font-size: 96px; line-height: 116px; text-align: center; border-radius: 20px; opacity: 0; }
+.clara .mn-num { background: #fff; color: var(--caneta); }
+.mn-nome { position: absolute; left: 254px; top: 252px; font-size: 104px; line-height: 1; white-space: nowrap; }
+.mn-nome .w { display: inline-block; opacity: 0; }
+.mn-apoio { position: absolute; left: 260px; top: 366px; font-family: var(--f-mono), monospace; font-weight: 500; font-size: 26px; letter-spacing: -.02em; color: var(--apagado); opacity: 0; white-space: nowrap; }
+.clara .mn-apoio { color: rgba(255,255,255,.75); }
+/* cartão de papel branco; com .mn-barra em cima, vira janela */
+.mn-cart { position: absolute; background: #fff; color: var(--tinta); border-radius: 22px; box-shadow: 0 2px 0 rgba(22,27,51,.08), 0 26px 60px rgba(22,27,51,.16); overflow: hidden; }
+.mn-barra { position: relative; z-index: 2; height: 56px; background: #eceae4; display: flex; align-items: center; gap: 10px; padding: 0 22px; font-family: var(--f-mono), monospace; font-weight: 500; font-size: 21px; letter-spacing: -.01em; color: #5b5f70; }
+.mn-barra i { width: 14px; height: 14px; border-radius: 50%; background: #c9c6bd; } .mn-barra i:nth-child(3) { margin-right: 14px; }
+/* marca-texto atrás da palavra: <span class="mn-m"><i id="$IDa"></i>palavra</span>, com marca("a", t). Em cima de uma imagem: .mn-grifo */
+.mn-m { position: relative; display: inline-block; z-index: 0; }
+.mn-m > i { position: absolute; z-index: -1; left: -.1em; right: -.1em; top: .14em; bottom: -.02em; background: var(--marca); border-radius: .1em .16em .08em .14em; transform: scaleX(0) skewX(-6deg); transform-origin: 0 50%; }
+.mn-grifo { position: absolute; background: var(--marca); mix-blend-mode: multiply; border-radius: 5px; transform: scaleX(0); transform-origin: 0 50%; }
+/* traço da caneta: <svg class="mn-tr"><path id="$IDp" d="..." stroke="var(--caneta)" stroke-width="10"/></svg>, com risca("p", t, dura) */
+.mn-tr { position: absolute; overflow: visible; }
+.mn-tr path, .mn-tr ellipse, .mn-tr circle, .mn-tr line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+/* moldura de seleção com alças: <div class="mn-sel" id="$IDs" style="..."><u></u><u></u><u></u><u></u></div>, com moldura("s", t) */
+.mn-sel { position: absolute; border: 5px solid var(--caneta); opacity: 0; transform-origin: 0 0; z-index: 6; }
+.mn-sel u { position: absolute; width: 24px; height: 24px; background: #fff; border: 5px solid var(--caneta); }
+.mn-sel u:nth-child(1) { left: -14px; top: -14px; } .mn-sel u:nth-child(2) { right: -14px; top: -14px; } .mn-sel u:nth-child(3) { left: -14px; bottom: -14px; } .mn-sel u:nth-child(4) { right: -14px; bottom: -14px; }
+/* cursor, fora do mundo (coordenadas da tela): <div class="mn-cur" id="$IDk"></div>; a seta é desenhada pela base. Movimento: cursor("#$IDk", [...]) do mo-base.js */
+.mn-cur { position: absolute; left: 0; top: 0; width: 62px; height: 72px; z-index: 40; opacity: 0; }
+.mn-cur svg { width: 58px; height: 68px; filter: drop-shadow(0 5px 6px rgba(22,27,51,.35)); }
+/* caixa de comentário do pedido, fora do mundo */
+.mn-coment { position: absolute; left: 100px; top: 1166px; width: 880px; height: 164px; border-radius: 34px; background: #fff; box-shadow: 0 0 0 5px var(--caneta), 0 40px 90px rgba(22,27,51,.32); opacity: 0; display: flex; align-items: center; padding: 0 34px; gap: 26px; z-index: 20; }
+.mn-coment b { width: 88px; height: 88px; border-radius: 50%; background: #d6daee; flex: none; }
+.mn-coment p { flex: 1; font-size: 64px; letter-spacing: -.02em; } .mn-coment em { font-style: normal; font-size: 44px; color: var(--caneta); }
+/* legenda do estilo, escrita por legenda() */
+.mn-leg { position: absolute; left: 90px; width: 900px; top: 1330px; text-align: center; font-size: 76px; line-height: 1.08; opacity: 0; z-index: 30; }
+.mn-leg span { display: inline-block; opacity: 0; margin: 0 .02em; }
+.mn-leg.clara { color: #fff; } .mn-leg.clara .mn-m { color: var(--tinta); }
+.mn-leg.fim { top: 498px; font-size: 104px; }

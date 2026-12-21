@@ -1,10 +1,10 @@
 # Estilo Motion
 
-Vídeo feito só de animação, sem a pessoa em cena: só a voz, gravada por ela ou gerada por IA. Uma cena por frase, em tela cheia, com o texto entrando palavra por palavra no tempo da fala. Bom para quem não quer aparecer, para perfis sem rosto, para explicar ferramenta e para anúncio.
+Vídeo feito só de animação, sem a pessoa em cena: só a voz, gravada por ela ou gerada por IA. Bom para quem não quer aparecer, para perfis sem rosto, para listas, para explicar ferramenta e para anúncio.
 
-Fundo grafite quase preto, brilho que passeia, interface escura e a cor `motion` da marca como acento. As cenas se emendam: cada uma nasce de um elemento da anterior.
+**A ideia: uma mesa de projeto.** O vídeo inteiro acontece numa folha só, de papel claro, com caneta e marca-texto. Cada parte do roteiro é uma estação da folha, e a câmera viaja de uma para a outra. No fim, ela abre e mostra a folha inteira, com tudo o que foi dito.
 
-![Gancho com a palavra gigante](imagens/motion-1.jpg) ![A grade que nasceu de um quadradinho](imagens/motion-2.jpg) ![Gráfico com o selo da dica e a etiqueta](imagens/motion-3.jpg) ![Pedido final](imagens/motion-4.jpg)
+![Gancho com o número gigante e a moldura](imagens/motion-1.jpg) ![Números com barra e marca-texto](imagens/motion-2.jpg) ![A folha azul](imagens/motion-3.jpg) ![A folha inteira no pedido final](imagens/motion-4.jpg)
 
 ## A voz
 
@@ -13,29 +13,43 @@ Fundo grafite quase preto, brilho que passeia, interface escura e a cor `motion`
 
 ## Na tela
 
-- **Fundo único para o vídeo inteiro**, com uma textura que anda devagar e um brilho que passeia: `"arquivo": "mo-fundo.html"`, direto das referências, do início ao fim, com `"marcas"` no começo do pedido final, quando entra a cor `motion_fim`.
-- **Uma coisa importante por vez.** Nada fixo na tela o vídeo inteiro: um terminal, um painel ou um medidor que fica do começo ao fim carrega a tela e disputa com a cena. O que pode ficar, se o roteiro pedir, é pequeno e discreto: as abas dos capítulos no alto (`mo-abas`), quando o vídeo tem partes claras, ou um mascote simples (desenhado em SVG para a marca da pessoa) que reage ao que acontece ("uau", "pronto!").
-- **Uma cena por frase**, em tela cheia (`bloco` com `x` 0, `y` 0, `largura` 1080 e `legenda_fica`).
-- **As cenas se emendam**, em vez de cada uma subir e sumir: a cena termina com um elemento parado (`sai("#$IDc", ".o-que-fica")`) e a seguinte começa com uma cópia dele no mesmo lugar e o transforma (`vira()`). A pílula vira a janela, a janela encolhe até virar o primeiro quadradinho de uma grade, o cartão vira o selo do título, o número do selo rola de 1 para 2. Varie a emenda ao longo do vídeo. Como fazer está em "Princípios de movimento", no [guia de animação](../referencias/animacoes.md).
-- **Texto:** sem serifa bem grossa, claro, entrando palavra por palavra no tempo da fala e saindo de um desfoque, com as palavras de ligação mais apagadas. Palavra-chave na cor `motion` da marca ou num selo dela; palavra de efeito em serifada itálica.
-- **Contraste de tamanho, cena a cena:** o que faz o Motion prender é a palavra que importa ficar **gigante** (`mo-gigante`, 180 a 260 px) e o resto da frase pequeno em volta: "CRM" enorme com "100% funcional" embaixo, o QR code ocupando a tela, o "comenta CRM" no fim. Título pequeno no alto em toda cena, com a animação embaixo, deixa o vídeo uniforme e sem impacto. Varie: uma cena com palavra gigante, outra com a interface grande, outra com a frase no centro.
-- **Título em no máximo 3 linhas.** Frase longa: quebre em duas cenas, ou deixe só a parte forte grande e o resto pequeno.
-- **Cursor sem nome**, que clica, arrasta e digita (a marcação da seta está no começo do `mo-base.css`; o movimento, na função `cursor` do `mo-base.js`).
-- **Interface de mentira, bem feita:** janelas escuras com os três pontinhos, terminal, celular com a conversa, tabela, cartões. Se o vídeo ensina uma ferramenta de verdade, a tela segue a de verdade.
-- **Janela com texto fica parada** depois de entrar: o que se mexe é o conteúdo (digitação, barra, cartão). Janela flutuando faz o texto miúdo tremer.
-- **Número que conta:** prazo, preço, quantidade e porcentagem entram contando (`conta()`, com o milhar do Brasil) num cartão grande (`mo-quadro`) ou no próprio título; barra enchendo (`mo-trilho` e `barra()`); nome ou número que troca rolando (`troca()`); comparação lado a lado ("com isso: 1 min" e "sozinho: 3 semanas").
-- **Mostrar com coisas, não só com texto**, quando o roteiro pedir: uma multidão de bonecos (`multidao()`) para "100 clientes" ou "1 em cada 10", colorindo os que importam; um recibo (`mo-recibo`) para custo; uma etiqueta colada e inclinada (`mo-etiqueta`) para o rótulo forte ("GRÁTIS", "100 clientes falsos"); um carimbo de aprovado e reprovado.
-- **Movimento com peso:** o que bate na tela (selo, etiqueta, ícone) achata e volta (`impacto()`); o que muda de lugar recua antes e vai em arco (`vai()`); as partes de um conjunto chegam depois do recipiente (`conjunto()`); grande mais devagar, detalhe mais rápido. A tabela de tempos está no guia de animação.
-- **Nada parado:** a cena sempre tem algo se mexendo (contador, barra, digitação, cursor, fundo).
-- **Legenda:** a legenda karaokê embaixo da cena ajuda a acompanhar: a frase aparece apagada e cada palavra acende quando é falada (`"legenda": {"modo": "karaoke", "classe": "leg-forte", "y": 1150, "caracteres": 22, "destaques": [...]}`). Deixe as cenas acima de uns 1100 px. Onde a cena já escreve a mesma frase em grande, esconda a legenda nesse trecho (um `bloco` vazio com `esconde_legenda`), e no gancho também.
-- **Área segura:** conteúdo entre y 230 e 1500 e entre x 90 e 990.
+- **Uma folha, várias estações.** Cada estação é uma tela inteira (1080 x 1920) num lugar da folha. Arrume em cobra: o gancho e a parte 1 na primeira fileira, a 3 e a 2 na segunda, a 4 e a 5 na terceira. Assim a câmera sempre vai para a vizinha e, no fim, as duas colunas cabem na tela.
+- **A câmera só anda nas trocas** (`viaja()`): afasta um pouco, gira de leve e chega. Com texto para ler, ela fica parada. Sem corte seco.
+- **A estação já tem algo quando a câmera chega:** o número (`cabeca()`) e a primeira peça entram junto com a viagem. Folha vazia, mesmo por meio segundo, parece erro.
+- **O primeiro quadro já tem a peça grande** (o número, a palavra ou o objeto do gancho), nunca a folha vazia.
+- **Um desenho próprio para cada ideia.** É o que segura o vídeo: o código que encolhe, a divisória arrastada que revela o depois, as ligações que se desenham, a lista que se marca. Duas estações nunca têm a mesma cena com o texto trocado.
+- **A mão trabalha na folha, na hora da fala:** o marca-texto corre atrás da palavra (`marca()`), a caneta risca, circula e liga (`risca()`), a moldura de seleção mostra o que está em jogo (`moldura()`). Vermelho só para erro.
+- **Contraste de tamanho:** em cada estação, uma coisa manda (um número de 200 px, um objeto grande) e o resto fica pequeno em volta.
+- **A folha azul:** no máximo uma estação por vídeo inverte as cores (papel na cor da caneta, traço branco), como uma planta. Dá um respiro no meio. Use `mn-azul` atrás da estação e a classe `clara` nela.
+- **Tela, site ou janela só quando o assunto pede.** Não é obrigatório, e um vídeo pode não ter nenhuma. Quando há uma página de verdade que prova o que é dito, ela entra num cartão (`mn-cart` com `mn-barra`), aproxima até o trecho e o trecho é grifado (`mn-grifo`). Sem isso, a ideia vira desenho, número ou palavra.
+- **Cartão com texto fica parado** depois de entrar: o que se mexe é o conteúdo.
+- **Não repita a fala na tela:** a legenda já diz. O que se escreve na estação é nome, número ou rótulo.
+- **Legenda do estilo** (`legenda()`): de duas a quatro palavras, em y 1330, cada uma subindo na fala, com o marca-texto na palavra-chave (umas 20 num vídeo de 50 s).
+- **Pedido final:** a câmera abre (`abre()`), a legenda sobe para o vão entre as fileiras e a caixa de comentário (`mn-coment`) recebe a palavra digitada e o clique.
+- **Movimento com peso:** o que bate achata (`impacto()`), o que muda de lugar recua antes e vai em arco (`vai()`), as partes chegam depois do recipiente (`conjunto()`). A tabela de tempos está no [guia de animação](../referencias/animacoes.md).
+- **Área segura de cada estação:** conteúdo entre y 230 e 1240 e entre x 90 e 990.
+
+## Cores e letra
+
+Do `marca.json`, em `cores`: `caneta` (azul), `marca_texto` (amarelo) e `folha` (o papel claro). A pessoa tem a cor da marca? Ela vira a `caneta`; confira se o branco lê bem em cima dela. A letra é a `projeto` (Host Grotesk), com a `mono` nas cotas e nos endereços.
+
+**Ela já usava o Motion escuro e quer continuar nele?** O fundo (`mo-fundo.html`) e a base (`mo-base.css`) continuam nas referências: uma cena por frase, por cima desse fundo. Não ofereça: só se ela pedir.
 
 ## Som
 
-Um efeito em cada ação: clique quando algo é acionado, teclado na digitação, notificação nas mensagens, contagem num número subindo, sino quando algo fica pronto. Com voz de IA, que vem mais baixa, os efeitos descem: `"efeitos": {"ganho": -6}`.
+Os sons são os da mesa: `writing-marker-tick` no marca-texto, `writing-pen-tick` e `writing-pen-draw` na caneta, `writing-scribble` no riscado, `foley-paper-slide` e `foley-card-slide` no papel, `whoosh-medium-soft` em cada viagem da câmera e `impact-light-soft` quando o número bate. Clique no cursor, contagem no número que sobe. Papel e cartão são baixos: dê uns 4 dB de `ganho` a mais quando a voz está em cima. Com voz de IA, `"efeitos": {"ganho": -6}`.
 
 ## Como montar
 
 1. A voz: `voz .projetos/NOME/texto.txt --saida .projetos/NOME/corte` (IA) ou, com a gravação da pessoa, `transcrever brutos/AUDIO.m4a --saida .projetos/NOME/fala` e `cortar brutos/AUDIO.m4a .projetos/NOME/fala/palavras.json --saida .projetos/NOME/corte` (um áudio sem vídeo vira vídeo preto com a voz).
-2. O fundo (`mo-fundo.html`) primeiro, do início ao fim; depois uma cena por frase, com `"marcas"` em cada palavra que entra (`python .ferramenta/sistema/editar.py palavras PALAVRAS.json DE ATE` dá as referências prontas). No `<style>` de cada cena, `<!--#inclui mo-base.css-->`; no `<script>`, `<!--#inclui mo-base.js-->` (palavra por palavra, cursor, digitação, entrada, emenda, impacto, saída). A última cena pode ficar até meio segundo depois da última palavra.
-3. `montar`, olhar os quadros, `renderizar`, `escutar`, `finalizar`.
+2. Um `palco.html` em `.projetos/NOME/`, **um bloco só, do início ao fim do vídeo**, com `"esconde_legenda": true` (a legenda é a do estilo), `"marcas"` com o início de todas as palavras e a lista de palavras na `"troca"`:
+
+   ```json
+   { "camadas": [ { "tipo": "bloco", "de": 0, "ate": 99, "arquivo": "palco.html", "x": 0, "y": 0, "largura": 1080, "altura": 1920,
+     "esconde_legenda": true, "som": false, "marcas": [0.0, 0.37, 0.7], "troca": { "__PALAVRAS__": "[\"Três\", \"ideias\", \"novas.\"]" },
+     "sons": [ { "em": 0.2, "id": "impact-medium-soft" } ] } ] }
+   ```
+
+   As marcas, a troca e os sons saem do `corte/palavras.json`: escreva um script pequeno ao lado do roteiro que gera o `roteiro.json`, com os sons presos ao índice da palavra.
+3. No `<style>` do palco, `<!--#inclui mn-base.css-->`; no `<script>`, `<!--#inclui mo-base.js-->` e, depois, `<!--#inclui mn-base.js-->`. Dentro do `<div class="mn" id="$IDc">` vão o mundo (`$IDw`), com a folha e as estações, e, fora dele, a caixa de comentário, a legenda e o cursor. O [mn-exemplo.html](../referencias/animacoes/mn-exemplo.html) mostra tudo junto num vídeo de 10 s. **Ele não é molde:** as estações e os desenhos são novos em cada vídeo.
+4. `montar`, olhar os quadros (a chegada de cada estação, o meio e a abertura final), `renderizar`, `escutar`, `finalizar`. O aviso `canvas_overflow` é normal: a folha é maior que a tela de propósito.

@@ -62,7 +62,7 @@ Crie `meu-estilo/estilos/NOME.md` no mesmo formato dos guias de `.ferramenta/ski
 Depois, traduza o estilo para o motor:
 
 - O que o motor já faz vai direto no `roteiro.json` (ver [camadas.md](camadas.md)): texto, serifa, legenda, lista, print, tela, zoom, recorte da pessoa, efeitos.
-- O que se repete em todo vídeo vira uma base em `meu-estilo/animacoes/` (o CSS dos cartões, o fundo, o cursor), incluída com `#inclui` em cada animação, como as bases dos exemplos (`mm-base.css`, `mo-base.css`).
+- O que se repete em todo vídeo vira uma base em `meu-estilo/animacoes/` (o CSS dos cartões, o fundo, o cursor), incluída com `#inclui` em cada animação, como as bases dos exemplos (`mm-base.css`, `mn-base.css`).
 - As cenas de cada vídeo são animações novas, criadas para a fala dele (ver [animacoes.md](animacoes.md)).
 - **O estilo pede algo que o sistema não tem** (trocar o fundo, vídeos de apoio de banco de imagens, 3D): diga à pessoa o que falta, o que custa e de onde viria, e só siga com o sim dela. Não troque por algo mais simples sem avisar.
 - **O estilo pede outra gravação** (parede lisa atrás, espaço acima da cabeça, câmera mais longe): explique na seção **Gravação** e avise a pessoa antes de ela gravar.

@@ -15,7 +15,7 @@ Dez estilos prontos, cada um já com as fontes, as cores e o jeito de editar. Pa
 
 **Só a voz** (a sua, gravada no celular, ou uma voz de IA):
 
-- **Motion:** animação escura, uma cena por frase.
+- **Motion:** uma folha de projeto clara, com caneta e marca-texto, e a câmera viajando de uma ideia para a outra.
 - **Tela do Claude:** o app do Claude copiado tela por tela, para ensinar a usar o Claude.
 - **Colagem:** cartões, etiquetas e carimbos sobre fundo claro, para contar um teste com números.
 - **Série Animada:** uma história em episódios com bonecos, e o público escolhe o próximo nos comentários.
