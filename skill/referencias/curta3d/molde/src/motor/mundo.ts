@@ -79,6 +79,11 @@ export const LOOKS: Record<string, Look> = {
     skyTop: "#1c2233", skyMid: "#262d40", horizon: "#31394c", sunGlow: "#000000", fog: "#2b3346", fogNear: 14, fogFar: 70,
     sun: "#fff0dd", sunI: 1.8, sunDir: [0.4, 0.5, 0.75], hemiSky: "#98a6c2", hemiGround: "#3a3634", hemiI: 0.55, env: 0.22, rim: 1.2, ladoCor: "#ffddb8", claudeProprio: 0.08,
   },
+  /** a loja de conveniência de madrugada: principal quase neutra, recorte frio da geladeira e a parede petróleo mais escura que os dois */
+  conveniencia: {
+    skyTop: "#141f24", skyMid: "#1d2c31", horizon: "#263a40", sunGlow: "#000000", fog: "#22343a", fogNear: 14, fogFar: 70,
+    sun: "#fff0dd", sunI: 1.8, sunDir: [0.4, 0.5, 0.75], hemiSky: "#93aeb2", hemiGround: "#3a3530", hemiI: 0.55, env: 0.22, rim: 1.2, ladoCor: "#ffddb8", claudeProprio: 0.08,
+  },
   /** estúdio: fundo infinito escuro em degradê, luz principal de estúdio e recorte forte (uma coisa no centro) */
   estudio: {
     skyTop: "#0b0e15", skyMid: "#121722", horizon: "#1d2433", sunGlow: "#000000", fog: "#141925", fogNear: 25, fogFar: 120,

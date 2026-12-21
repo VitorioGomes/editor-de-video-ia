@@ -2113,6 +2113,196 @@ def banco_giratorio():
     return r
 
 
+# ---------------- a loja de conveniência (2026-12-21) ----------------
+# as gôndolas e o balcão têm degraus (o --kit avisa RASO): no conveniencia() as peças ficam fora do contorno
+def _mats_conveniencia():
+    globals().update(
+        CORPO_CV=E.mat("geladeira_corpo", "#3a4650", 0.45, coat=0.4),
+        VAO_CV=E.mat("geladeira_vao", "#8fc4cf", 0.8, emit="#9fdcea", emit_k=0.35),
+        LUZ_CV=E.mat("geladeira_luz", "#eafaff", 0.4, emit="#dff6ff", emit_k=1.6),
+        GRADE_CV=E.mat("grade_loja", "#aab4b8", 0.35, 0.6),
+        INOX_CV=E.mat("inox_loja", "#98a1a6", 0.3, 0.8),
+        CREME_CV=E.mat("esmalte_loja", "#c9c0a8", 0.5, coat=0.4),
+        VERM_CV=E.mat("vermelho_loja", "#b43a2c", 0.45, coat=0.5),
+        AMAR_CV=E.mat("amarelo_loja", "#dba62f", 0.5, coat=0.4),
+        PRETO_L_CV=E.mat("preto_loja", "#23272b", 0.5, coat=0.4),
+        TAMPA_CV=E.mat("tampa_garrafa", "#e6e1d4", 0.6),
+        VIDRO_E_CV=E.mat("estufa_fundo", "#d98d3a", 0.7, emit="#ffb35a", emit_k=0.5),
+        SALG_CV=E.mat("salgado", "#b8752c", 0.8), SALG2_CV=E.mat("salgado_claro", "#cf9446", 0.8),
+        BEB_CV=[E.mat("beb_" + n, c, 0.35, coat=0.6) for n, c in (("verm", "#c23a30"), ("lar", "#dd7a2a"), ("verde", "#3f9458"), ("roxo", "#6a4aa0"), ("azul", "#2f79b8"), ("agua", "#a9d3e2"), ("cola", "#4a2620"), ("rosa", "#cf5f8a"))],
+        PAC_CV=[E.mat("pac_" + n, c, 0.4, coat=0.5) for n, c in (("verm", "#bf3b2e"), ("amar", "#e0ad34"), ("verde", "#4c9552"), ("azul", "#3b74ad"), ("roxo", "#7b4c98"), ("lar", "#d9782d"))],
+        GELO_CV=[E.mat("raspa_" + n, c, 0.3, emit=c, emit_k=0.45) for n, c in (("verm", "#e0423c"), ("azul", "#2f8fe0"), ("verde", "#5bbf4a"))],
+    )
+
+
+def _garrafa_cv(x, y, z, h, r_, m, pai):
+    cyl(r_, h * 0.66, (x, y, z + h * 0.33), m, bevel=0.008, verts=14, parent=pai, seg=1)
+    cyl(r_, h * 0.16, (x, y, z + h * 0.74), m, r2=r_ * 0.42, bevel=0.0, verts=14, parent=pai)
+    cyl(r_ * 0.42, h * 0.18, (x, y, z + h * 0.9), TAMPA_CV, bevel=0.003, verts=12, parent=pai, seg=1)
+
+
+def geladeira_bebidas():
+    """Geladeira de bebidas de três portas, acesa por dentro, 3,1 x 0,72 x 2,35 m. Frente para -Y."""
+    _mats_conveniencia()
+    rd = random.Random(12)
+    r = empty("geladeira_bebidas")
+    L, P, A = 3.1, 0.72, 2.35
+    box((L, 0.05, A), (0, P / 2 - 0.025, A / 2), CORPO_CV, bevel=0.01, parent=r)
+    box((L, P, 0.22), (0, 0, 0.11), CORPO_CV, bevel=0.02, parent=r)
+    box((L, P, 0.26), (0, 0, A - 0.13), CORPO_CV, bevel=0.03, parent=r)
+    box((L - 0.1, 0.02, A - 0.5), (0, P / 2 - 0.07, 0.22 + (A - 0.48) / 2), VAO_CV, bevel=0.0, parent=r)
+    for k in range(4):
+        x = -L / 2 + 0.03 + k * (L - 0.06) / 3
+        box((0.07, P, A - 0.4), (x, 0, A / 2), CORPO_CV, bevel=0.012, parent=r)
+    for k in range(3):
+        cx, w = -L / 2 + 0.03 + (k + 0.5) * (L - 0.06) / 3, (L - 0.06) / 3 - 0.09
+        box((w, 0.05, 0.035), (cx, -P / 2 + 0.1, A - 0.285), LUZ_CV, bevel=0.006, parent=r)
+        # a porta: só a moldura e o puxador (sem vidro, para as bebidas aparecerem limpas)
+        for z in (0.25, A - 0.29):
+            box((w + 0.04, 0.035, 0.05), (cx, -P / 2 - 0.012, z), INOX_CV, bevel=0.01, parent=r)
+        for s in (-1, 1):
+            box((0.04, 0.035, A - 0.52), (cx + s * w / 2, -P / 2 - 0.012, A / 2), INOX_CV, bevel=0.01, parent=r)
+        tube([(cx + w / 2 - 0.05, -P / 2 - 0.03, 1.0), (cx + w / 2 - 0.05, -P / 2 - 0.075, 1.0), (cx + w / 2 - 0.05, -P / 2 - 0.075, 1.42), (cx + w / 2 - 0.05, -P / 2 - 0.03, 1.42)], 0.014, INOX_CV, parent=r)
+        for j in range(5):
+            z = 0.3 + j * 0.355
+            box((w, 0.5, 0.018), (cx, 0.03, z), GRADE_CV, bevel=0.0, parent=r)
+            n, cor = 7, rd.randrange(8)
+            for i in range(n):
+                if i and rd.random() < 0.38:
+                    cor = rd.randrange(8)
+                if rd.random() < 0.05:
+                    continue
+                x = cx - w / 2 + (i + 0.5) * w / n
+                if (j + k) % 3 == 0:  # latas, duas por coluna
+                    for u in range(2):
+                        cyl(0.042, 0.115, (x, -0.14, z + 0.07 + u * 0.12), BEB_CV[cor], bevel=0.01, verts=16, parent=r, seg=1)
+                else:
+                    _garrafa_cv(x, -0.14, z + 0.012, 0.27 + 0.02 * (cor % 2), 0.044, BEB_CV[cor], r)
+    return r
+
+
+def gondola_salgadinhos():
+    """Gôndola de salgadinhos, 1,8 x 0,55 x 1,55 m, quatro prateleiras. Frente para -Y."""
+    _mats_conveniencia()
+    rd = random.Random(5)
+    r = empty("gondola_salgadinhos")
+    L, P, A = 1.8, 0.55, 1.55
+    box((L, 0.04, A), (0, P / 2 - 0.02, A / 2), CREME_CV, bevel=0.008, parent=r)
+    box((L, P, 0.12), (0, 0, 0.06), PRETO_L_CV, bevel=0.012, parent=r)
+    for s in (-1, 1):
+        box((0.05, P, A), (s * (L / 2 - 0.025), 0, A / 2), CREME_CV, bevel=0.012, parent=r)
+    box((L, 0.05, 0.2), (0, P / 2 - 0.02, A + 0.06), VERM_CV, bevel=0.02, parent=r)
+    for j in range(4):
+        z = 0.14 + j * 0.36
+        box((L - 0.08, P - 0.06, 0.03), (0, -0.01, z), CREME_CV, bevel=0.006, parent=r)
+        box((L - 0.08, 0.012, 0.055), (0, -P / 2 + 0.012, z), AMAR_CV, bevel=0.0, parent=r)
+        n, cor = (8, 7, 8, 9)[j], rd.randrange(6)
+        for i in range(n):
+            if i % 2 == 0:
+                cor = (cor + 1 + rd.randrange(4)) % 6
+            x, h = -L / 2 + 0.09 + (i + 0.5) * (L - 0.18) / n, (0.25, 0.28, 0.24, 0.2)[j] + rd.random() * 0.02
+            w = (L - 0.18) / n - 0.02
+            # o pacote estufado, com as emendas em cima e embaixo
+            box((w, 0.11, h - 0.05), (x, -0.13, z + 0.015 + h / 2), PAC_CV[cor], bevel=0.045, parent=r, rot=(-0.09, 0, rd.uniform(-0.05, 0.05)))
+            box((w, 0.02, h), (x, -0.13, z + 0.015 + h / 2), PAC_CV[cor], bevel=0.004, parent=r, rot=(-0.09, 0, 0), seg=1)
+            box((w * 0.62, 0.006, h * 0.26), (x, -0.193, z + 0.02 + h * 0.55), TAMPA_CV, bevel=0.0, parent=r, rot=(-0.09, 0, 0))
+    return r
+
+
+def balcao_loja():
+    """Balcão do caixa, 2,3 x 0,7 x 0,98 m, com a frente listrada e os doces. Frente para -Y."""
+    _mats_conveniencia()
+    rd = random.Random(3)
+    r = empty("balcao_loja")
+    L, P, A = 2.3, 0.7, 0.98
+    box((L, P - 0.08, A - 0.06), (0, 0.02, (A - 0.06) / 2), CREME_CV, bevel=0.02, parent=r)
+    box((L + 0.06, P + 0.04, 0.06), (0, 0, A - 0.03), PRETO_L_CV, bevel=0.018, parent=r)
+    box((L + 0.01, 0.012, 0.13), (0, -P / 2 + 0.055, 0.78), VERM_CV, bevel=0.0, parent=r)
+    box((L + 0.01, 0.012, 0.06), (0, -P / 2 + 0.055, 0.67), AMAR_CV, bevel=0.0, parent=r)
+    box((L, P - 0.1, 0.09), (0, 0.0, 0.045), PRETO_L_CV, bevel=0.01, parent=r)
+    # a caixinha de balas
+    for k in range(3):
+        x = -0.98 + k * 0.17
+        box((0.15, 0.16, 0.07), (x, -0.2, A + 0.035), PAC_CV[k * 2 % 6], bevel=0.01, parent=r)
+        for u in range(5):
+            sphere(0.022, (x - 0.05 + u * 0.025, -0.2 + 0.03 * (u % 2), A + 0.08), PAC_CV[(k + u) % 6], parent=r)
+    return r
+
+
+def caixa_registradora():
+    """Caixa registradora, 0,46 x 0,46 x 0,46 m, com a tela virada para -Y (caixa_registradora_tela)."""
+    _mats_conveniencia()
+    r = empty("caixa_registradora")
+    box((0.46, 0.44, 0.12), (0, 0, 0.06), PRETO_L_CV, bevel=0.02, parent=r)
+    box((0.4, 0.3, 0.1), (0, 0.03, 0.17), CORPO_CV, bevel=0.03, parent=r, rot=(0.12, 0, 0))
+    for i in range(5):
+        for j in range(3):
+            box((0.045, 0.045, 0.02), (-0.13 + i * 0.065, -0.05 + j * 0.065, 0.232 + j * 0.008), (VERM_CV if i == 4 else TAMPA_CV), bevel=0.008, parent=r, rot=(0.12, 0, 0))
+    box((0.05, 0.05, 0.12), (0, 0.16, 0.28), PRETO_L_CV, bevel=0.01, parent=r)
+    box((0.36, 0.05, 0.2), (0, 0.15, 0.38), PRETO_L_CV, bevel=0.02, parent=r)
+    E.screen((0.31, 0.006, 0.15), (0, 0.122, 0.38), E.mat("tela_caixa", "#123a2c", 0.4), r, "caixa_registradora_tela")
+    return r
+
+
+def estufa_salgados():
+    """Estufa de salgados acesa, com coxinhas, 0,8 x 0,42 x 0,5 m. Frente para -Y."""
+    _mats_conveniencia()
+    rd = random.Random(9)
+    r = empty("estufa_salgados")
+    box((0.8, 0.42, 0.08), (0, 0, 0.04), INOX_CV, bevel=0.015, parent=r)
+    box((0.8, 0.42, 0.06), (0, 0, 0.47), INOX_CV, bevel=0.015, parent=r)
+    box((0.76, 0.02, 0.36), (0, 0.18, 0.26), VIDRO_E_CV, bevel=0.0, parent=r)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            box((0.025, 0.025, 0.4), (sx * 0.385, sy * 0.195, 0.26), INOX_CV, bevel=0.005, parent=r)
+    box((0.7, 0.03, 0.02), (0, 0, 0.432), LUZ_CV, bevel=0.004, parent=r)
+    for j, z in enumerate((0.085, 0.265)):
+        if j:
+            box((0.74, 0.34, 0.012), (0, 0, z - 0.006), GRADE_CV, bevel=0.0, parent=r)
+        for i in range(6):
+            for k in range(2):
+                x, y = -0.31 + i * 0.124, -0.09 + k * 0.14
+                m = SALG_CV if rd.random() < 0.6 else SALG2_CV
+                sphere(0.048, (x, y, z + 0.045), m, scale=(1, 1, 0.95), parent=r)
+                cyl(0.04, 0.075, (x, y, z + 0.105), m, r2=0.005, bevel=0.0, verts=16, parent=r)
+    return r
+
+
+def maquina_raspadinha():
+    """Máquina de raspadinha de três sabores, 0,75 x 0,45 x 0,85 m. Frente para -Y."""
+    _mats_conveniencia()
+    r = empty("maquina_raspadinha")
+    box((0.75, 0.44, 0.34), (0, 0, 0.17), INOX_CV, bevel=0.03, parent=r)
+    box((0.7, 0.16, 0.03), (0, -0.24, 0.05), PRETO_L_CV, bevel=0.01, parent=r)
+    for k in range(3):
+        x = -0.24 + k * 0.24
+        box((0.2, 0.36, 0.36), (x, 0.01, 0.53), GELO_CV[k], bevel=0.05, parent=r)
+        box((0.215, 0.38, 0.05), (x, 0.01, 0.735), PRETO_L_CV, bevel=0.018, parent=r)
+        cyl(0.075, 0.03, (x, -0.185, 0.53), GELO_CV[k], rot=(PI / 2, 0, 0), bevel=0.01, parent=r)
+        box((0.05, 0.07, 0.05), (x, -0.23, 0.31), PRETO_L_CV, bevel=0.012, parent=r)
+        box((0.035, 0.03, 0.11), (x, -0.265, 0.36), VERM_CV, bevel=0.01, parent=r)
+    box((0.72, 0.36, 0.05), (0, 0.01, 0.785), INOX_CV, bevel=0.02, parent=r)
+    return r
+
+
+def freezer_sorvete():
+    """Freezer de sorvete horizontal, 1,25 x 0,65 x 0,9 m. Frente para -Y."""
+    _mats_conveniencia()
+    r = empty("freezer_sorvete")
+    box((1.25, 0.65, 0.8), (0, 0, 0.46), TAMPA_CV, bevel=0.05, parent=r)
+    box((1.27, 0.67, 0.09), (0, 0, 0.83), VERM_CV, bevel=0.025, parent=r)
+    for s in (-1, 1):
+        box((0.56, 0.52, 0.02), (s * 0.29, 0, 0.885), VAO_CV, bevel=0.006, parent=r)
+        tube([(s * 0.05, -0.12, 0.9), (s * 0.05, -0.12, 0.925), (s * 0.05, 0.12, 0.925), (s * 0.05, 0.12, 0.9)], 0.011, INOX_CV, parent=r)
+        for sy in (-1, 1):
+            cyl(0.04, 0.06, (s * 0.52, sy * 0.24, 0.03), PRETO_L_CV, bevel=0.01, parent=r)
+    # o picolé pintado na frente
+    box((0.2, 0.012, 0.34), (0.32, -0.328, 0.52), PAC_CV[4], bevel=0.0, parent=r)
+    box((0.2, 0.013, 0.12), (0.32, -0.329, 0.63), PAC_CV[1], bevel=0.0, parent=r)
+    box((0.045, 0.012, 0.12), (0.32, -0.328, 0.29), SALG2_CV, bevel=0.0, parent=r)
+    return r
+
+
 PECAS = {
     "claude": claude, "pessoa": pessoa, "pessoa_b": pessoa_b,
     "computador": computador, "notebook": notebook, "celular": celular, "mesa": mesa,
@@ -2132,6 +2322,7 @@ PECAS = {
     "vaso_planta": vaso_planta, "ar_condicionado": ar_condicionado, "banco": banco,
     "carro_oficina": carro_oficina, "pneus": pneus, "painel_ferramentas": painel_ferramentas, "bancada": bancada, "carrinho_ferramentas": carrinho_ferramentas, "portao_enrolar": portao_enrolar, "tambor_oleo": tambor_oleo,
     "armario_prontuarios": armario_prontuarios, "maca": maca, "balanca_medica": balanca_medica, "biombo": biombo, "negatoscopio": negatoscopio, "esqueleto": esqueleto, "banco_giratorio": banco_giratorio,
+    "geladeira_bebidas": geladeira_bebidas, "gondola_salgadinhos": gondola_salgadinhos, "balcao_loja": balcao_loja, "caixa_registradora": caixa_registradora, "estufa_salgados": estufa_salgados, "maquina_raspadinha": maquina_raspadinha, "freezer_sorvete": freezer_sorvete,
     "balcao_cartorio": balcao_cartorio, "carimbo": carimbo, "almofada_carimbo": almofada_carimbo, "pilha_processos": pilha_processos, "pilha_processos_alta": pilha_processos_alta, "estante_livros_registro": estante_livros_registro,
     "arquivo_aco_gavetas": arquivo_aco, "luminaria_banqueiro": luminaria_banqueiro, "painel_senha": painel_senha, "fila_poste": fila_poste,
     "arvore_cone": lambda: _arvore_cone("arvore_cone", 3.4, 11), "arvore_cone_baixa": lambda: _arvore_cone("arvore_cone_baixa", 2.6, 12),
