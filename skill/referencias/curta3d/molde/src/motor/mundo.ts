@@ -89,6 +89,11 @@ export const LOOKS: Record<string, Look> = {
     skyTop: "#141a28", skyMid: "#1c2536", horizon: "#263044", sunGlow: "#000000", fog: "#222b3e", fogNear: 14, fogFar: 70,
     sun: "#ffeed8", sunI: 1.8, sunDir: [0.4, 0.5, 0.75], hemiSky: "#8f9cb8", hemiGround: "#3d3028", hemiI: 0.55, env: 0.22, rim: 1.2, ladoCor: "#ffd6a6", claudeProprio: 0.13,
   },
+  /** o restaurante à luz de velas: principal quente e baixa, recorte frio da janela e a parede verde-garrafa mais escura que os dois */
+  restaurante: {
+    skyTop: "#121a18", skyMid: "#18241f", horizon: "#22302a", sunGlow: "#000000", fog: "#1f2c27", fogNear: 14, fogFar: 70,
+    sun: "#ffdfb8", sunI: 1.7, sunDir: [0.4, 0.45, 0.75], hemiSky: "#8d9c94", hemiGround: "#4a3322", hemiI: 0.5, env: 0.22, rim: 1.2, ladoCor: "#ffc27e", claudeProprio: 0.13,
+  },
   /** estúdio: fundo infinito escuro em degradê, luz principal de estúdio e recorte forte (uma coisa no centro) */
   estudio: {
     skyTop: "#0b0e15", skyMid: "#121722", horizon: "#1d2433", sunGlow: "#000000", fog: "#141925", fogNear: 25, fogFar: 120,

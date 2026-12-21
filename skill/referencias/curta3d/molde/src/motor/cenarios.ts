@@ -27,6 +27,8 @@
 //                     vitrine com neon, gôndola, balcão com caixa, estufa e raspadinha. Use com LOOKS.conveniencia.
 //   barbearia(kit, o)    barbearia no começo da noite: bancada, dois espelhos com lâmpadas, letreiro, poste listrado que
 //                     gira, segunda cadeira e tabela de preços. Use com LOOKS.barbearia.
+//   restaurante(kit, o)  restaurante à luz de velas: adega acesa com letreiro no centro, janela com cortina de veludo, mesas
+//                     postas, quadros e arandelas. Use com LOOKS.restaurante.
 // As partes também servem soltas: pisoTextura(), pisoMadeira(), paisagem(), cartaz(), telaCodigo(), telaGrafico(),
 // cidade(), lua(), cordaoDeLuzes(), PoeiraNoAr, volumeDeLuz().
 import * as THREE from "three";
@@ -1273,4 +1275,95 @@ export const barbearia = (kit: Kit, o: { letreiro?: string; precos?: [string, st
   const rua = new THREE.PointLight("#8fb0ff", 3.5, 3.2, 1.5); rua.position.set(-3.95, 2.0, Z + 0.8); g.add(rua);
   const poeira = new PoeiraNoAr([[-3.0, 0, Z + 1.7], [0.9, 0, Z + 1.7]], { porCentro: 16, raio: 1.1, altura: 2.4, cor: "#ffeccb" }); g.add(poeira.grupo);
   return { grupo: g, posar: (f: number) => { poeira.posar(f); listra.offset.y = (f * 0.004) % 1; } };
+};
+
+// ---------------- o restaurante (2026-12-21) ----------------
+/**
+ * O restaurante à luz de velas: parede verde-garrafa com lambri de nogueira, piso de madeira em espinha, a adega acesa e o
+ * letreiro no centro; à esquerda, a janela com cortina para a rua e uma mesa posta; à direita, os quadros, outra mesa e a planta.
+ * Use com LOOKS.restaurante e `aoRaio: 0.6`.
+ *  - `letreiro`: o texto aceso em cima da adega ("CANTINA").
+ * Devolve { grupo, posar(f) }: chame posar(f) a cada quadro (a poeira e as velas do fundo). As peças de cena (mesa_restaurante,
+ * cadeira_restaurante, castical, taca_restaurante, prato_posto, vaso_rosa, conta_restaurante) ficam por conta do cena.tsx.
+ */
+export const restaurante = (kit: Kit, o: { letreiro?: string } = {}) => {
+  const g = new THREE.Group(), R = rng(57);
+  const X = 5.2, Z = -3.2, Zf = 8, A = 3.7;
+  const plano = (w: number, h: number, mat: THREE.Material, p: V3, rot: V3 = [0, 0, 0]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(...p); m.rotation.set(...rot); m.layers.set(NOINK); g.add(m); return m; };
+  // o piso: tacos em espinha de peixe, cada um num tom
+  const taco = tex(1024, 1024, (c) => {
+    c.fillStyle = "#3a2619"; c.fillRect(0, 0, 1024, 1024);
+    const l = 256, w = 64;
+    const um = (x: number, y: number, deitado: boolean) => { const v = 0.82 + R() * 0.36, [W, H] = deitado ? [l, w] : [w, l]; c.fillStyle = `rgb(${[104, 68, 43].map((n) => Math.round(n * v)).join(",")})`; c.fillRect(x + 1.5, y + 1.5, W - 3, H - 3); for (let k = 0; k < 9; k++) { c.fillStyle = `rgba(${R() > 0.5 ? "255,220,180" : "10,5,0"},${0.03 + R() * 0.05})`; if (deitado) c.fillRect(x + 3, y + 4 + R() * (H - 10), W - 6, 1 + R() * 2); else c.fillRect(x + 4 + R() * (W - 10), y + 3, 1 + R() * 2, H - 6); } };
+    for (let d = -20; d < 36; d++) for (let k = -6; k < 8; k++) { const x = d * w + k * l * 1.0, y = d * w - k * l; um(x, y, true); um(x + l, y - l + w, false); }
+  });
+  taco.wrapS = taco.wrapT = THREE.RepeatWrapping; taco.repeat.set((2 * X) / 2.0, (Zf - Z) / 2.0);
+  plano(2 * X, Zf - Z, new THREE.MeshStandardMaterial({ map: taco, roughness: 0.5 }), [0, 0, (Zf + Z) / 2], [-Math.PI / 2, 0, 0]).receiveShadow = true;
+  // a parede: verde-garrafa em cima, o friso e o lambri de nogueira embaixo
+  const mapaParede = (largura: number) => {
+    const r2 = rng(41);
+    const t = tex(1024, 1578, (c) => {
+      const W = 1024, H = 1578, y0 = H * (1 - 1.2 / A);
+      c.fillStyle = "#2c4a3f"; c.fillRect(0, 0, W, H);
+      for (let i = 0; i < 9000; i++) { c.fillStyle = `rgba(${r2() > 0.5 ? "235,250,240" : "0,0,0"},${0.012 + r2() * 0.025})`; c.fillRect(r2() * W, r2() * H, 4, 4); }
+      for (let i = 0; i < 14; i++) { const x = r2() * W, y = r2() * H * 0.6, q = 80 + r2() * 170, gr = c.createRadialGradient(x, y, 4, x, y, q); gr.addColorStop(0, "rgba(4,16,12,0.18)"); gr.addColorStop(1, "rgba(4,16,12,0)"); c.fillStyle = gr; c.fillRect(0, 0, W, y0); }
+      c.fillStyle = "#4b2f20"; c.fillRect(0, y0, W, H - y0);
+      for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(${r2() > 0.5 ? "255,215,170" : "10,4,0"},${0.02 + r2() * 0.04})`; c.fillRect(0, y0 + r2() * (H - y0), W, 1 + r2() * 3); }
+      for (let i = 0; i < 2; i++) { const x = i * 512 + 46, y = y0 + 74, w = 420, h = H - y0 - 180; c.fillStyle = "rgba(0,0,0,0.32)"; c.fillRect(x, y, w, h); c.fillStyle = "#5a3a28"; c.fillRect(x + 9, y + 9, w - 13, h - 13); c.fillStyle = "rgba(255,220,180,0.12)"; c.fillRect(x + 9, y + h - 8, w - 13, 4); }
+      c.fillStyle = "#6d4730"; c.fillRect(0, y0 - 12, W, 34); c.fillStyle = "rgba(255,225,180,0.3)"; c.fillRect(0, y0 - 12, W, 5);
+      c.fillStyle = "#2e1c13"; c.fillRect(0, H - 60, W, 60);
+      const es = c.createLinearGradient(0, 0, 0, H * 0.28); es.addColorStop(0, "rgba(2,10,8,0.55)"); es.addColorStop(1, "rgba(2,10,8,0)"); c.fillStyle = es; c.fillRect(0, 0, W, H * 0.28);
+    });
+    t.wrapS = THREE.RepeatWrapping; t.repeat.set(largura / 2.4, 1); return t;
+  };
+  const parede = (w: number, p: V3, ry: number) => { plano(w, A, new THREE.MeshStandardMaterial({ map: mapaParede(w), roughness: 0.75 }), p, [0, ry, 0]).receiveShadow = true; };
+  parede(2 * X, [0, A / 2, Z], 0); parede(Zf - Z, [-X, A / 2, (Zf + Z) / 2], Math.PI / 2); parede(Zf - Z, [X, A / 2, (Zf + Z) / 2], -Math.PI / 2);
+  plano(2 * X, Zf - Z, new THREE.MeshStandardMaterial({ color: "#2f2a25", roughness: 0.95 }), [0, A, (Zf + Z) / 2], [Math.PI / 2, 0, 0]);
+
+  // as coisas: fora do contorno e sem sombra do sol; a mancha de contato segura cada uma no chão
+  const mancha = tex(128, 128, (c) => { const r = c.createRadialGradient(64, 64, 8, 64, 64, 64); r.addColorStop(0, "rgba(0,0,0,0.75)"); r.addColorStop(0.6, "rgba(0,0,0,0.45)"); r.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = r; c.fillRect(0, 0, 128, 128); });
+  const quieta = (ob: THREE.Object3D) => ob.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh) { m.castShadow = false; m.layers.set(NOINK); } });
+  const pe = (n: string, x: number, y: number, z: number, ry = 0, sombra?: [number, number], esc = 1) => {
+    const p = peca(kit, n, esc !== 1 ? { escala: esc } : {}); p.position.set(x, y, z); p.rotation.y = ry; quieta(p); g.add(p);
+    if (sombra) plano(...sombra, new THREE.MeshBasicMaterial({ map: mancha, transparent: true, depthWrite: false }), [x, 0.01, z], [-Math.PI / 2, 0, ry]);
+    return p;
+  };
+  const quadro = (w: number, h: number, x: number, y: number, z: number, ry: number, des: (c: CanvasRenderingContext2D, W: number, H: number) => void, mol = "#6d4a2c") => { const q = cartaz(w, h, des, mol); q.position.set(x, y, z); q.rotation.y = ry; quieta(q); g.add(q); return q; };
+  const aceso = (q: THREE.Group, k: number) => q.traverse((x) => { const m = x as THREE.Mesh; const mt = m.material as THREE.MeshStandardMaterial; if (m.isMesh && mt.map) { mt.emissive = new THREE.Color("#ffffff"); mt.emissiveMap = mt.map; mt.emissiveIntensity = k; } });
+
+  // o centro: a adega e o letreiro
+  pe("adega_parede", 0, 0, Z + 0.26, 0, [3.4, 1.2]);
+  aceso(quadro(2.1, 0.5, 0, 2.92, Z + 0.1, 0, (c, W, H) => {
+    c.fillStyle = "#5e1f28"; c.fillRect(0, 0, W, H); c.strokeStyle = "#d9b26a"; c.lineWidth = 9; c.strokeRect(14, 14, W - 28, H - 28);
+    c.fillStyle = "#ffeccb"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `900 ${H * 0.54}px "Inter", sans-serif`; c.fillText(o.letreiro ?? "CANTINA", W / 2, H * 0.53);
+  }), 0.6);
+  // a janela para a rua, com a cortina de veludo
+  const pais = paisagem(1.7, 1.9, "noite", 23); pais.position.set(-3.55, 1.95, Z + 0.012); (pais.material as THREE.MeshBasicMaterial).color.setRGB(1.3, 1.3, 1.55); quieta(pais); g.add(pais);
+  const mad = new THREE.MeshStandardMaterial({ color: "#5a3826", roughness: 0.6 });
+  const pau = (w: number, h: number, x: number, y: number, pz = 0.12) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, pz), mad); m.position.set(x, y, Z + 0.06); m.layers.set(NOINK); g.add(m); };
+  for (const dx of [-0.88, 0, 0.88]) pau(0.07, 2.0, -3.55 + dx, 1.95); for (const y of [0.98, 1.95, 2.94]) pau(1.84, 0.08, -3.55, y, 0.14);
+  const veludo = tex(256, 64, (c) => { for (let x = 0; x < 256; x++) { const v = 0.55 + 0.45 * Math.sin((x / 256) * Math.PI * 14); c.fillStyle = `rgb(${[122, 38, 48].map((n) => Math.round(n * (0.5 + 0.6 * v))).join(",")})`; c.fillRect(x, 0, 1, 64); } });
+  const pano = new THREE.MeshStandardMaterial({ map: veludo, roughness: 0.9 });
+  for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.42, 2.5, 0.1), pano); m.position.set(-3.55 + s * 1.02, 1.85, Z + 0.17); m.layers.set(NOINK); g.add(m); }
+  { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.7, 16), new THREE.MeshStandardMaterial({ color: "#b98d4a", metalness: 0.6, roughness: 0.35 })); m.rotation.z = Math.PI / 2; m.position.set(-3.55, 3.14, Z + 0.17); m.layers.set(NOINK); g.add(m); }
+  // as mesas do fundo, postas, cada uma com a sua vela
+  const chamas: { c: THREE.Object3D; l: THREE.PointLight; s: number }[] = [];
+  for (const [x, z, a] of [[-3.0, Z + 1.75, 0.5], [3.1, Z + 1.7, -0.4], [-4.2, 1.3, 1.1], [4.2, 1.2, -1.0]] as V3[]) {
+    pe("mesa_redonda_restaurante", x, 0, z, 0, [1.9, 1.9]);
+    for (const k of [0, Math.PI]) pe("cadeira_restaurante", x + Math.sin(a + k + Math.PI / 2) * 0.78, 0, z + Math.cos(a + k + Math.PI / 2) * 0.78, a + k + Math.PI * 1.5, [0.9, 0.9]);
+    const v = pe("castical", x, 0.77, z); pe("taca_restaurante", x - 0.24, 0.77, z + 0.1); pe("taca_restaurante", x + 0.24, 0.77, z - 0.1);
+    const l = new THREE.PointLight("#ffb866", 2.2, 2.6, 1.6); l.position.set(x, 1.3, z); g.add(l); chamas.push({ c: v.getObjectByName("castical_chama") ?? v, l, s: x * 3 });
+  }
+  // a direita: os quadros e a planta
+  const natureza = (cor: string, frutas: [number, number, number, string][]) => (c: CanvasRenderingContext2D, W: number, H: number) => { c.fillStyle = cor; c.fillRect(0, 0, W, H); c.fillStyle = "rgba(0,0,0,0.28)"; c.fillRect(0, H * 0.7, W, H * 0.3); for (const [x, y, q, k] of frutas) { c.fillStyle = k; c.beginPath(); c.arc(W * x, H * y, H * q, 0, 7); c.fill(); c.fillStyle = "rgba(255,255,255,0.22)"; c.beginPath(); c.arc(W * x - H * q * 0.35, H * y - H * q * 0.35, H * q * 0.28, 0, 7); c.fill(); } };
+  quadro(0.95, 0.75, 2.75, 2.5, Z + 0.05, 0, natureza("#3f3226", [[0.36, 0.6, 0.15, "#7d3226"], [0.54, 0.64, 0.13, "#8f6428"], [0.68, 0.6, 0.11, "#4d5e33"]]));
+  quadro(0.7, 0.9, 3.95, 2.45, Z + 0.05, 0, natureza("#2a3a4a", [[0.42, 0.52, 0.13, "#8f7440"], [0.6, 0.58, 0.12, "#6d3128"]]));
+  pe("vaso_planta", 4.7, 0, Z + 0.7, 0.3, [1.0, 1.0], 1.25); pe("vaso_planta", -4.75, 0, Z + 0.6, 1.2, [1.0, 1.0], 1.15);
+  // as luzes: as arandelas (a fonte à vista), a adega acesa por dentro e o frio da janela
+  for (const x of [-1.85, 1.85]) { pe("arandela", x, 1.95, Z + 0.16); const l = new THREE.PointLight("#ffcb8a", 5.5, 4.6, 1.4); l.position.set(x, 2.25, Z + 0.7); g.add(l); }
+  for (const [x, z] of [[-1.7, Z + 1.9], [1.7, Z + 1.9]] as [number, number][]) { pe("luminaria_pendente", x, 2.6, z); const l = new THREE.PointLight("#ffd29a", 5, 5.5, 1.4); l.position.set(x, 2.4, z); g.add(l); }
+  const ad = new THREE.PointLight("#ffbe78", 5, 3.4, 1.4); ad.position.set(0, 1.5, Z + 1.0); g.add(ad);
+  const rua = new THREE.PointLight("#8fb0ff", 2.6, 3, 1.5); rua.position.set(-3.55, 2.0, Z + 0.8); g.add(rua);
+  const poeira = new PoeiraNoAr([[-2.6, 0, Z + 1.7], [1.2, 0, Z + 1.7]], { porCentro: 16, raio: 1.1, altura: 2.4, cor: "#ffe2b4" }); g.add(poeira.grupo);
+  return { grupo: g, posar: (f: number) => { poeira.posar(f); chamas.forEach(({ c, l, s }) => { const k = 1 + 0.07 * Math.sin(f * 0.31 + s) + 0.05 * Math.sin(f * 0.73 + s * 2); c.scale.set(1, k, 1); l.intensity = 2.2 * (0.96 + 0.04 * k); }); } };
 };

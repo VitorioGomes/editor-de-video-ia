@@ -2541,6 +2541,256 @@ def pernas_sentado():
     return r
 
 
+# ---------------- o restaurante (2026-12-21) ----------------
+# a adega e a cadeira têm degraus (o --kit avisa RASO): ficam fora do contorno, no fundo, ou usam o contorno discreto
+def _mats_restaurante():
+    globals().update(
+        PANO_RT=E.mat("toalha_restaurante", "#cfc5b2", 0.86, sheen=0.3),
+        VINHO_RT=E.mat("tecido_vinho", "#74262f", 0.82, sheen=0.35),
+        VINHO2_RT=E.mat("tecido_vinho_vivo", "#531a22", 0.8, sheen=0.3),
+        NOGUEIRA_RT=E.mat("nogueira_restaurante", "#5a3826", 0.5, coat=0.3),
+        NOGUEIRA2_RT=E.mat("nogueira_clara", "#7a5036", 0.55, coat=0.25),
+        LATAO_R_RT=E.mat("latao_restaurante", "#b98d4a", 0.3, 0.75),
+        PRATA_RT=E.mat("prata_restaurante", "#c3c7cc", 0.25, 0.7),
+        LOUCA_RT=E.mat("louca_restaurante", "#ded8cc", 0.25, coat=0.6),
+        LOUCA2_RT=E.mat("louca_friso", "#8d3440", 0.3, coat=0.5),
+        CERA_RT=E.mat("cera_vela", "#e6dabd", 0.6),
+        CHAMA_RT=E.mat("chama_vela", "#ffd48a", 0.5, emit="#ffb84d", emit_k=5.0),
+        VIDRO_RT=E.mat("vidro_taca", "#dfe9ee", 0.08, alpha=0.16, coat=0.8),
+        BEBIDA_RT=E.mat("bebida_taca", "#8a1a2c", 0.25, coat=0.4, emit="#5a0c18", emit_k=0.5),
+        PETALA_RT=E.mat("petala_rosa", "#b52b3a", 0.6, sheen=0.4),
+        FOLHA_R_RT=E.mat("folha_rosa", "#3f6b43", 0.7),
+        COURO_P_RT=E.mat("couro_conta", "#26201f", 0.45, coat=0.35),
+        PAPEL_R_RT=E.mat("papel_conta", "#ece5d6", 0.85),
+        CUPULA_RT=E.mat("cupula_acesa", "#ffe0ae", 0.7, emit="#ffc983", emit_k=1.6),
+        FUNDO_AD_RT=E.mat("fundo_adega", "#231713", 0.8),
+        GARRAFA_RT=[E.mat("garrafa_" + n, c, 0.22, coat=0.7) for n, c in (("verde", "#26402e"), ("preta", "#1d1f26"), ("ambar", "#5e3a1c"))],
+        CAPSULA_RT=[E.mat("capsula_" + n, c, 0.4, coat=0.4) for n, c in (("vinho", "#7d2430"), ("ouro", "#b98d4a"), ("azul", "#2f4d78"), ("creme", "#cfc5b2"))],
+    )
+
+
+def _toalha_rt(aneis, N, m, pai, nome, esp=0.012):
+    """Pano em anéis de cima para baixo: (meia largura, meia profundidade, altura, quadrado, prega). O primeiro anel é fechado."""
+    v, f = [], []
+    for (a, b, z, e, pr) in aneis:
+        for i in range(N):
+            t = 2 * PI * i / N
+            c, s = math.cos(t), math.sin(t)
+            k = (abs(c) ** e + abs(s) ** e) ** (-1 / e)
+            g = pr * (math.sin(t * 22 + 0.6) + 0.6 * math.sin(t * 9 + 1.7))
+            v.append(((a + g) * c * k, (b + g) * s * k, z + 0.35 * abs(g) * (1 if z > 0.1 else 0)))
+    f.append(tuple(range(N)))
+    for j in range(len(aneis) - 1):
+        for i in range(N):
+            q = (i + 1) % N
+            f.append((j * N + i, (j + 1) * N + i, (j + 1) * N + q, j * N + q))
+    me = E.bpy.data.meshes.new(nome); me.from_pydata(v, [], f); me.update()
+    o = E.bpy.data.objects.new(nome, me); E.bpy.context.scene.collection.objects.link(o)
+    me.materials.append(m)
+    E.active(o)
+    s = o.modifiers.new("s", "SOLIDIFY"); s.thickness = esp; s.offset = 1
+    E.bpy.ops.object.modifier_apply(modifier="s")
+    E.bpy.ops.object.shade_smooth_by_angle(angle=math.radians(50))
+    o.parent = pai
+    return o
+
+
+def mesa_restaurante():
+    """Mesa de jantar com toalha até o chão e caminho de mesa, 2,0 x 0,8 x 0,765 m."""
+    _mats_restaurante()
+    r = empty("mesa_restaurante")
+    _toalha_rt([(0.965, 0.365, 0.75, 9, 0), (0.985, 0.385, 0.745, 9, 0), (1.0, 0.4, 0.725, 8, 0.001), (1.005, 0.405, 0.6, 7, 0.006), (1.015, 0.415, 0.35, 6.5, 0.014), (1.03, 0.43, 0.02, 6, 0.022)], 264, PANO_RT, r, "toalha")
+    box((0.42, 0.935, 0.012), (0, 0, 0.759), VINHO_RT, bevel=0.004, parent=r)
+    for sy in (-1, 1):
+        box((0.42, 0.016, 0.21), (0, sy * 0.462, 0.655), VINHO_RT, bevel=0.004, parent=r)
+        for i in range(12):
+            cyl(0.008, 0.06, (-0.19 + i * 0.0345, sy * 0.462, 0.525), LATAO_R_RT, bevel=0.0, verts=8, parent=r)
+    return r
+
+
+def mesa_redonda_restaurante():
+    """Mesa redonda de fundo, com toalha até o chão, 1,0 m de diâmetro x 0,765 m."""
+    _mats_restaurante()
+    r = empty("mesa_redonda_restaurante")
+    _toalha_rt([(0.47, 0.47, 0.75, 2, 0), (0.49, 0.49, 0.745, 2, 0), (0.5, 0.5, 0.72, 2, 0.002), (0.51, 0.51, 0.5, 2, 0.012), (0.54, 0.54, 0.02, 2, 0.03)], 176, PANO_RT, r, "toalha_redonda")
+    _toalha_rt([(0.4, 0.4, 0.766, 2, 0), (0.41, 0.41, 0.762, 2, 0)], 64, VINHO_RT, r, "centro_mesa", 0.006)
+    return r
+
+
+def cadeira_restaurante():
+    """Cadeira estofada de encosto alto, com botões, 0,56 x 0,6 x 1,28 m. Frente para -Y."""
+    _mats_restaurante()
+    r = empty("cadeira_restaurante")
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            cyl(0.03, 0.42, (sx * 0.21, sy * 0.2, 0.21), NOGUEIRA_RT, r2=0.02, rot=(PI, 0, 0), verts=16, bevel=0.004, parent=r)
+    box((0.54, 0.52, 0.07), (0, 0, 0.42), NOGUEIRA_RT, bevel=0.02, parent=r)
+    box((0.52, 0.5, 0.12), (0, -0.01, 0.5), VINHO_RT, bevel=0.055, seg=6, parent=r)
+    box((0.56, 0.07, 0.84), (0, 0.285, 0.86), NOGUEIRA_RT, bevel=0.035, seg=5, parent=r, rot=(-0.07, 0, 0))
+    box((0.48, 0.1, 0.74), (0, 0.25, 0.87), VINHO_RT, bevel=0.05, seg=6, parent=r, rot=(-0.07, 0, 0))
+    for i in range(3):
+        for j in range(3):
+            z = 0.68 + j * 0.19
+            sphere(0.017, (-0.14 + i * 0.14, 0.199 + (z - 0.87) * 0.07, z), LATAO_R_RT, sub=2, parent=r)
+    box((0.3, 0.05, 0.05), (0, 0.325, 1.285), NOGUEIRA2_RT, bevel=0.02, parent=r)
+    return r
+
+
+def castical():
+    """Castiçal de latão com a vela acesa, 0,14 x 0,14 x 0,4 m. A chama é castical_chama."""
+    _mats_restaurante()
+    r = empty("castical")
+    cyl(0.07, 0.018, (0, 0, 0.009), LATAO_R_RT, bevel=0.007, verts=36, parent=r)
+    cyl(0.045, 0.03, (0, 0, 0.032), LATAO_R_RT, r2=0.016, bevel=0.0, verts=28, parent=r)
+    cyl(0.013, 0.1, (0, 0, 0.09), LATAO_R_RT, bevel=0.0, verts=18, parent=r)
+    sphere(0.023, (0, 0, 0.09), LATAO_R_RT, scale=(1, 1, 0.7), parent=r)
+    cyl(0.036, 0.014, (0, 0, 0.145), LATAO_R_RT, bevel=0.005, verts=28, parent=r)
+    cyl(0.021, 0.175, (0, 0, 0.237), CERA_RT, bevel=0.006, verts=22, parent=r)
+    for a, z in ((0.4, 0.29), (2.6, 0.27), (4.3, 0.3)):
+        sphere(0.007, (0.02 * math.cos(a), 0.02 * math.sin(a), z), CERA_RT, scale=(1, 1, 2.6), sub=2, parent=r)
+    cyl(0.002, 0.02, (0, 0, 0.333), COURO_P_RT, bevel=0.0, verts=8, parent=r)
+    p = pivot("castical_chama", (0, 0, 0.337), r)
+    adopt(sphere(0.013, (0, 0, 0.353), CHAMA_RT, scale=(1, 1, 1.35)), p)
+    adopt(cyl(0.0105, 0.036, (0, 0, 0.379), CHAMA_RT, r2=0.0006, bevel=0.0, verts=18), p)
+    return r
+
+
+def taca_restaurante():
+    """Taça servida, 0,09 x 0,09 x 0,22 m."""
+    _mats_restaurante()
+    r = empty("taca_restaurante")
+    cyl(0.038, 0.006, (0, 0, 0.003), VIDRO_RT, bevel=0.002, verts=32, parent=r)
+    cyl(0.0045, 0.09, (0, 0, 0.05), VIDRO_RT, bevel=0.0, verts=12, parent=r)
+    # o bojo: um perfil torneado, aberto em cima
+    perfil = [(0.006, 0.095), (0.03, 0.106), (0.043, 0.13), (0.045, 0.155), (0.041, 0.19), (0.036, 0.22)]
+    N = 36
+    v = [(q * math.cos(2 * PI * i / N), q * math.sin(2 * PI * i / N), z) for q, z in perfil for i in range(N)]
+    f = [(j * N + i, j * N + (i + 1) % N, (j + 1) * N + (i + 1) % N, (j + 1) * N + i) for j in range(len(perfil) - 1) for i in range(N)]
+    me = E.bpy.data.meshes.new("bojo"); me.from_pydata(v, [], f); me.update()
+    o = E.bpy.data.objects.new("bojo", me); E.bpy.context.scene.collection.objects.link(o); me.materials.append(VIDRO_RT)
+    E.active(o); E.bpy.ops.object.shade_smooth(); o.parent = r
+    v = [(q * .93 * math.cos(2 * PI * i / N), q * .93 * math.sin(2 * PI * i / N), z) for q, z in [(0.006, 0.098), (0.03, 0.109), (0.043, 0.131), (0.0445, 0.152)] for i in range(N)]
+    f = [(j * N + i, j * N + (i + 1) % N, (j + 1) * N + (i + 1) % N, (j + 1) * N + i) for j in range(3) for i in range(N)] + [tuple(range(3 * N, 4 * N))]
+    me = E.bpy.data.meshes.new("bebida"); me.from_pydata(v, [], f); me.update()
+    o = E.bpy.data.objects.new("bebida", me); E.bpy.context.scene.collection.objects.link(o); me.materials.append(BEBIDA_RT)
+    E.active(o); E.bpy.ops.object.shade_smooth_by_angle(angle=0.7); o.parent = r
+    return r
+
+
+def prato_posto():
+    """O lugar posto: prato com friso, guardanapo em leque, garfo e faca, 0,46 x 0,28 x 0,12 m. Frente para -Y."""
+    _mats_restaurante()
+    r = empty("prato_posto")
+    cyl(0.08, 0.01, (0, 0, 0.005), LOUCA_RT, bevel=0.003, verts=40, parent=r)
+    cyl(0.09, 0.014, (0, 0, 0.012), LOUCA_RT, r2=0.138, bevel=0.0, verts=56, parent=r)
+    torus(0.137, 0.004, (0, 0, 0.0195), LOUCA2_RT, parent=r)
+    cyl(0.092, 0.004, (0, 0, 0.021), LOUCA_RT, bevel=0.001, verts=48, parent=r)
+    for k in range(5):  # o guardanapo em leque
+        a = (k - 2) * 0.34
+        box((0.034, 0.012, 0.1), (0.045 * math.sin(a), 0.012 * abs(k - 2), 0.023 + 0.05 * math.cos(a)), VINHO_RT if k % 2 == 0 else VINHO2_RT, bevel=0.005, parent=r, rot=(0, a, 0))
+    for x in (-0.185, 0.185):
+        box((0.013, 0.14, 0.006), (x, -0.04, 0.004), PRATA_RT, bevel=0.002, parent=r)
+        if x < 0:
+            box((0.03, 0.03, 0.006), (x, 0.045, 0.004), PRATA_RT, bevel=0.002, parent=r)
+            for d in (-0.011, 0, 0.011):
+                box((0.005, 0.045, 0.005), (x + d, 0.08, 0.004), PRATA_RT, bevel=0.001, parent=r)
+        else:
+            box((0.022, 0.09, 0.005), (x, 0.072, 0.004), PRATA_RT, bevel=0.002, parent=r)
+    return r
+
+
+def vaso_rosa():
+    """Vasinho solitário com uma rosa, 0,1 x 0,1 x 0,34 m."""
+    _mats_restaurante()
+    r = empty("vaso_rosa")
+    cyl(0.034, 0.06, (0, 0, 0.03), LOUCA_RT, r2=0.026, bevel=0.006, verts=28, parent=r)
+    cyl(0.026, 0.05, (0, 0, 0.082), LOUCA_RT, r2=0.013, bevel=0.0, verts=28, parent=r)
+    torus(0.014, 0.004, (0, 0, 0.108), LOUCA2_RT, parent=r)
+    tube([(0, 0, 0.09), (0.006, 0, 0.18), (0.0, 0, 0.265)], 0.004, FOLHA_R_RT, parent=r)
+    for s, z in ((1, 0.17), (-1, 0.2)):
+        sphere(0.022, (s * 0.026, 0, z), FOLHA_R_RT, scale=(1.1, 0.25, 0.6), sub=2, parent=r)
+    sphere(0.026, (0, 0, 0.29), PETALA_RT, scale=(1, 1, 1.1), sub=3, parent=r)
+    for k in range(7):  # as pétalas em volta do botão
+        a = k * 2.4
+        q = 0.017 + 0.0016 * k
+        sphere(0.024, (q * math.cos(a), q * math.sin(a), 0.288 - 0.002 * k), PETALA_RT, scale=(0.95, 0.95, 0.9), sub=2, parent=r)
+    return r
+
+
+def conta_restaurante():
+    """A conta na pastinha de couro, sobre a bandeja de latão, 0,26 x 0,19 x 0,05 m. Frente para -Y."""
+    _mats_restaurante()
+    r = empty("conta_restaurante")
+    box((0.27, 0.19, 0.012), (0, 0, 0.006), LATAO_R_RT, bevel=0.005, parent=r)
+    box((0.21, 0.135, 0.014), (0, 0.004, 0.02), COURO_P_RT, bevel=0.005, parent=r)
+    box((0.12, 0.15, 0.003), (0.01, -0.02, 0.029), PAPEL_R_RT, bevel=0.001, parent=r)
+    box((0.212, 0.137, 0.01), (0, 0.028, 0.052), COURO_P_RT, bevel=0.004, parent=r, rot=(0.32, 0, 0))
+    for i in range(3):
+        box((0.07, 0.004, 0.001), (0.01, -0.052 - i * 0.012, 0.0312), COURO_P_RT, bevel=0.0, parent=r)
+    for x in (-0.115, 0.118):
+        sphere(0.012, (x, -0.07, 0.02), LOUCA2_RT, scale=(1, 1, 0.6), sub=2, parent=r)
+    return r
+
+
+def adega_parede():
+    """Adega de parede: nichos em losango com as garrafas deitadas e uma prateleira de taças, 2,5 x 0,42 x 2,3 m. Frente para -Y."""
+    _mats_restaurante()
+    r = empty("adega_parede")
+    L, P, A = 2.5, 0.42, 2.3
+    box((L, 0.04, A), (0, P / 2 - 0.02, A / 2), FUNDO_AD_RT, bevel=0.0, parent=r)
+    for x in (-L / 2 + 0.04, L / 2 - 0.04):
+        box((0.08, P, A), (x, 0, A / 2), NOGUEIRA_RT, bevel=0.012, parent=r)
+    for z in (0.04, 0.62, 1.86, A - 0.04):
+        box((L, P, 0.07), (0, 0, z), NOGUEIRA_RT, bevel=0.012, parent=r)
+    box((L + 0.12, P + 0.06, 0.07), (0, 0, A + 0.02), NOGUEIRA2_RT, bevel=0.02, parent=r)
+    # embaixo, as portas almofadadas
+    for i in range(4):
+        x = -L / 2 + 0.08 + (i + 0.5) * (L - 0.16) / 4
+        box(((L - 0.16) / 4 - 0.03, 0.03, 0.46), (x, -P / 2 + 0.03, 0.33), NOGUEIRA2_RT, bevel=0.012, parent=r)
+        box(((L - 0.16) / 4 - 0.17, 0.02, 0.32), (x, -P / 2 + 0.012, 0.33), NOGUEIRA_RT, bevel=0.012, parent=r)
+        sphere(0.018, (x + (0.2 if i % 2 == 0 else -0.2), -P / 2 - 0.002, 0.33), LATAO_R_RT, sub=2, parent=r)
+    # no meio, a treliça: garrafas deitadas em fileiras desencontradas, o fundo delas ou o gargalo para a frente
+    k = 0
+    for j in range(5):
+        n = 10 if j % 2 == 0 else 9
+        for i in range(n):
+            x = (i - (n - 1) / 2) * 0.232
+            z = 0.765 + j * 0.232
+            if (i * 7 + j * 5) % 11 == 0:
+                continue
+            g = GARRAFA_RT[(i * 3 + j) % 3]
+            cyl(0.058, 0.2, (x, 0.05, z), g, rot=(PI / 2, 0, 0), bevel=0.012, verts=22, parent=r)
+            cyl(0.056, 0.07, (x, -0.085, z), g, rot=(PI / 2, 0, 0), r2=0.02, bevel=0.0, verts=22, parent=r)
+            cyl(0.021, 0.08, (x, -0.16, z), CAPSULA_RT[(i + j * 2) % 4], rot=(PI / 2, 0, 0), bevel=0.005, verts=16, parent=r)
+            k += 1
+    for j in range(6):
+        z = 0.68 + j * 0.232 - 0.035
+        if z < 1.84:
+            box((L - 0.16, P - 0.12, 0.018), (0, 0.03, z), NOGUEIRA2_RT, bevel=0.004, parent=r)
+    # em cima, as garrafas em pé
+    for i in range(13):
+        x = -1.08 + i * 0.18
+        g = GARRAFA_RT[(i * 2 + 1) % 3]
+        cyl(0.045, 0.2, (x, 0.02, 1.995), g, bevel=0.01, verts=20, parent=r)
+        cyl(0.045, 0.05, (x, 0.02, 2.115), g, r2=0.016, bevel=0.0, verts=20, parent=r)
+        cyl(0.017, 0.07, (x, 0.02, 2.17), CAPSULA_RT[i % 4], bevel=0.004, verts=14, parent=r)
+        box((0.07, 0.006, 0.08), (x, -0.025, 1.99), PAPEL_R_RT, bevel=0.002, parent=r)
+    return r
+
+
+def arandela():
+    """Arandela de latão com a cúpula acesa, 0,24 x 0,26 x 0,42 m. A parede fica em +Y."""
+    _mats_restaurante()
+    r = empty("arandela")
+    cyl(0.06, 0.03, (0, 0.115, 0.12), LATAO_R_RT, rot=(PI / 2, 0, 0), bevel=0.01, verts=28, parent=r)
+    tube([(0, 0.1, 0.12), (0, 0.02, 0.1), (0, -0.02, 0.14), (0, -0.02, 0.2)], 0.011, LATAO_R_RT, parent=r)
+    cyl(0.03, 0.02, (0, -0.02, 0.2), LATAO_R_RT, bevel=0.005, verts=20, parent=r)
+    cyl(0.12, 0.2, (0, -0.02, 0.31), CUPULA_RT, r2=0.075, bevel=0.0, verts=36, parent=r)
+    for z, q in ((0.212, 0.121), (0.409, 0.076)):
+        torus(q, 0.005, (0, -0.02, z), LATAO_R_RT, parent=r)
+    return r
+
+
 PECAS = {
     "claude": claude, "pessoa": pessoa, "pessoa_b": pessoa_b,
     "computador": computador, "notebook": notebook, "celular": celular, "mesa": mesa,
@@ -2562,6 +2812,7 @@ PECAS = {
     "armario_prontuarios": armario_prontuarios, "maca": maca, "balanca_medica": balanca_medica, "biombo": biombo, "negatoscopio": negatoscopio, "esqueleto": esqueleto, "banco_giratorio": banco_giratorio,
     "geladeira_bebidas": geladeira_bebidas, "gondola_salgadinhos": gondola_salgadinhos, "balcao_loja": balcao_loja, "caixa_registradora": caixa_registradora, "estufa_salgados": estufa_salgados, "maquina_raspadinha": maquina_raspadinha, "freezer_sorvete": freezer_sorvete,
     "cadeira_barbeiro": cadeira_barbeiro, "capa_barbeiro": capa_barbeiro, "tesoura_barbeiro": tesoura_barbeiro, "espelho_mao": espelho_mao, "bancada_barbeiro": bancada_barbeiro, "espelho_lampadas": espelho_lampadas, "poste_barbeiro": poste_barbeiro, "degrau_barbeiro": degrau_barbeiro, "cabelo_torto": cabelo_torto, "tufo_cabelo": tufo_cabelo, "pernas_sentado": pernas_sentado,
+    "mesa_restaurante": mesa_restaurante, "mesa_redonda_restaurante": mesa_redonda_restaurante, "cadeira_restaurante": cadeira_restaurante, "castical": castical, "taca_restaurante": taca_restaurante, "prato_posto": prato_posto, "vaso_rosa": vaso_rosa, "conta_restaurante": conta_restaurante, "adega_parede": adega_parede, "arandela": arandela,
     "balcao_cartorio": balcao_cartorio, "carimbo": carimbo, "almofada_carimbo": almofada_carimbo, "pilha_processos": pilha_processos, "pilha_processos_alta": pilha_processos_alta, "estante_livros_registro": estante_livros_registro,
     "arquivo_aco_gavetas": arquivo_aco, "luminaria_banqueiro": luminaria_banqueiro, "painel_senha": painel_senha, "fila_poste": fila_poste,
     "arvore_cone": lambda: _arvore_cone("arvore_cone", 3.4, 11), "arvore_cone_baixa": lambda: _arvore_cone("arvore_cone_baixa", 2.6, 12),
