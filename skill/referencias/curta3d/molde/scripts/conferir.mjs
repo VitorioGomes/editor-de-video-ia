@@ -74,6 +74,8 @@ const ultima = palavras[palavras.length - 1].fim, total = comp.durationInFrames 
 if (total - ultima > 0.7) falha("fim longo", `o vídeo segue ${(total - ultima).toFixed(1)} s depois da última palavra (máximo 0,7 s)`);
 // 4. o cenário
 const fonte = ["cena.ts", "cena.tsx"].map((n) => path.join(PROJETO, "src", n)).filter(fs.existsSync).map((p) => fs.readFileSync(p, "utf8")).join("\n");
+// caixa que abre montada com blocos é maciça: sem fundo, com o topo fechado
+for (const m of fonte.matchAll(/(\w*tampa\w*)\s*=\s*(?:new THREE\.Group|bloco|caixa)\s*\(/gi)) falha("caixa sem fundo", `${m[1]} é uma tampa montada com blocos: a caixa fica maciça quando abre. Use uma peça oca, com fundo e o lado de dentro escuro (caixa_presente ou caixa_arquivo), e olhe por cima com ela aberta`);
 const pronto = /\b(terraco|deposito|estudio)\(/.test(fonte), proprio = /\/\/\s*cen[aá]rio:/i.test(fonte);
 const campo = /\b(chao|natureza)\(/.test(fonte);
 if (!pronto && !proprio) falha("cenário", "a cena não usa um cenário pronto (terraco, deposito, estudio) nem descreve o próprio numa linha \"// cenário: ...\"");

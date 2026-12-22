@@ -35,6 +35,7 @@ Todas em metros, na escala real, com o pivô no chão e a frente para +Z. Na lis
 | `celular` | 0,08 x 0,01 x 0,16 | tela (`celular_tela`). Como protagonista, use com escala de 4 a 8 |
 | `mesa` | 1,40 x 0,75 x 0,75 | tampo a 0,75 m |
 | `caixa_arquivo` | 0,44 x 0,34 x 0,30 | oca: fundo e paredes de 1,5 cm, o lado de dentro mais escuro e o ponto `caixa_conteudo` no fundo (o que vai dentro). Tampa (`caixa_tampa`): a dobradiça é a borda de trás, no alto; rotação x negativa abre para trás (-1,9 fica em pé). Etiqueta na frente (`caixa_face`). A tampa aberta fica atrás da caixa: quem está atrás some atrás dela, então ponha o personagem ao lado, ou abra só uma fresta (-0,45) |
+| `caixa_presente` | 0,94 x 0,78 x 0,95 | presente oco, com fundo e o lado de dentro escuro; o ponto `presente_dentro` fica no fundo. A tampa (`presente_tampa`) abre para trás com rotação x negativa (-1,9 fica em pé) |
 | `documento` | 0,21 x 0,01 x 0,30 | folha A4 em pé (`documento_face`) |
 | `pasta` | 0,32 x 0,03 x 0,26 | etiqueta (`pasta_face`) |
 | `cadeado` | 0,36 x 0,17 x 0,54 | haste (`cadeado_haste`: sobe e gira em y para abrir) |
@@ -65,6 +66,12 @@ Todas em metros, na escala real, com o pivô no chão e a frente para +Z. Na lis
 | `claude_rosto` | 1,36 x 0,75 x 1,07 | o Claude com boca (`claude_boca`), olhos felizes (`claude_feliz`) e bochechas (`claude_bochechas`) |
 | `parapeito`, `caixa_dagua`, `antena`, `ar_condicionado`, `vaso_planta`, `banco` | | o terraço (a antena tem a luz vermelha acesa) |
 | `estante` | 2,42 x 0,63 x 3,20 | estante de depósito: montantes de aço, prateleiras de madeira, viga laranja e caixas de papelão com etiqueta |
+| `agente` | 0,87 x 0,48 x 0,92 | robozinho de rosto de tela, para vídeo sobre agentes ou uma equipe de IA. Cor no material `cor_agente`. Use pelo `motor/agente.ts`, que desenha o rosto e encaixa os itens |
+| `martelo`, `lapis_agente`, `cartola_agente`, `veu_agente`, `laco_agente` | | os itens do agente (com o `capacete` e a `gravata_borboleta`) |
+| `chip_gigante` | 6,0 x 6,0 x 0,66 | chip que serve de palco para os agentes: o topo fica a 0,42 m; a luz de aviso é `chip_luz` |
+| `ampulheta` | 0,62 x 0,62 x 1,20 | a areia muda pela escala de `ampulheta_cima` e `ampulheta_baixo`; o fio é `ampulheta_fio` |
+| `envelope_convite` | 1,10 x 0,17 x 0,76 | envelope com lacre de coração |
+| `mao_funcionario` | 4,04 x 1,59 x 0,70 | mão gigante com a palma para cima; vem da direita |
 | `luminaria_pendente` | 0,64 x 0,64 x 1,82 | luminária industrial com a lâmpada acesa (`luminaria_lampada`) e 1,5 m de fio; o pivô fica embaixo da cúpula |
 | `arvore_cone`, `arvore_cone_baixa`, `arvore_redonda`, `arvore_redonda_b`, `arbusto`, `arbusto_b`, `pedra`, `pedra_b`, `nuvem`, `nuvem_b` | | a natureza do `/btw`: só para metáfora ao ar livre, e nunca como fundo padrão |
 
@@ -79,6 +86,12 @@ Todas em metros, na escala real, com o pivô no chão e a frente para +Z. Na lis
 - `trilho` e `Caminho`: o trilho e o caminho por onde andam os veículos;
 - `Faiscas`, `Confete` e `Poeira`: as partículas do pouso e da comemoração;
 - `poca(cor, raio)`: poça, mancha ou pó derramado. `posar(x, z, escala, superficie)` cola o disco na superfície (`{ x0, x1, z0, z1, y }`) e o mantém dentro dela.
+
+**Os agentes** (`src/motor/agente.ts`): `agente(kit, { cor, itens })` cria um, e `posar(f, { p, ry, cara, olhar, bE, bD, itens })` posa a cada quadro. Caras: `normal`, `feliz`, `foco`, `amor`, `canta`, `susto` e `off` (desligado). Dê uma cor (`CORES_AGENTE`) e uma `semente` a cada um, para não piscarem juntos. O Claude continua laranja e sem rosto de tela: os agentes são os outros.
+
+![Os agentes, o chip e a caixa de presente](imagens/curta3d-agentes.jpg)
+
+**Tudo o que abre é oco.** Presente, caixa e baú precisam de fundo e de parede por dentro: caixa montada com blocos fica maciça quando a tampa levanta. Use `caixa_presente`, `caixa_arquivo` ou `bau`, e olhe por cima com ela aberta. O `conferir.mjs` acusa "caixa sem fundo" quando a tampa é feita de blocos.
 
 **Escrever numa tela ou placa:** `escrever(peca, "placa_face", texto("TAREFA GRANDE"))`. O texto não recebe a luz da cena e por isso continua legível com o sol de lado. Para mudar a cada quadro, use `redesenhar(chave, desenho)`, que só redesenha quando a chave muda. A resolução da escrita leva em conta a escala da peça, para a etiqueta de uma caixa aumentada ficar nítida no close. As placas finas `_tela` e `_face` ficam sem contorno (a borda de poucos milímetros virava um tracejado que corria em movimento).
 

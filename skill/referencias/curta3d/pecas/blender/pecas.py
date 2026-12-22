@@ -3018,6 +3018,190 @@ def prato_bolo():
     return r
 
 
+# ---------------- os agentes, o chip e a caixa de presente (2026-12-22) ----------------
+def _mats_agente():
+    globals().update(
+        AG_AG=E.mat("cor_agente", "#6f9be8", 0.42, coat=0.45),
+        AG2_AG=E.mat("cor_agente_escura", "#3b4152", 0.5, coat=0.3),
+        TELA_A_AG=E.mat("tinta_tela_agente", "#10131d", 0.25, coat=0.6),
+        FERRO_AG=E.mat("ferro_agente", "#a9b0ba", 0.3, 0.75),
+        ANT_AG=E.mat("ponta_antena", "#ffd27a", 0.4, emit="#ffc25a", emit_k=2.0),
+        CHIP_C_AG=E.mat("corpo_chip", "#1f2a3c", 0.5, coat=0.35),
+        CHIP_T_AG=E.mat("tampa_chip", "#7c8698", 0.32, 0.7),
+        PINO_AG=E.mat("pino_chip", "#d0a24c", 0.3, 0.8),
+        LUZ_C_AG=E.mat("luz_chip", "#ff5548", 0.3, emit="#ff2c22", emit_k=2.4),
+        CABO_M_AG=E.mat("cabo_martelo", "#b9793f", 0.7),
+        PRETO_A_AG=E.mat("cetim_preto_agente", "#1b1c24", 0.45, sheen=0.4),
+        FAIXA_A_AG=E.mat("tinta_faixa_cartola", "#a82f48", 0.5),
+        VEU_A_AG=E.mat("veu_agente", "#f3eee6", 0.7, alpha=0.62),
+        BRANCO_A_AG=E.mat("flor_branca_agente", "#ece4d8", 0.6),
+        ROSA_A_AG=E.mat("laco_rosa_agente", "#f0638f", 0.45, coat=0.3),
+        PAPEL_A_AG=E.mat("papel_convite", "#eadfcd", 0.75),
+        PAPEL_A2_AG=E.mat("tinta_aba_convite", "#c9b592", 0.75),
+        LACRE_AG=E.mat("lacre_convite", "#d8344f", 0.4, coat=0.5),
+        MAD_A_AG=E.mat("madeira_ampulheta", "#8a5230", 0.55, coat=0.3),
+        VID_A_AG=E.mat("vidro_ampulheta", "#cfe4ee", 0.06, alpha=0.2, coat=0.9),
+        AREIA_AG=E.mat("areia_ampulheta", "#f0bf5a", 0.85),
+        PELE_M_AG=E.mat("pele_mao", "#e0a983", 0.65, sheen=0.35),
+        PELE_U_AG=E.mat("unha_mao", "#efc7ae", 0.4, coat=0.4),
+        JEANS_AG=E.mat("manga_mao", "#3f5f9c", 0.85, sheen=0.3),
+        PUNHO_AG=E.mat("punho_mao", "#e4ddd0", 0.8),
+        AMAR_AG=E.mat("lapis_amarelo", "#f2b632", 0.5, coat=0.35),
+        PONTA_AG=E.mat("lapis_madeira", "#e3bd8c", 0.75),
+    )
+
+
+def agente():
+    """O agente: um robozinho de rosto de tela, 0,86 x 0,5 x 0,98 m. Frente para -Y. O rosto se desenha em agente_rosto_tela."""
+    _mats_agente()
+    r = empty("agente")
+    for s, n in ((-1, "D"), (1, "E")):
+        p = pivot(f"agente_perna{n}", (s * 0.15, 0, 0.2), r)
+        adopt(cyl(0.05, 0.15, (s * 0.15, 0, 0.13), AG2_AG, bevel=0.0, verts=20), p); adopt(box((0.17, 0.23, 0.08), (s * 0.15, -0.025, 0.04), AG_AG, bevel=0.03, seg=4), p)
+    c = pivot("agente_corpo", (0, 0, 0.2), r)
+    adopt(box((0.64, 0.46, 0.56), (0, 0, 0.47), AG_AG, bevel=0.13, seg=7), c)
+    adopt(box((0.5, 0.03, 0.36), (0, -0.224, 0.5), TELA_A_AG, bevel=0.014, seg=3), c)
+    f = box((0.46, 0.004, 0.32), (0, -0.2435, 0.5), TELA_A_AG, bevel=0.0); f.name = "agente_rosto_tela"; adopt(f, c)
+    adopt(cyl(0.013, 0.12, (0, 0, 0.8), FERRO_AG, bevel=0.0, verts=14), c); adopt(sphere(0.038, (0, 0, 0.88), ANT_AG, sub=3), c)
+    for s, n in ((-1, "D"), (1, "E")):
+        b = pivot(f"agente_braco{n}", (s * 0.33, 0, 0.47), c)
+        adopt(sphere(0.055, (s * 0.345, 0, 0.47), AG2_AG, sub=3), b); adopt(box((0.1, 0.13, 0.24), (s * 0.385, 0, 0.36), AG_AG, bevel=0.045, seg=5), b)
+    return r
+
+
+def chip_gigante():
+    """O chip: corpo escuro com pinos nos quatro lados e a luz de aviso na frente, 6,0 x 6,0 x 0,42 m (o topo fica a 0,42)."""
+    _mats_agente()
+    r = empty("chip_gigante")
+    box((5.3, 5.3, 0.36), (0, 0, 0.24), CHIP_C_AG, bevel=0.07, seg=4, parent=r)
+    for i in range(9):
+        t = -2.2 + i * 0.55
+        for (x, y, a) in ((t, 2.78, 0), (t, -2.78, 0), (2.78, t, 1), (-2.78, t, 1)):
+            q = (0.24, 0.36, 0.08) if not a else (0.36, 0.24, 0.08); k = 1 if (y if not a else x) > 0 else -1
+            box(q, (x, y, 0.2), PINO_AG, bevel=0.02, parent=r)
+            box((0.24, 0.1, 0.2) if not a else (0.1, 0.24, 0.2), (x + (0.16 * k if a else 0), y + (0 if a else 0.16 * k), 0.11), PINO_AG, bevel=0.02, parent=r)
+    cyl(0.36, 0.1, (0, -1.75, 0.44), CHIP_T_AG, bevel=0.03, verts=48, parent=r)
+    p = pivot("chip_luz", (0, -1.75, 0.48), r); adopt(sphere(0.25, (0, -1.75, 0.47), LUZ_C_AG, scale=(1, 1, 0.8), sub=4), p)
+    return r
+
+
+def martelo():
+    """Martelo de agente, 0,24 x 0,1 x 0,44 m. A mão pega embaixo (origem na ponta do cabo)."""
+    _mats_agente(); r = empty("martelo")
+    cyl(0.019, 0.38, (0, 0, 0.19), CABO_M_AG, bevel=0.004, verts=18, parent=r); box((0.2, 0.09, 0.09), (0, 0, 0.385), FERRO_AG, bevel=0.02, seg=3, parent=r); box((0.06, 0.1, 0.1), (0, 0, 0.385), AG2_AG, bevel=0.012, parent=r)
+    return r
+
+
+def lapis_agente():
+    """Lápis grande, 0,07 x 0,07 x 0,5 m, com a ponta para baixo."""
+    _mats_agente(); r = empty("lapis_agente")
+    cyl(0.032, 0.34, (0, 0, 0.27), AMAR_AG, bevel=0.0, verts=6, parent=r); cyl(0.004, 0.1, (0, 0, 0.05), PONTA_AG, r2=0.032, bevel=0.0, verts=18, parent=r); cyl(0.033, 0.04, (0, 0, 0.455), FERRO_AG, bevel=0.0, verts=18, parent=r); cyl(0.031, 0.05, (0, 0, 0.495), ROSA_A_AG, bevel=0.01, verts=18, parent=r)
+    return r
+
+
+def cartola_agente():
+    """Cartola, 0,44 x 0,44 x 0,3 m."""
+    _mats_agente(); r = empty("cartola_agente")
+    cyl(0.22, 0.03, (0, 0, 0.015), PRETO_A_AG, bevel=0.012, verts=44, parent=r); cyl(0.135, 0.26, (0, 0, 0.155), PRETO_A_AG, r2=0.15, bevel=0.0, verts=44, parent=r); cyl(0.142, 0.055, (0, 0, 0.06), FAIXA_A_AG, bevel=0.0, verts=44, parent=r); cyl(0.15, 0.012, (0, 0, 0.288), PRETO_A_AG, bevel=0.004, verts=44, parent=r)
+    return r
+
+
+def veu_agente():
+    """Véu com a tiara de flores, 0,62 x 0,4 x 0,66 m. A tiara fica no alto (z 0,56); a frente é -Y."""
+    _mats_agente(); r = empty("veu_agente")
+    N, v, f = 26, [], []
+    for j in range(7):
+        u = j / 6
+        for i in range(N):
+            a = PI * (0.06 + 0.88 * i / (N - 1)); q = 0.2 + 0.17 * u + 0.014 * math.sin(i * 1.9) * u
+            v.append((q * 0.95 * math.cos(a), 0.08 + q * 0.7 * math.sin(a), 0.6 - 0.62 * u - 0.03 * u * u))
+    for j in range(6):
+        for i in range(N - 1): f.append((j * N + i, j * N + i + 1, (j + 1) * N + i + 1, (j + 1) * N + i))
+    me = E.bpy.data.meshes.new("veu"); me.from_pydata(v, [], f); me.update(); o = E.bpy.data.objects.new("veu", me); E.bpy.context.scene.collection.objects.link(o); me.materials.append(VEU_A_AG); E.active(o)
+    s = o.modifiers.new("s", "SOLIDIFY"); s.thickness = 0.006; E.bpy.ops.object.modifier_apply(modifier="s"); E.bpy.ops.object.shade_smooth(); o.parent = r
+    for k in range(9):
+        a = PI * (1.0 + (k - 4) * 0.0) ; x = -0.2 + k * 0.05; y = -0.02 - 0.05 * math.cos(x * 7)
+        sphere(0.042 if k % 2 == 0 else 0.034, (x, y, 0.6 + 0.02 * math.cos(x * 7)), (BRANCO_A_AG, ROSA_A_AG)[k % 2], sub=2, parent=r)
+    return r
+
+
+def laco_agente():
+    """Laço rosa, 0,34 x 0,1 x 0,2 m."""
+    _mats_agente(); r = empty("laco_agente")
+    for s in (-1, 1): sphere(0.085, (s * 0.09, 0, 0.1), ROSA_A_AG, scale=(1.05, 0.5, 0.9), sub=4, parent=r)
+    sphere(0.042, (0, -0.015, 0.1), ROSA_A_AG, sub=3, parent=r)
+    return r
+
+
+def envelope_convite():
+    """O convite: envelope com lacre de coração, 1,1 x 0,08 x 0,76 m, em pé. Frente para -Y."""
+    _mats_agente(); r = empty("envelope_convite")
+    box((1.1, 0.06, 0.76), (0, 0, 0.38), PAPEL_A_AG, bevel=0.016, seg=3, parent=r)
+    v = [(-0.54, -0.034, 0.745), (0.54, -0.034, 0.745), (0, -0.05, 0.3)]
+    me = E.bpy.data.meshes.new("aba"); me.from_pydata(v, [], [(0, 2, 1)]); me.update(); o = E.bpy.data.objects.new("aba", me); E.bpy.context.scene.collection.objects.link(o); me.materials.append(PAPEL_A2_AG); E.active(o); m = o.modifiers.new("s", "SOLIDIFY"); m.thickness = 0.014; m.offset = 0; E.bpy.ops.object.modifier_apply(modifier="s"); o.parent = r
+    pts = []
+    for i in range(48):
+        t = 2 * PI * i / 48; pts.append((0.0086 * 16 * math.sin(t) ** 3, 0.0086 * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t))))
+    v = [(x, y, 0.33 + z) for y in (-0.03, -0.145) for x, z in pts]; n = len(pts)
+    f = [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(i, n + i, n + (i + 1) % n, (i + 1) % n) for i in range(n)]
+    me = E.bpy.data.meshes.new("coracao"); me.from_pydata(v, [], f); me.update(); o = E.bpy.data.objects.new("coracao", me); E.bpy.context.scene.collection.objects.link(o); me.materials.append(LACRE_AG); E.active(o)
+    E.bpy.ops.object.mode_set(mode="EDIT"); E.bpy.ops.mesh.select_all(action="SELECT"); E.bpy.ops.mesh.normals_make_consistent(inside=False); E.bpy.ops.object.mode_set(mode="OBJECT")
+    b = o.modifiers.new("b", "BEVEL"); b.width = 0.012; b.segments = 3; E.bpy.ops.object.modifier_apply(modifier="b"); E.bpy.ops.object.shade_smooth_by_angle(angle=0.8); o.parent = r
+    return r
+
+
+def ampulheta():
+    """Ampulheta de madeira, 0,62 x 0,62 x 1,2 m. A areia de cima (ampulheta_cima) e a de baixo (ampulheta_baixo) mudam pela escala."""
+    _mats_agente(); r = empty("ampulheta")
+    for z in (0.045, 1.155): cyl(0.31, 0.09, (0, 0, z), MAD_A_AG, bevel=0.025, verts=48, parent=r)
+    for k in range(3):
+        a = 2 * PI * k / 3 + PI / 2; cyl(0.024, 1.04, (0.25 * math.cos(a), 0.25 * math.sin(a), 0.6), MAD_A_AG, bevel=0.0, verts=16, parent=r)
+    perfil = [(0.026 + 0.19 * math.sin(min(1.0, abs(k / 28 * 2 - 1) * 1.12) * PI / 2) ** 1.25 - (0.02 if k in (0, 28) else 0), 0.09 + 1.02 * k / 28) for k in range(29)]; N = 40
+    v = [(q * math.cos(2 * PI * i / N), q * math.sin(2 * PI * i / N), z) for q, z in perfil for i in range(N)]; f = [(j * N + i, j * N + (i + 1) % N, (j + 1) * N + (i + 1) % N, (j + 1) * N + i) for j in range(len(perfil) - 1) for i in range(N)]
+    me = E.bpy.data.meshes.new("vidro"); me.from_pydata(v, [], f); me.update(); o = E.bpy.data.objects.new("vidro", me); E.bpy.context.scene.collection.objects.link(o); me.materials.append(VID_A_AG); E.active(o); E.bpy.ops.object.shade_smooth(); o.parent = r
+    c = pivot("ampulheta_cima", (0, 0, 0.61), r); adopt(cyl(0.022, 0.36, (0, 0, 0.79), AREIA_AG, r2=0.195, bevel=0.0, verts=36), c)
+    b = pivot("ampulheta_baixo", (0, 0, 0.095), r); adopt(cyl(0.19, 0.2, (0, 0, 0.195), AREIA_AG, r2=0.06, bevel=0.0, verts=36), b)
+    p = pivot("ampulheta_fio", (0, 0, 0.6), r); adopt(cyl(0.008, 0.42, (0, 0, 0.39), AREIA_AG, bevel=0.0, verts=10), p)
+    return r
+
+
+def caixa_presente():
+    """Caixa de presente oca, 0,96 x 0,8 x 0,86 m: paredes de 4 cm, fundo e o lado de dentro escuro. A tampa (presente_tampa) tem o
+    pivô na borda de trás, no alto: rotação x negativa abre para trás. O ponto presente_dentro marca o fundo."""
+    _mats_agente(); r = empty("caixa_presente")
+    ROXO = E.mat("papel_presente", "#8a6fd0", 0.5, coat=0.3); ROXO2 = E.mat("papel_presente_tampa", "#9d84e0", 0.5, coat=0.3); FITA = E.mat("tinta_fita_presente", "#f2d27a", 0.45); DENTRO = E.mat("tinta_dentro_presente", "#3b2c66", 0.9)
+    L, Pr, A, e = 0.86, 0.7, 0.66, 0.04
+    fora = box((L, Pr, A), (0, 0, A / 2), ROXO, bevel=0.03, seg=3, parent=r)
+    furo = box((L - 2 * e, Pr - 2 * e, A), (0, 0, A / 2 + e), DENTRO, bevel=0.0)
+    m = fora.modifiers.new("oca", "BOOLEAN"); m.operation = "DIFFERENCE"; m.object = furo; m.solver = "EXACT"; E.active(fora); E.bpy.ops.object.modifier_apply(modifier="oca"); E.bpy.data.objects.remove(furo)
+    # o forro escuro: as quatro paredes de dentro e o fundo, a 2 mm da parede
+    x, y, z0, z1 = L / 2 - e - 0.002, Pr / 2 - e - 0.002, e + 0.002, A - 0.012
+    v = [(-x, -y, z0), (x, -y, z0), (x, y, z0), (-x, y, z0), (-x, -y, z1), (x, -y, z1), (x, y, z1), (-x, y, z1)]
+    me = E.bpy.data.meshes.new("forro"); me.from_pydata(v, [], [(0, 1, 2, 3), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)]); me.update()
+    o = E.bpy.data.objects.new("forro", me); E.bpy.context.scene.collection.objects.link(o); me.materials.append(DENTRO); o.parent = r
+    for s in (-1, 1): box((0.13, 0.006, A - 0.01), (0, s * (Pr / 2 + 0.001), A / 2), FITA, bevel=0.0, parent=r)
+    pivot("presente_dentro", (0, 0, e), r)
+    t = pivot("presente_tampa", (0, Pr / 2 + 0.03, A), r)
+    adopt(box((L + 0.08, Pr + 0.08, 0.15), (0, 0, A + 0.055), ROXO2, bevel=0.035, seg=4), t); adopt(box((0.13, Pr + 0.084, 0.13), (0, 0, A + 0.069), FITA, bevel=0.0), t); adopt(box((L, Pr, 0.004), (0, 0, A - 0.0205), DENTRO, bevel=0.0), t)
+    for s in (-1, 1): adopt(sphere(0.125, (s * 0.122, 0, A + 0.2), ROSA_A_AG, scale=(1.05, 0.5, 0.75), sub=4), t)
+    adopt(sphere(0.075, (0, 0, A + 0.18), ROSA_A_AG, sub=3), t)
+    return r
+
+
+def mao_funcionario():
+    """A mão aberta do funcionário, palma para cima, com a manga; vem da direita (+X). 3,6 x 1,5 x 0,7 m. Pontas dos dedos em -X."""
+    _mats_agente(); r = empty("mao_funcionario")
+    box((1.0, 1.12, 0.3), (0.0, 0, 0.2), PELE_M_AG, bevel=0.13, seg=7, parent=r)
+    for i, (y, L) in enumerate(((-0.42, 0.74), (-0.14, 0.88), (0.14, 0.84), (0.42, 0.64))):
+        q = 0.225
+        box((L * 0.62, q, 0.22), (-0.45 - L * 0.24, y, 0.215), PELE_M_AG, bevel=0.095, seg=6, parent=r, rot=(0, 0.1, 0))
+        box((L * 0.56, q * 0.95, 0.2), (-0.45 - L * 0.72, y, 0.275), PELE_M_AG, bevel=0.092, seg=6, parent=r, rot=(0, 0.3, 0))
+    box((0.6, 0.26, 0.25), (-0.12, -0.66, 0.27), PELE_M_AG, bevel=0.11, seg=6, parent=r, rot=(0, 0.12, 0.62)); box((0.42, 0.24, 0.23), (-0.46, -0.85, 0.33), PELE_M_AG, bevel=0.1, seg=6, parent=r, rot=(0, 0.25, 0.3))
+    box((0.5, 0.78, 0.36), (0.6, 0.02, 0.2), PELE_M_AG, bevel=0.15, seg=6, parent=r)
+    box((0.34, 1.02, 0.58), (0.92, 0.02, 0.22), PUNHO_AG, bevel=0.11, seg=5, parent=r); box((1.7, 1.14, 0.7), (1.86, 0.02, 0.24), JEANS_AG, bevel=0.16, seg=6, parent=r)
+    return r
+
+
 PECAS = {
     "claude": claude, "pessoa": pessoa, "pessoa_b": pessoa_b,
     "computador": computador, "notebook": notebook, "celular": celular, "mesa": mesa,
@@ -3042,6 +3226,7 @@ PECAS = {
     "mesa_restaurante": mesa_restaurante, "mesa_redonda_restaurante": mesa_redonda_restaurante, "cadeira_restaurante": cadeira_restaurante, "castical": castical, "taca_restaurante": taca_restaurante, "prato_posto": prato_posto, "vaso_rosa": vaso_rosa, "conta_restaurante": conta_restaurante, "adega_parede": adega_parede, "arandela": arandela,
     "poltrona_cinema": poltrona_cinema, "balde_pipoca": balde_pipoca, "copo_refri": copo_refri,
     "bolo_casamento": bolo_casamento, "arco_flores": arco_flores, "cadeira_festa": cadeira_festa, "centro_flores": centro_flores, "lustre_festa": lustre_festa, "gravata_borboleta": gravata_borboleta, "prato_bolo": prato_bolo,
+    "agente": agente, "chip_gigante": chip_gigante, "martelo": martelo, "lapis_agente": lapis_agente, "cartola_agente": cartola_agente, "veu_agente": veu_agente, "laco_agente": laco_agente, "envelope_convite": envelope_convite, "ampulheta": ampulheta, "caixa_presente": caixa_presente, "mao_funcionario": mao_funcionario,
     "balcao_cartorio": balcao_cartorio, "carimbo": carimbo, "almofada_carimbo": almofada_carimbo, "pilha_processos": pilha_processos, "pilha_processos_alta": pilha_processos_alta, "estante_livros_registro": estante_livros_registro,
     "arquivo_aco_gavetas": arquivo_aco, "luminaria_banqueiro": luminaria_banqueiro, "painel_senha": painel_senha, "fila_poste": fila_poste,
     "arvore_cone": lambda: _arvore_cone("arvore_cone", 3.4, 11), "arvore_cone_baixa": lambda: _arvore_cone("arvore_cone_baixa", 2.6, 12),
