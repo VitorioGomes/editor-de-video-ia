@@ -2868,6 +2868,156 @@ def copo_refri():
     return r
 
 
+# ---------------- a festa de casamento (2026-12-22) ----------------
+def _mats_festa():
+    globals().update(
+        GLACE_FE=E.mat("glace_bolo", "#efe6d8", 0.55, coat=0.25),
+        GLACE2_FE=E.mat("glace_bolo_rosa", "#e3a9a4", 0.55, coat=0.25),
+        MASSA_FE=E.mat("massa_bolo", "#c98d4e", 0.85),
+        RECHEIO_FE=E.mat("recheio_bolo", "#b5394a", 0.5, coat=0.4),
+        OURO_FE=E.mat("ouro_festa", "#c79a4b", 0.3, 0.75),
+        LOUCA_F_FE=E.mat("louca_festa", "#e8e2d8", 0.25, coat=0.6),
+        FL1_FE=E.mat("flor_branca", "#ece2d6", 0.7, sheen=0.3),
+        FL2_FE=E.mat("flor_rosa", "#d98891", 0.7, sheen=0.3),
+        FL3_FE=E.mat("flor_vinho", "#9a3350", 0.7, sheen=0.3),
+        FOLHA_F_FE=E.mat("folha_festa", "#4c7350", 0.75),
+        PANO_F_FE=E.mat("almofada_festa", "#e6dccb", 0.85, sheen=0.3),
+        CETIM_FE=E.mat("cetim_gravata", "#17181f", 0.35, sheen=0.5, coat=0.3),
+        ROBO_A_FE=E.mat("agente_azul", "#6f9be8", 0.5, coat=0.3),
+        ROBO_B_FE=E.mat("agente_verde", "#74c79a", 0.5, coat=0.3),
+        OLHO_F_FE=E.mat("agente_olho", "#14161f", 0.3, coat=0.5),
+        VEU_FE=E.mat("veu_noiva", "#f5f1ea", 0.6, alpha=0.6),
+        CRISTAL_FE=E.mat("lampada_festa", "#ffe9c4", 0.4, emit="#ffd08a", emit_k=3.0),
+    )
+
+
+def _flor_festa(p, q, m, pai, rr):
+    """uma flor redonda: o miolo e as pétalas em volta"""
+    x, y, z = p
+    sphere(q * 0.62, p, m, sub=2, parent=pai)
+    for k in range(5):
+        a = 2 * PI * k / 5 + rr.uniform(0, 1)
+        sphere(q * 0.55, (x + q * 0.5 * math.cos(a), y - q * 0.18, z + q * 0.5 * math.sin(a)), m, scale=(1, 0.6, 1), sub=1, parent=pai)
+
+
+def bolo_casamento():
+    """Bolo de quatro andares com flores e dois agentes no topo, 0,72 x 0,72 x 1,25 m."""
+    _mats_festa(); rr = random.Random(3)
+    r = empty("bolo_casamento")
+    cyl(0.36, 0.03, (0, 0, 0.015), OURO_FE, bevel=0.01, verts=56, parent=r)
+    z = 0.03
+    for i, (q, h) in enumerate(((0.32, 0.25), (0.245, 0.23), (0.175, 0.21), (0.11, 0.17))):
+        cyl(q, h, (0, 0, z + h / 2), GLACE_FE if i % 2 == 0 else GLACE2_FE, bevel=0.022, verts=56, parent=r)
+        n = int(q * 74)
+        for k in range(n):  # as pérolas de glacê na base de cada andar
+            a = 2 * PI * k / n
+            sphere(0.017, (q * 1.01 * math.cos(a), q * 1.01 * math.sin(a), z + 0.012), GLACE_FE if i % 2 else LOUCA_F_FE, sub=1, parent=r)
+        z += h
+        if i < 3:
+            for k in range(4):  # o ramo de flores que desce pela frente
+                a = -PI / 2 + (0.75 - i * 0.7) + k * 0.2
+                _flor_festa((q * 0.95 * math.cos(a), q * 0.95 * math.sin(a), z + 0.01 - k * 0.035), 0.05 - k * 0.004, (FL2_FE, FL1_FE, FL3_FE)[(k + i) % 3], r, rr)
+    for s, m in ((-1, ROBO_A_FE), (1, ROBO_B_FE)):  # os noivos: dois agentes
+        x = s * 0.052
+        box((0.085, 0.07, 0.085), (x, 0, z + 0.065), m, bevel=0.018, seg=3, parent=r)
+        for d in (-0.018, 0.018):
+            box((0.011, 0.01, 0.024), (x + d, -0.036, z + 0.07), OLHO_F_FE, bevel=0.003, parent=r)
+            cyl(0.008, 0.025, (x + d, 0, z + 0.012), m, verts=10, parent=r)
+        if s < 0:
+            cyl(0.03, 0.045, (x, 0, z + 0.13), OLHO_F_FE, bevel=0.004, verts=20, parent=r); cyl(0.045, 0.008, (x, 0, z + 0.11), OLHO_F_FE, verts=20, parent=r)
+        else:
+            cyl(0.062, 0.12, (x, 0.02, z + 0.07), VEU_FE, r2=0.03, verts=20, parent=r)
+            for k in range(3): sphere(0.013, (x - 0.02 + k * 0.02, -0.01, z + 0.115), FL1_FE, sub=1, parent=r)
+    return r
+
+
+def arco_flores():
+    """Arco redondo de flores, 2,9 x 0,45 x 2,75 m. Frente para -Y."""
+    _mats_festa(); rr = random.Random(8)
+    r = empty("arco_flores")
+    R0, cz = 1.28, 1.38
+    pts = [(R0 * math.cos(a), 0.05, cz + R0 * math.sin(a)) for a in [PI * (-0.33 + 1.66 * k / 30) for k in range(31)]]
+    tube(pts, 0.03, OURO_FE, parent=r)
+    for s in (-1, 1): box((0.42, 0.42, 0.05), (s * 0.66, 0.05, 0.025), OURO_FE, bevel=0.012, parent=r); cyl(0.028, 0.3, (s * 0.66, 0.05, 0.16), OURO_FE, verts=16, parent=r)
+    for k in range(120):
+        u = k / 119
+        a = PI * (-0.3 + 1.6 * u); cheio = 0.5 + 0.5 * abs(math.cos(a * 1.0 + 0.5))
+        q = R0 + rr.uniform(-0.16, 0.16) * cheio
+        p = (q * math.cos(a), rr.uniform(-0.13, 0.08), cz + q * math.sin(a))
+        if k % 3 == 0: sphere(rr.uniform(0.07, 0.11), p, FOLHA_F_FE, scale=(1, 0.6, 0.75), sub=2, parent=r)
+        else: _flor_festa(p, rr.uniform(0.075, 0.125) * (0.75 + 0.35 * cheio), (FL1_FE, FL2_FE, FL1_FE, FL3_FE)[k % 4], r, rr)
+    return r
+
+
+def cadeira_festa():
+    """Cadeira dourada de festa, com almofada clara, 0,44 x 0,46 x 0,98 m. Frente para -Y."""
+    _mats_festa()
+    r = empty("cadeira_festa")
+    for sx in (-1, 1):
+        cyl(0.017, 0.46, (sx * 0.18, -0.18, 0.23), OURO_FE, verts=14, parent=r); cyl(0.017, 0.98, (sx * 0.18, 0.19, 0.49), OURO_FE, verts=14, parent=r)
+        cyl(0.011, 0.36, (sx * 0.18, 0, 0.17), OURO_FE, rot=(PI / 2, 0, 0), verts=10, parent=r)
+    box((0.42, 0.42, 0.035), (0, 0, 0.46), OURO_FE, bevel=0.012, parent=r)
+    box((0.39, 0.39, 0.06), (0, 0, 0.505), PANO_F_FE, bevel=0.028, seg=4, parent=r)
+    for z in (0.62, 0.93): cyl(0.014, 0.36, (0, 0.19, z), OURO_FE, rot=(0, PI / 2, 0), verts=12, parent=r)
+    for k in range(4): cyl(0.009, 0.31, (-0.108 + k * 0.072, 0.19, 0.775), OURO_FE, verts=10, parent=r)
+    return r
+
+
+def centro_flores():
+    """Arranjo alto de mesa: taça dourada e a bola de flores, 0,46 x 0,46 x 0,72 m."""
+    _mats_festa(); rr = random.Random(12)
+    r = empty("centro_flores")
+    cyl(0.09, 0.015, (0, 0, 0.008), OURO_FE, bevel=0.005, verts=28, parent=r); cyl(0.014, 0.42, (0, 0, 0.22), OURO_FE, verts=14, parent=r)
+    for k in range(34):
+        v = 1 - 2 * (k + 0.5) / 34; a = k * 2.4; q = math.sqrt(1 - v * v); p = (0.17 * q * math.cos(a), 0.17 * q * math.sin(a), 0.54 + 0.15 * v)
+        if k % 4 == 0: sphere(0.06, p, FOLHA_F_FE, scale=(1, 1, 0.7), sub=1, parent=r)
+        else: sphere(0.062, p, (FL1_FE, FL2_FE, FL3_FE)[k % 3], sub=2, parent=r)
+    return r
+
+
+def lustre_festa():
+    """Lustre dourado de dois anéis com lâmpadas acesas, 1,1 x 1,1 x 0,95 m."""
+    _mats_festa()
+    r = empty("lustre_festa")
+    cyl(0.012, 0.42, (0, 0, 0.74), OURO_FE, verts=10, parent=r); sphere(0.06, (0, 0, 0.53), OURO_FE, sub=3, parent=r)
+    for q, z, n in ((0.52, 0.22, 12), (0.3, 0.42, 8)):
+        torus(q, 0.018, (0, 0, z), OURO_FE, parent=r)
+        for k in range(n):
+            a = 2 * PI * k / n
+            cyl(0.014, 0.05, (q * math.cos(a), q * math.sin(a), z + 0.035), OURO_FE, verts=10, parent=r); sphere(0.036, (q * math.cos(a), q * math.sin(a), z + 0.09), CRISTAL_FE, scale=(1, 1, 1.3), sub=2, parent=r)
+            if k % (n // 4) == 0: tube([(0, 0, 0.53), (q * 0.6 * math.cos(a), q * 0.6 * math.sin(a), z + 0.02), (q * math.cos(a), q * math.sin(a), z)], 0.01, OURO_FE, parent=r)
+    return r
+
+
+def gravata_borboleta():
+    """Gravata-borboleta de cetim, 0,4 x 0,09 x 0,2 m. Frente para -Y, o nó no centro."""
+    _mats_festa()
+    r = empty("gravata_borboleta")
+    for s in (-1, 1):
+        v = [(0, -0.03, -0.03), (0, -0.03, 0.03), (s * 0.19, -0.04, 0.1), (s * 0.2, -0.04, -0.1), (0, 0.03, -0.03), (0, 0.03, 0.03), (s * 0.19, 0.03, 0.1), (s * 0.2, 0.03, -0.1)]
+        me = E.bpy.data.meshes.new("asa"); me.from_pydata(v, [], [(0, 1, 2, 3), (4, 7, 6, 5), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)]); me.update()
+        o = E.bpy.data.objects.new("asa", me); E.bpy.context.scene.collection.objects.link(o); me.materials.append(CETIM_FE); E.active(o)
+        E.bpy.ops.object.mode_set(mode="EDIT"); E.bpy.ops.mesh.select_all(action="SELECT"); E.bpy.ops.mesh.normals_make_consistent(inside=False); E.bpy.ops.object.mode_set(mode="OBJECT")
+        b = o.modifiers.new("b", "BEVEL"); b.width = 0.018; b.segments = 4; E.bpy.ops.object.modifier_apply(modifier="b"); E.bpy.ops.object.shade_smooth_by_angle(angle=0.9); o.parent = r
+    box((0.07, 0.1, 0.085), (0, -0.005, 0), CETIM_FE, bevel=0.022, seg=4, parent=r)
+    return r
+
+
+def prato_bolo():
+    """Pratinho com uma fatia de bolo, 0,24 x 0,24 x 0,15 m."""
+    _mats_festa()
+    r = empty("prato_bolo")
+    cyl(0.075, 0.012, (0, 0, 0.006), LOUCA_F_FE, r2=0.12, verts=40, parent=r)
+    def fatia(z0, z1, m, q=0.15, nome="fatia"):
+        a = 0.36; b = [(0, 0.085), (-q * math.sin(a), 0.085 - q * math.cos(a)), (0, 0.085 - q * 1.04), (q * math.sin(a), 0.085 - q * math.cos(a))]
+        v = [(x, y, z) for z in (z0, z1) for x, y in b]
+        me = E.bpy.data.meshes.new(nome); me.from_pydata(v, [], [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]); me.update()
+        o = E.bpy.data.objects.new(nome, me); E.bpy.context.scene.collection.objects.link(o); me.materials.append(m); o.parent = r
+    fatia(0.012, 0.048, MASSA_FE); fatia(0.048, 0.06, RECHEIO_FE); fatia(0.06, 0.096, MASSA_FE); fatia(0.096, 0.112, GLACE_FE, 0.155)
+    sphere(0.02, (0, -0.02, 0.125), RECHEIO_FE, sub=2, parent=r)
+    return r
+
+
 PECAS = {
     "claude": claude, "pessoa": pessoa, "pessoa_b": pessoa_b,
     "computador": computador, "notebook": notebook, "celular": celular, "mesa": mesa,
@@ -2891,6 +3041,7 @@ PECAS = {
     "cadeira_barbeiro": cadeira_barbeiro, "capa_barbeiro": capa_barbeiro, "tesoura_barbeiro": tesoura_barbeiro, "espelho_mao": espelho_mao, "bancada_barbeiro": bancada_barbeiro, "espelho_lampadas": espelho_lampadas, "poste_barbeiro": poste_barbeiro, "degrau_barbeiro": degrau_barbeiro, "cabelo_torto": cabelo_torto, "tufo_cabelo": tufo_cabelo, "pernas_sentado": pernas_sentado,
     "mesa_restaurante": mesa_restaurante, "mesa_redonda_restaurante": mesa_redonda_restaurante, "cadeira_restaurante": cadeira_restaurante, "castical": castical, "taca_restaurante": taca_restaurante, "prato_posto": prato_posto, "vaso_rosa": vaso_rosa, "conta_restaurante": conta_restaurante, "adega_parede": adega_parede, "arandela": arandela,
     "poltrona_cinema": poltrona_cinema, "balde_pipoca": balde_pipoca, "copo_refri": copo_refri,
+    "bolo_casamento": bolo_casamento, "arco_flores": arco_flores, "cadeira_festa": cadeira_festa, "centro_flores": centro_flores, "lustre_festa": lustre_festa, "gravata_borboleta": gravata_borboleta, "prato_bolo": prato_bolo,
     "balcao_cartorio": balcao_cartorio, "carimbo": carimbo, "almofada_carimbo": almofada_carimbo, "pilha_processos": pilha_processos, "pilha_processos_alta": pilha_processos_alta, "estante_livros_registro": estante_livros_registro,
     "arquivo_aco_gavetas": arquivo_aco, "luminaria_banqueiro": luminaria_banqueiro, "painel_senha": painel_senha, "fila_poste": fila_poste,
     "arvore_cone": lambda: _arvore_cone("arvore_cone", 3.4, 11), "arvore_cone_baixa": lambda: _arvore_cone("arvore_cone_baixa", 2.6, 12),

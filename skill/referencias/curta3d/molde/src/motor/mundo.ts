@@ -99,6 +99,11 @@ export const LOOKS: Record<string, Look> = {
     skyTop: "#0b0d1a", skyMid: "#101428", horizon: "#161b33", sunGlow: "#000000", fog: "#141830", fogNear: 14, fogFar: 70,
     sun: "#e6edff", sunI: 1.75, sunDir: [0.35, 0.4, 0.8], hemiSky: "#7f8cc0", hemiGround: "#3a2a38", hemiI: 0.5, env: 0.2, rim: 1.3, ladoCor: "#cfdcff", claudeProprio: 0.14,
   },
+  /** a festa de casamento: principal quente do lustre, recorte rosado do neon e a parede ameixa mais escura que os dois */
+  festa: {
+    skyTop: "#1e1220", skyMid: "#2b1a2c", horizon: "#3a2439", sunGlow: "#000000", fog: "#33202f", fogNear: 14, fogFar: 70,
+    sun: "#ffeedb", sunI: 1.75, sunDir: [0.4, 0.5, 0.75], hemiSky: "#b79ab6", hemiGround: "#4a3230", hemiI: 0.5, env: 0.22, rim: 1.3, ladoCor: "#ffd5ae", claudeProprio: 0.13,
+  },
   /** estúdio: fundo infinito escuro em degradê, luz principal de estúdio e recorte forte (uma coisa no centro) */
   estudio: {
     skyTop: "#0b0e15", skyMid: "#121722", horizon: "#1d2433", sunGlow: "#000000", fog: "#141925", fogNear: 25, fogFar: 120,

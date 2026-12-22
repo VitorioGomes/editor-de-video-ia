@@ -31,6 +31,8 @@
 //                     postas, quadros e arandelas. Use com LOOKS.restaurante.
 //   cinema(kit, o)       sala de cinema vazia: fileiras em degraus com fita de luz, feixe da projeção, telão do lado da
 //                     câmera (desenhado a cada quadro). Use com LOOKS.cinema.
+//   festa(kit, o)        festa de casamento à noite: arco de flores, neon, mesa do bolo, cortina de luzinhas, lustre, mesas
+//                     postas e pista clara. As luzes apagam pelo posar(f, forca). Use com LOOKS.festa.
 // As partes também servem soltas: pisoTextura(), pisoMadeira(), paisagem(), cartaz(), telaCodigo(), telaGrafico(),
 // cidade(), lua(), cordaoDeLuzes(), PoeiraNoAr, volumeDeLuz().
 import * as THREE from "three";
@@ -1453,5 +1455,85 @@ export const cinema = (kit: Kit, o: { tela?: (c: CanvasRenderingContext2D, W: nu
     const pisca = 0.9 + 0.06 * Math.sin(f * 0.9) + 0.05 * Math.sin(f * 2.3 + 1), liga = Math.min(1, Math.max(0, (f - 3) / 7)) * (f > 5 && f < 8 ? 0.45 : 1);
     mf.uniforms.forca.value = 1.0 * pisca * liga; halo.material.opacity = (0.75 + 0.2 * pisca) * liga; vidro.color.set("#e9f1ff").multiplyScalar(0.12 + 0.88 * liga); costas.intensity = 9 * liga * pisca;
     if (telaViva) desenha(f);
+  } };
+};
+
+// ---------------- a festa de casamento (2026-12-22) ----------------
+/**
+ * O salão de festa de casamento, à noite: parede ameixa com molduras, a cortina de luzinhas e o arco de flores no centro, com o
+ * letreiro de neon e a mesa do bolo; mesas postas com arranjo e cadeira dourada dos dois lados; a pista clara no chão, o lustre
+ * e os cordões de luz no teto. Use com LOOKS.festa e `aoRaio: 0.6`.
+ *  - `neon`: o texto aceso dentro do arco ("sim!").
+ * Devolve { grupo, posar(f, forca?) }: chame posar(f) a cada quadro (as luzinhas e a poeira); `forca` de 0 a 1 apaga o salão.
+ */
+export const festa = (kit: Kit, o: { neon?: string } = {}) => {
+  const g = new THREE.Group(), R = rng(83);
+  const X = 5.0, Z = -3.5, Zf = 8, A = 4.1;
+  const plano = (w: number, h: number, mat: THREE.Material, p: V3, rot: V3 = [0, 0, 0]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(...p); m.rotation.set(...rot); m.layers.set(NOINK); g.add(m); return m; };
+  // o chão: carpete ameixa e a pista redonda, clara, com o anel dourado
+  const chao = tex(1024, 1024, (c) => {
+    c.fillStyle = "#33202f"; c.fillRect(0, 0, 1024, 1024);
+    for (let i = 0; i < 14000; i++) { c.fillStyle = `rgba(${R() > 0.5 ? "255,220,235" : "0,0,0"},${0.02 + R() * 0.04})`; c.fillRect(R() * 1024, R() * 1024, 3, 3); }
+  });
+  chao.wrapS = chao.wrapT = THREE.RepeatWrapping; chao.repeat.set(4, 4);
+  plano(2 * X, Zf - Z, new THREE.MeshStandardMaterial({ map: chao, roughness: 0.95 }), [0, 0, (Zf + Z) / 2], [-Math.PI / 2, 0, 0]).receiveShadow = true;
+  const pista = tex(1024, 1024, (c) => {
+    c.clearRect(0, 0, 1024, 1024); c.save(); c.beginPath(); c.arc(512, 512, 508, 0, 7); c.clip(); c.fillStyle = "#a8917f"; c.fillRect(0, 0, 1024, 1024);
+    for (let i = 0; i < 26; i++) { c.strokeStyle = `rgba(255,245,230,${0.05 + R() * 0.12})`; c.lineWidth = 1 + R() * 3; c.beginPath(); let x = R() * 1024, y = 0; c.moveTo(x, y); while (y < 1024) { x += (R() - 0.5) * 120; y += 60; c.lineTo(x, y); } c.stroke(); }
+    c.strokeStyle = "rgba(60,35,40,0.35)"; c.lineWidth = 3; for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2; c.beginPath(); c.moveTo(512 + 170 * Math.cos(a), 512 + 170 * Math.sin(a)); c.lineTo(512 + 508 * Math.cos(a), 512 + 508 * Math.sin(a)); c.stroke(); }
+    c.strokeStyle = "#c79a4b"; for (const [q, l] of [[490, 16], [170, 9], [330, 5]]) { c.lineWidth = l; c.beginPath(); c.arc(512, 512, q, 0, 7); c.stroke(); } c.restore();
+  });
+  plano(5.4, 5.4, new THREE.MeshStandardMaterial({ map: pista, transparent: true, roughness: 0.35 }), [0, 0.006, 0.3], [-Math.PI / 2, 0, 0]).receiveShadow = true;
+  // a parede: ameixa, com molduras e o rodapé
+  const mapaParede = (largura: number) => {
+    const r2 = rng(29);
+    const t = tex(1024, 1578, (c) => {
+      const W = 1024, H = 1578; c.fillStyle = "#4a2b45"; c.fillRect(0, 0, W, H);
+      for (let i = 0; i < 9000; i++) { c.fillStyle = `rgba(${r2() > 0.5 ? "255,225,245" : "0,0,0"},${0.012 + r2() * 0.022})`; c.fillRect(r2() * W, r2() * H, 4, 4); }
+      for (let i = 0; i < 2; i++) for (const [y, h] of [[130, 820], [1040, 380]]) { const x = i * 512 + 52, w = 408; c.strokeStyle = "rgba(20,6,18,0.5)"; c.lineWidth = 12; c.strokeRect(x + 4, y + 5, w, h); c.strokeStyle = "#7b5573"; c.lineWidth = 8; c.strokeRect(x, y, w, h); }
+      c.fillStyle = "#7b5573"; c.fillRect(0, 980, W, 18); c.fillStyle = "#2a1626"; c.fillRect(0, H - 70, W, 70);
+      const e = c.createLinearGradient(0, 0, 0, H * 0.35); e.addColorStop(0, "rgba(14,4,14,0.6)"); e.addColorStop(1, "rgba(14,4,14,0)"); c.fillStyle = e; c.fillRect(0, 0, W, H * 0.35);
+    });
+    t.wrapS = THREE.RepeatWrapping; t.repeat.set(largura / 2.6, 1); return t;
+  };
+  const parede = (w: number, p: V3, ry: number) => { plano(w, A, new THREE.MeshStandardMaterial({ map: mapaParede(w), roughness: 0.8 }), p, [0, ry, 0]).receiveShadow = true; };
+  parede(2 * X, [0, A / 2, Z], 0); parede(Zf - Z, [-X, A / 2, (Zf + Z) / 2], Math.PI / 2); parede(Zf - Z, [X, A / 2, (Zf + Z) / 2], -Math.PI / 2);
+  plano(2 * X, Zf - Z, new THREE.MeshStandardMaterial({ color: "#2b1a29", roughness: 1 }), [0, A, (Zf + Z) / 2], [Math.PI / 2, 0, 0]);
+
+  const mancha = tex(128, 128, (c) => { const r = c.createRadialGradient(64, 64, 8, 64, 64, 64); r.addColorStop(0, "rgba(0,0,0,0.7)"); r.addColorStop(0.6, "rgba(0,0,0,0.4)"); r.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = r; c.fillRect(0, 0, 128, 128); });
+  const quieta = (ob: THREE.Object3D) => ob.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh) { m.castShadow = false; m.layers.set(NOINK); } });
+  const pe = (n: string, x: number, y: number, z: number, ry = 0, sombra?: [number, number], esc = 1) => {
+    const p = peca(kit, n, esc !== 1 ? { escala: esc } : {}); p.position.set(x, y, z); p.rotation.y = ry; quieta(p); g.add(p);
+    if (sombra) plano(...sombra, new THREE.MeshBasicMaterial({ map: mancha, transparent: true, depthWrite: false }), [x, 0.012, z], [-Math.PI / 2, 0, ry]);
+    return p;
+  };
+  // as luzinhas: a cortina atrás do arco e os cordões do teto
+  const ponto = tex(64, 64, (c) => { const r = c.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(255,250,235,1)"); r.addColorStop(0.2, "rgba(255,220,160,0.85)"); r.addColorStop(0.5, "rgba(255,180,90,0.22)"); r.addColorStop(1, "rgba(255,170,80,0)"); c.fillStyle = r; c.fillRect(0, 0, 64, 64); });
+  const luzes: { s: THREE.Sprite; fase: number; v: number }[] = [];
+  const luz = (x: number, y: number, z: number, t: number) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: ponto, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); s.position.set(x, y, z); s.scale.setScalar(t); s.layers.set(NOINK); g.add(s); luzes.push({ s, fase: R() * 6.3, v: 0.05 + R() * 0.09 }); };
+  for (let i = 0; i < 15; i++) for (let k = 0; k < 11; k++) luz(-2.1 + i * 0.3, 3.95 - k * 0.3 - (i % 2) * 0.15, Z + 0.1, 0.12 + R() * 0.05);
+  for (const a of [-1, -0.55, 0.55, 1]) for (let k = 1; k <= 12; k++) { const u = k / 12; luz(a * 4.4 * u, 3.75 - Math.sin(Math.PI * u) * 0.35 + 0.2 * u, -1.0 + (Math.abs(a) < 0.9 ? 2.2 : -1.6) * u, 0.17); }
+  for (const s of [-1, 1]) for (let i = 0; i < 16; i++) for (let k = 0; k < 9; k++) luz(s * (X - 0.12), 3.9 - k * 0.32 - (i % 2) * 0.16, Z + 0.5 + i * 0.42, 0.12 + R() * 0.05);
+  // o centro: o arco, o neon e a mesa do bolo
+  pe("arco_flores", 0, 0, Z + 0.5, 0, [3.0, 0.9], 1.12);
+  const neon = tex(1024, 512, (c) => { c.clearRect(0, 0, 1024, 512); c.textAlign = "center"; c.textBaseline = "middle"; c.font = '700 330px "Caveat", "Inter", cursive'; c.lineJoin = "round"; for (const [l, cor, b] of [[34, "rgba(255,90,150,0.35)", 60], [16, "#ff8fb8", 26], [6, "#fff2f6", 6]] as [number, string, number][]) { c.shadowColor = "#ff5a96"; c.shadowBlur = b; c.strokeStyle = cor; c.lineWidth = l; c.strokeText(o.neon ?? "sim!", 512, 260); } });
+  const mn = new THREE.MeshBasicMaterial({ map: neon, transparent: true, depthWrite: false, fog: false });
+  plano(1.7, 0.85, mn, [0, 2.12, Z + 0.42]);
+  pe("mesa_redonda_restaurante", 0, 0, Z + 1.35, 0, [1.9, 1.9], 1.08); pe("bolo_casamento", 0, 0.83, Z + 1.35, 0.1);
+  // as mesas dos convidados
+  for (const [x, z, a] of [[-3.3, Z + 1.5, 0.4], [3.3, Z + 1.5, -0.4], [-4.0, 1.2, 1.2], [4.0, 1.2, -1.2]] as V3[]) {
+    pe("mesa_redonda_restaurante", x, 0, z, 0, [2.0, 2.0]); pe("centro_flores", x, 0.77, z, R() * 3);
+    for (let k = 0; k < 4; k++) { const b = a + (k * Math.PI) / 2; pe("cadeira_festa", x + Math.sin(b) * 0.85, 0, z + Math.cos(b) * 0.85, b, [0.7, 0.7]); }
+    for (const [dx, dz] of [[-0.28, 0.16], [0.28, -0.16]]) pe("taca_restaurante", x + dx, 0.77, z + dz);
+  }
+  pe("lustre_festa", 0, 3.05, -1.0, 0.2, undefined, 1.25);
+  const pontos: [THREE.PointLight, number][] = [];
+  const pl = (cor: string, i: number, d: number, p: V3) => { const l = new THREE.PointLight(cor, i, d, 1.4); l.position.set(...p); g.add(l); pontos.push([l, i]); };
+  pl("#ffd9a0", 9, 6, [0, 2.7, -1.0]); pl("#ff9dc0", 4, 3.4, [0, 2.1, Z + 0.9]); pl("#ffcf94", 6, 4.4, [-3.2, 2.4, Z + 1.6]); pl("#ffcf94", 6, 4.4, [3.2, 2.4, Z + 1.6]);
+  const poeira = new PoeiraNoAr([[-2.2, 0, Z + 2.0], [1.6, 0, Z + 2.0]], { porCentro: 14, raio: 1.2, altura: 2.6, cor: "#ffe6c4" }); g.add(poeira.grupo);
+  return { grupo: g, posar: (f: number, forca = 1) => {
+    poeira.posar(f); poeira.grupo.visible = forca > 0.3;
+    luzes.forEach(({ s, fase, v }) => { (s.material as THREE.SpriteMaterial).opacity = forca * (0.72 + 0.28 * Math.sin(f * v + fase)); });
+    pontos.forEach(([l, i]) => { l.intensity = i * forca; }); mn.opacity = 0.12 + 0.88 * forca * (0.95 + 0.05 * Math.sin(f * 0.8));
   } };
 };
