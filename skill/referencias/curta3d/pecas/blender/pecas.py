@@ -2791,6 +2791,83 @@ def arandela():
     return r
 
 
+# ---------------- o cinema (2026-12-22) ----------------
+def _mats_cinema():
+    globals().update(
+        VELUDO_CI=E.mat("veludo_cinema", "#8e1f2b", 0.8, sheen=0.45),
+        VELUDO2_CI=E.mat("veludo_cinema_fundo", "#6c1520", 0.84, sheen=0.4),
+        PLASTICO_CI=E.mat("plastico_cinema", "#1d1d24", 0.42, coat=0.3),
+        METAL_CI=E.mat("metal_cinema", "#5d6068", 0.35, 0.7),
+        PAPEL_V_CI=E.mat("papel_pipoca_vermelho", "#d8262e", 0.6),
+        PAPEL_B_CI=E.mat("papel_pipoca_branco", "#f3efe6", 0.62),
+        PIPOCA_CI=E.mat("pipoca", "#fbf0cf", 0.75),
+        PIPOCA2_CI=E.mat("pipoca_manteiga", "#f2d27a", 0.7),
+        COPO_CI=E.mat("copo_refri", "#e8342c", 0.45, coat=0.4),
+        TAMPA_CI=E.mat("tampa_refri", "#f2f2f0", 0.35, coat=0.4),
+        CANUDO_CI=E.mat("canudo_refri", "#f4c430", 0.4),
+    )
+
+
+def poltrona_cinema():
+    """Poltrona de cinema de veludo, com os dois braços e o porta-copo no da direita, 0,66 x 0,74 x 1,06 m. Frente para -Y."""
+    _mats_cinema()
+    r = empty("poltrona_cinema")
+    # o pé: a base escura que segura o assento
+    box((0.5, 0.42, 0.06), (0, 0.04, 0.03), METAL_CI, bevel=0.01, parent=r)
+    box((0.12, 0.3, 0.32), (0, 0.06, 0.2), METAL_CI, bevel=0.02, parent=r)
+    # o assento, estofado e alto na frente
+    box((0.54, 0.52, 0.14), (0, -0.05, 0.42), VELUDO_CI, bevel=0.06, seg=6, parent=r)
+    box((0.5, 0.06, 0.16), (0, -0.3, 0.37), VELUDO2_CI, bevel=0.03, seg=4, parent=r)
+    # o encosto, inclinado, com três gomos de estofado
+    box((0.58, 0.16, 0.66), (0, 0.27, 0.78), PLASTICO_CI, bevel=0.05, seg=5, parent=r, rot=(-0.12, 0, 0))
+    for i, x in enumerate((-0.17, 0, 0.17)):
+        box((0.17, 0.1, 0.6), (x, 0.19, 0.79), VELUDO_CI, bevel=0.05, seg=6, parent=r, rot=(-0.12, 0, 0))
+    box((0.54, 0.12, 0.16), (0, 0.25, 1.06), VELUDO2_CI, bevel=0.06, seg=6, parent=r, rot=(-0.12, 0, 0))
+    # os braços: a lateral escura e o apoio de cima
+    for sx in (-1, 1):
+        box((0.06, 0.6, 0.5), (sx * 0.3, 0.0, 0.3), PLASTICO_CI, bevel=0.025, seg=3, parent=r)
+        box((0.1, 0.62, 0.05), (sx * 0.3, -0.02, 0.6), PLASTICO_CI, bevel=0.022, seg=3, parent=r)
+    # o porta-copo no braço da direita
+    torus(0.045, 0.012, (0.3, -0.28, 0.63), METAL_CI, parent=r)
+    cyl(0.043, 0.06, (0.3, -0.28, 0.6), PLASTICO_CI, bevel=0.0, verts=24, parent=r)
+    return r
+
+
+def balde_pipoca():
+    """Balde de pipoca listrado de vermelho e branco, cheio além da boca, 0,23 x 0,23 x 0,3 m."""
+    _mats_cinema()
+    r = empty("balde_pipoca")
+    N, h, r0, r1 = 16, 0.2, 0.075, 0.11
+    for i in range(N):  # as listras: gomos alternados
+        a0, a1 = 2 * PI * i / N, 2 * PI * (i + 1) / N
+        v = [(r0 * math.cos(a0), r0 * math.sin(a0), 0), (r0 * math.cos(a1), r0 * math.sin(a1), 0), (r1 * math.cos(a1), r1 * math.sin(a1), h), (r1 * math.cos(a0), r1 * math.sin(a0), h)]
+        me = E.bpy.data.meshes.new(f"gomo{i}"); me.from_pydata(v, [], [(0, 1, 2, 3)]); me.update()
+        o = E.bpy.data.objects.new(f"gomo{i}", me); E.bpy.context.scene.collection.objects.link(o)
+        me.materials.append(PAPEL_V_CI if i % 2 == 0 else PAPEL_B_CI)
+        E.active(o); s = o.modifiers.new("s", "SOLIDIFY"); s.thickness = 0.004; E.bpy.ops.object.modifier_apply(modifier="s"); o.parent = r
+    cyl(r0, 0.004, (0, 0, 0.002), PAPEL_B_CI, bevel=0.0, verts=32, parent=r)
+    torus(r1, 0.006, (0, 0, h), PAPEL_B_CI, parent=r)
+    # a pipoca: o monte acima da boca, cada uma num tom
+    import random
+    rr = random.Random(5)
+    for k in range(70):
+        a = rr.uniform(0, 2 * PI); q = math.sqrt(rr.uniform(0, 1)) * (r1 - 0.012)
+        z = h - 0.01 + (1 - (q / r1) ** 2) * 0.075 + rr.uniform(-0.008, 0.012)
+        sphere(rr.uniform(0.014, 0.021), (q * math.cos(a), q * math.sin(a), z), PIPOCA2_CI if k % 5 == 0 else PIPOCA_CI, scale=(1, rr.uniform(0.8, 1.1), rr.uniform(0.75, 1.0)), sub=1, parent=r)
+    return r
+
+
+def copo_refri():
+    """Copo de refrigerante com tampa e canudo, 0,1 x 0,1 x 0,3 m."""
+    _mats_cinema()
+    r = empty("copo_refri")
+    cyl(0.032, 0.2, (0, 0, 0.1), COPO_CI, r2=0.045, bevel=0.004, verts=28, parent=r)
+    torus(0.046, 0.006, (0, 0, 0.2), TAMPA_CI, parent=r)
+    cyl(0.046, 0.016, (0, 0, 0.207), TAMPA_CI, r2=0.03, bevel=0.003, verts=28, parent=r)
+    tube([(0.008, 0, 0.19), (0.01, 0, 0.27), (0.03, 0, 0.3)], 0.005, CANUDO_CI, parent=r)
+    return r
+
+
 PECAS = {
     "claude": claude, "pessoa": pessoa, "pessoa_b": pessoa_b,
     "computador": computador, "notebook": notebook, "celular": celular, "mesa": mesa,
@@ -2813,6 +2890,7 @@ PECAS = {
     "geladeira_bebidas": geladeira_bebidas, "gondola_salgadinhos": gondola_salgadinhos, "balcao_loja": balcao_loja, "caixa_registradora": caixa_registradora, "estufa_salgados": estufa_salgados, "maquina_raspadinha": maquina_raspadinha, "freezer_sorvete": freezer_sorvete,
     "cadeira_barbeiro": cadeira_barbeiro, "capa_barbeiro": capa_barbeiro, "tesoura_barbeiro": tesoura_barbeiro, "espelho_mao": espelho_mao, "bancada_barbeiro": bancada_barbeiro, "espelho_lampadas": espelho_lampadas, "poste_barbeiro": poste_barbeiro, "degrau_barbeiro": degrau_barbeiro, "cabelo_torto": cabelo_torto, "tufo_cabelo": tufo_cabelo, "pernas_sentado": pernas_sentado,
     "mesa_restaurante": mesa_restaurante, "mesa_redonda_restaurante": mesa_redonda_restaurante, "cadeira_restaurante": cadeira_restaurante, "castical": castical, "taca_restaurante": taca_restaurante, "prato_posto": prato_posto, "vaso_rosa": vaso_rosa, "conta_restaurante": conta_restaurante, "adega_parede": adega_parede, "arandela": arandela,
+    "poltrona_cinema": poltrona_cinema, "balde_pipoca": balde_pipoca, "copo_refri": copo_refri,
     "balcao_cartorio": balcao_cartorio, "carimbo": carimbo, "almofada_carimbo": almofada_carimbo, "pilha_processos": pilha_processos, "pilha_processos_alta": pilha_processos_alta, "estante_livros_registro": estante_livros_registro,
     "arquivo_aco_gavetas": arquivo_aco, "luminaria_banqueiro": luminaria_banqueiro, "painel_senha": painel_senha, "fila_poste": fila_poste,
     "arvore_cone": lambda: _arvore_cone("arvore_cone", 3.4, 11), "arvore_cone_baixa": lambda: _arvore_cone("arvore_cone_baixa", 2.6, 12),

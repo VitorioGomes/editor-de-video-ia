@@ -29,6 +29,8 @@
 //                     gira, segunda cadeira e tabela de preços. Use com LOOKS.barbearia.
 //   restaurante(kit, o)  restaurante à luz de velas: adega acesa com letreiro no centro, janela com cortina de veludo, mesas
 //                     postas, quadros e arandelas. Use com LOOKS.restaurante.
+//   cinema(kit, o)       sala de cinema vazia: fileiras em degraus com fita de luz, feixe da projeção, telão do lado da
+//                     câmera (desenhado a cada quadro). Use com LOOKS.cinema.
 // As partes também servem soltas: pisoTextura(), pisoMadeira(), paisagem(), cartaz(), telaCodigo(), telaGrafico(),
 // cidade(), lua(), cordaoDeLuzes(), PoeiraNoAr, volumeDeLuz().
 import * as THREE from "three";
@@ -1366,4 +1368,90 @@ export const restaurante = (kit: Kit, o: { letreiro?: string } = {}) => {
   const rua = new THREE.PointLight("#8fb0ff", 2.6, 3, 1.5); rua.position.set(-3.55, 2.0, Z + 0.8); g.add(rua);
   const poeira = new PoeiraNoAr([[-2.6, 0, Z + 1.7], [1.2, 0, Z + 1.7]], { porCentro: 16, raio: 1.1, altura: 2.4, cor: "#ffe2b4" }); g.add(poeira.grupo);
   return { grupo: g, posar: (f: number) => { poeira.posar(f); chamas.forEach(({ c, l, s }) => { const k = 1 + 0.07 * Math.sin(f * 0.31 + s) + 0.05 * Math.sin(f * 0.73 + s * 2); c.scale.set(1, k, 1); l.intensity = 2.2 * (0.96 + 0.04 * k); }); } };
+};
+
+// ---------------- o cinema (2026-12-22) ----------------
+/**
+ * A sala de cinema vazia: fileiras de veludo que sobem em degraus com fita de luz, a janela da projeção no alto, com o feixe
+ * e a poeira passando por cima dos dois, paredes de tecido pregueado com arandelas e a placa de SAÍDA. A tela fica do lado da
+ * câmera (z = 7,4): aparece num plano por trás deles. Use com LOOKS.cinema e `aoRaio: 0.6`.
+ *  - `tela(c, W, H, f)`: desenha o que passa na tela no quadro f (1280 x 720). É redesenhada quando `posar` recebe `telaViva`.
+ *  - `fila`: as poltronas da fileira deles, em x (padrão: de -2,8 a 2,8, com uma vazia no meio).
+ * Devolve { grupo, posar(f, telaViva?) }: chame posar(f) a cada quadro (a poeira, o feixe e a tela). As peças de cena
+ * (balde_pipoca, copo_refri) ficam por conta do cena.tsx.
+ */
+export const cinema = (kit: Kit, o: { tela?: (c: CanvasRenderingContext2D, W: number, H: number, f: number) => void; fila?: number[] } = {}) => {
+  const g = new THREE.Group(), R = rng(64);
+  const X = 4.6, Z = -4.7, Zf = 7.6, A = 4.9;
+  const liso = (m: THREE.Mesh) => { m.layers.set(NOINK); g.add(m); return m; };
+  const plano = (w: number, h: number, mat: THREE.Material, p: V3, rot: V3 = [0, 0, 0]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(...p); m.rotation.set(...rot); return liso(m); };
+  const caixa = (w: number, h: number, d: number, mat: THREE.Material, p: V3) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(...p); m.receiveShadow = true; return liso(m); };
+  // o carpete: azul-escuro com o desenho miúdo de cinema
+  const carpete = tex(1024, 1024, (c) => {
+    c.fillStyle = "#1c2036"; c.fillRect(0, 0, 1024, 1024);
+    for (let i = 0; i < 16000; i++) { c.fillStyle = `rgba(${R() > 0.5 ? "190,200,255" : "0,0,0"},${0.02 + R() * 0.05})`; c.fillRect(R() * 1024, R() * 1024, 3, 3); }
+    const cs = ["#5a2b48", "#2c4a6e", "#6b5a2e"];
+    for (let i = 0; i < 90; i++) { c.save(); c.translate(R() * 1024, R() * 1024); c.rotate(R() * 6); c.strokeStyle = cs[i % 3]; c.lineWidth = 7; c.lineCap = "round"; c.beginPath(); if (i % 2) { c.arc(0, 0, 14 + R() * 14, 0, 3.6); } else { c.moveTo(-20, 0); c.quadraticCurveTo(0, -24, 20, 0); } c.stroke(); c.restore(); }
+  });
+  carpete.wrapS = carpete.wrapT = THREE.RepeatWrapping; carpete.repeat.set(4, 1.2);
+  const chao = new THREE.MeshStandardMaterial({ map: carpete, roughness: 0.95 });
+  const espelho = new THREE.MeshStandardMaterial({ color: "#14172a", roughness: 0.9 });
+  const fita = new THREE.MeshStandardMaterial({ color: "#ffca7a", emissive: new THREE.Color("#ffb14e"), emissiveIntensity: 1.5, roughness: 0.6 });
+  // os degraus: cada fileira 1,1 m atrás e 0,36 m acima; para a frente, desce
+  const PASSO = 1.12, SOBE = 0.37;
+  const quieta = (ob: THREE.Object3D) => ob.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh) { m.castShadow = false; m.layers.set(NOINK); } });
+  const pe = (n: string, x: number, y: number, z: number, ry = 0, esc = 1) => { const p = peca(kit, n, esc !== 1 ? { escala: esc } : {}); p.position.set(x, y, z); p.rotation.y = ry; quieta(p); g.add(p); return p; };
+  for (let k = -3; k <= 5; k++) { // k > 0: para a tela, descendo; k < 0: para trás, subindo
+    const y = -k * SOBE, frente = k * PASSO + 0.62;
+    caixa(2 * X, 0.5, PASSO, chao, [0, y - 0.25, frente - PASSO / 2]);
+    if (k < 0) { plano(2 * X, SOBE, espelho, [0, y - SOBE / 2, frente + 0.002]); caixa(2 * X, 0.022, 0.02, fita, [0, y - 0.02, frente + 0.008]); }
+    if (k === 0) continue;
+    for (let i = -4; i <= 4; i++) pe("poltrona_cinema", i * 0.76 + (k % 2 ? 0.38 : 0), y, k * PASSO);
+  }
+  for (const x of o.fila ?? [-3.0, -2.25, 2.25, 3.0]) pe("poltrona_cinema", x, 0, 0);
+  // as paredes: tecido pregueado, mais escuro em cima
+  const pregas = tex(1024, 1024, (c) => {
+    for (let x = 0; x < 1024; x++) { const v = 0.5 + 0.5 * Math.sin((x / 1024) * Math.PI * 2 * 14); c.fillStyle = `rgb(${[34, 40, 74].map((n) => Math.round(n * (0.5 + 0.75 * v))).join(",")})`; c.fillRect(x, 0, 1, 1024); }
+    const e = c.createLinearGradient(0, 0, 0, 1024); e.addColorStop(0, "rgba(3,4,12,0.75)"); e.addColorStop(0.5, "rgba(3,4,12,0.1)"); e.addColorStop(1, "rgba(3,4,12,0.45)"); c.fillStyle = e; c.fillRect(0, 0, 1024, 1024);
+  });
+  pregas.wrapS = THREE.RepeatWrapping;
+  const parede = (w: number, p: V3, ry: number) => { const t = pregas.clone(); t.repeat.set(w / 3.2, 1); t.needsUpdate = true; plano(w, A + 2.4, new THREE.MeshStandardMaterial({ map: t, roughness: 0.95 }), p, [0, ry, 0]); };
+  parede(2 * X, [0, A / 2 - 0.4, Z], 0); parede(Zf - Z, [-X, A / 2 - 0.4, (Zf + Z) / 2], Math.PI / 2); parede(Zf - Z, [X, A / 2 - 0.4, (Zf + Z) / 2], -Math.PI / 2);
+  plano(2 * X, Zf - Z, new THREE.MeshStandardMaterial({ color: "#0f1120", roughness: 1 }), [0, A, (Zf + Z) / 2], [Math.PI / 2, 0, 0]);
+  // o fundo: a faixa da cabine, com a janela da projeção acesa no meio
+  const mold = new THREE.MeshStandardMaterial({ color: "#0c0d17", roughness: 0.6 });
+  caixa(1.0, 0.7, 0.1, mold, [0, 3.75, Z + 0.06]);
+  const vidro = new THREE.MeshBasicMaterial({ color: "#e9f1ff", fog: false });
+  plano(0.72, 0.42, vidro, [0, 3.75, Z + 0.13]);
+  const brilho = tex(256, 256, (c) => { const r = c.createRadialGradient(128, 128, 0, 128, 128, 128); r.addColorStop(0, "rgba(225,236,255,0.95)"); r.addColorStop(0.18, "rgba(180,205,255,0.4)"); r.addColorStop(0.5, "rgba(120,150,230,0.1)"); r.addColorStop(1, "rgba(120,150,230,0)"); c.fillStyle = r; c.fillRect(0, 0, 256, 256); });
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: brilho, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); halo.position.set(0, 3.75, Z + 0.4); halo.scale.set(3.6, 3.6, 1); halo.layers.set(NOINK); g.add(halo);
+  // o feixe: sai da janela e vai para a tela, por cima da cabeça deles
+  const comp = 12.2, feixe = volumeDeLuz(comp, 1.7, { cor: "#a9c4ff", forca: 1.0 });
+  const eixo = new THREE.Vector3(0, 3.75 - 2.3, Z - Zf).normalize(); feixe.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), eixo);
+  feixe.position.set(0, (3.75 + 2.3) / 2, (Z + Zf) / 2); g.add(feixe);
+  const mf = feixe.material as THREE.ShaderMaterial;
+  // a placa de saída e as arandelas
+  const saida = cartaz(0.86, 0.32, (c, W, H) => { c.fillStyle = "#0b3b25"; c.fillRect(0, 0, W, H); c.fillStyle = "#8dffc0"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `900 ${H * 0.62}px "Inter", sans-serif`; c.fillText("SAÍDA", W / 2, H * 0.54); }, "#0a0b12");
+  saida.position.set(-2.9, 3.0, Z + 0.08); quieta(saida); saida.traverse((x) => { const m = (x as THREE.Mesh).material as THREE.MeshStandardMaterial; if (m?.map) { m.emissive = new THREE.Color("#ffffff"); m.emissiveMap = m.map; m.emissiveIntensity = 0.9; } }); g.add(saida);
+  for (const s of [-1, 1]) for (const z of [-3.2, -0.6, 2.4]) {
+    caixa(0.1, 0.34, 0.16, fita, [s * (X - 0.08), 4.1, z]);
+    plano(1.5, 3.0, new THREE.MeshBasicMaterial({ map: brilho, color: "#c06a2c", transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), [s * (X - 0.03), 3.9, z], [0, -s * Math.PI / 2, 0]);
+  }
+  for (const [x, z] of [[-3.4, -2.6], [3.4, -2.6]] as [number, number][]) { const l = new THREE.PointLight("#ff9d57", 7, 5, 1.4); l.position.set(x, 2.6, z); g.add(l); }
+  const costas = new THREE.PointLight("#b8ccff", 9, 7, 1.3); costas.position.set(0, 3.5, -2.2); g.add(costas); // a luz da cabine pega no alto das poltronas e da cabeça
+  // a tela: do lado da câmera, com a moldura preta
+  const cv = document.createElement("canvas"); cv.width = 1280; cv.height = 720;
+  const cx = cv.getContext("2d")!; const filme = new THREE.CanvasTexture(cv); filme.colorSpace = THREE.SRGBColorSpace;
+  const desenha = (f: number) => { cx.fillStyle = "#0b0d18"; cx.fillRect(0, 0, 1280, 720); o.tela?.(cx, 1280, 720, f); filme.needsUpdate = true; };
+  desenha(0);
+  const lona = plano(6.4, 3.6, new THREE.MeshBasicMaterial({ map: filme, fog: false, toneMapped: false }), [0, 2.2, Zf - 0.2], [0, Math.PI, 0]);
+  plano(2 * X, A + 2.4, new THREE.MeshStandardMaterial({ color: "#07080f", roughness: 1 }), [0, A / 2 - 0.4, Zf - 0.1], [0, Math.PI, 0]);
+  lona.renderOrder = 1;
+  const poeira = new PoeiraNoAr([[0, 0, Z + 2.2], [0, 0, -0.6], [0, 0, 1.6]], { porCentro: 22, raio: 0.9, altura: 3.0, cor: "#d5e2ff" }); poeira.grupo.position.y = 1.2; g.add(poeira.grupo);
+  return { grupo: g, posar: (f: number, telaViva = false) => {
+    poeira.posar(f);
+    const pisca = 0.9 + 0.06 * Math.sin(f * 0.9) + 0.05 * Math.sin(f * 2.3 + 1), liga = Math.min(1, Math.max(0, (f - 3) / 7)) * (f > 5 && f < 8 ? 0.45 : 1);
+    mf.uniforms.forca.value = 1.0 * pisca * liga; halo.material.opacity = (0.75 + 0.2 * pisca) * liga; vidro.color.set("#e9f1ff").multiplyScalar(0.12 + 0.88 * liga); costas.intensity = 9 * liga * pisca;
+    if (telaViva) desenha(f);
+  } };
 };

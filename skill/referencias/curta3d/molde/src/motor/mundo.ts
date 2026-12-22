@@ -94,6 +94,11 @@ export const LOOKS: Record<string, Look> = {
     skyTop: "#121a18", skyMid: "#18241f", horizon: "#22302a", sunGlow: "#000000", fog: "#1f2c27", fogNear: 14, fogFar: 70,
     sun: "#ffdfb8", sunI: 1.7, sunDir: [0.4, 0.45, 0.75], hemiSky: "#8d9c94", hemiGround: "#4a3322", hemiI: 0.5, env: 0.22, rim: 1.2, ladoCor: "#ffc27e", claudeProprio: 0.13,
   },
+  /** o cinema: principal fria, que vem da tela, recorte da cabine por trás e a sala azul-escura, mais escura que os dois */
+  cinema: {
+    skyTop: "#0b0d1a", skyMid: "#101428", horizon: "#161b33", sunGlow: "#000000", fog: "#141830", fogNear: 14, fogFar: 70,
+    sun: "#e6edff", sunI: 1.75, sunDir: [0.35, 0.4, 0.8], hemiSky: "#7f8cc0", hemiGround: "#3a2a38", hemiI: 0.5, env: 0.2, rim: 1.3, ladoCor: "#cfdcff", claudeProprio: 0.14,
+  },
   /** estúdio: fundo infinito escuro em degradê, luz principal de estúdio e recorte forte (uma coisa no centro) */
   estudio: {
     skyTop: "#0b0e15", skyMid: "#121722", horizon: "#1d2433", sunGlow: "#000000", fog: "#141925", fogNear: 25, fogFar: 120,
