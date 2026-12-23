@@ -22,6 +22,8 @@ Vídeo feito só de animação, sem a pessoa em cena: só a voz, gravada por ela
 - **Contraste de tamanho:** em cada estação, uma coisa manda (um número de 200 px, um objeto grande) e o resto fica pequeno em volta.
 - **A folha azul:** no máximo uma estação por vídeo inverte as cores (papel na cor da caneta, traço branco), como uma planta. Dá um respiro no meio. Use `mn-azul` atrás da estação e a classe `clara` nela.
 - **Tela, site ou janela só quando o assunto pede.** Não é obrigatório, e um vídeo pode não ter nenhuma. Quando há uma página de verdade que prova o que é dito, ela entra num cartão (`mn-cart` com `mn-barra`), aproxima até o trecho e o trecho é grifado (`mn-grifo`). Sem isso, a ideia vira desenho, número ou palavra.
+- **Vídeo de verdade dentro da folha:** `clipe()` toca um vídeo num cartão, a 30 imagens por segundo, sozinho, lado a lado com outro ou em grade. Serve para prova e comparação. O trecho que toca mostra o que a fala diz naquele instante: se a fala diz "de vidro", o vidro já aparece. O `plano` deixa começar no meio, rebobinar e acelerar. Com aproximação por cima, gere a folha com mais pixels e não encolha abaixo de 1, senão aparece um pedaço do quadro vizinho na borda.
+- **A legenda some na viagem da câmera** (`legendaViaja()`), senão ela passa por cima das peças.
 - **Cartão com texto fica parado** depois de entrar: o que se mexe é o conteúdo.
 - **Não repita a fala na tela:** a legenda já diz. O que se escreve na estação é nome, número ou rótulo.
 - **Legenda do estilo** (`legenda()`): de duas a quatro palavras, em y 1330, cada uma subindo na fala, com o marca-texto na palavra-chave (umas 20 num vídeo de 50 s).

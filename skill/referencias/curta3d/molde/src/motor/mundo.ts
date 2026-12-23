@@ -104,6 +104,16 @@ export const LOOKS: Record<string, Look> = {
     skyTop: "#1e1220", skyMid: "#2b1a2c", horizon: "#3a2439", sunGlow: "#000000", fog: "#33202f", fogNear: 14, fogFar: 70,
     sun: "#ffeedb", sunI: 1.75, sunDir: [0.4, 0.5, 0.75], hemiSky: "#b79ab6", hemiGround: "#4a3230", hemiI: 0.5, env: 0.22, rim: 1.3, ladoCor: "#ffd5ae", claudeProprio: 0.13,
   },
+  /** a sala de Natal: principal quente da árvore e do abajur, recorte frio da janela e a parede petróleo mais escura que os dois */
+  natal: {
+    skyTop: "#101c21", skyMid: "#182930", horizon: "#20363e", sunGlow: "#000000", fog: "#1d3037", fogNear: 14, fogFar: 70,
+    sun: "#ffe9cf", sunI: 1.75, sunDir: [0.4, 0.5, 0.75], hemiSky: "#8fa9b0", hemiGround: "#4a3428", hemiI: 0.5, env: 0.22, rim: 1.25, ladoCor: "#ffcf9c", claudeProprio: 0.13,
+  },
+  /** o posto de gasolina no Natal: principal quente dos painéis da cobertura, recorte azul da noite e o fundo petróleo mais escuro que os dois */
+  posto: {
+    skyTop: "#0f1b33", skyMid: "#1a3148", horizon: "#2b4a5c", sunGlow: "#000000", fog: "#23394a", fogNear: 14, fogFar: 70,
+    sun: "#ffefd8", sunI: 1.75, sunDir: [0.4, 0.5, 0.75], hemiSky: "#9db9cc", hemiGround: "#4a4038", hemiI: 0.52, env: 0.22, rim: 1.35, ladoCor: "#ffdcb4", claudeProprio: 0.13,
+  },
   /** estúdio: fundo infinito escuro em degradê, luz principal de estúdio e recorte forte (uma coisa no centro) */
   estudio: {
     skyTop: "#0b0e15", skyMid: "#121722", horizon: "#1d2433", sunGlow: "#000000", fog: "#141925", fogNear: 25, fogFar: 120,

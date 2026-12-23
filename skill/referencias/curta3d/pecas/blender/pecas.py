@@ -3202,6 +3202,239 @@ def mao_funcionario():
     return r
 
 
+# ---------------- a sala de Natal (2026-12-22) ----------------
+def _mats_natal():
+    globals().update(
+        PINHO_NA=E.mat("pinho_a", "#2f6b49", 0.85, sheen=0.2), PINHO2_NA=E.mat("pinho_b", "#3b7f57", 0.85, sheen=0.2),
+        TRONCO_N_NA=E.mat("tronco_natal", "#6b4630", 0.9),
+        BOLA1_NA=E.mat("bola_vermelha", "#c2362f", 0.25, coat=0.7), BOLA2_NA=E.mat("bola_dourada", "#d8a84a", 0.28, 0.55), BOLA3_NA=E.mat("bola_creme", "#e6dccb", 0.35, coat=0.5),
+        ESTRELA_NA=E.mat("estrela_natal", "#ffe2a0", 0.4, emit="#ffc65a", emit_k=2.6),
+        LUZN_NA=E.mat("luzinha_natal", "#fff0cc", 0.4, emit="#ffd48a", emit_k=3.2),
+        SOFA_NA=E.mat("sofa_natal", "#8a4a3c", 0.9, sheen=0.4), ALMOF_NA=E.mat("almofada_natal", "#e0d3bd", 0.9, sheen=0.3), ALMOF2_NA=E.mat("almofada_verde", "#3f6f55", 0.9, sheen=0.3),
+        PE_N_NA=E.mat("pe_natal", "#4a3022", 0.7),
+        PR1_NA=E.mat("papel_vermelho", "#b23a34", 0.55, coat=0.2), PR2_NA=E.mat("papel_verde", "#2f6a4d", 0.55, coat=0.2), PR3_NA=E.mat("papel_creme", "#e2d6c0", 0.6),
+        FITA_N_NA=E.mat("fita_natal", "#d8a84a", 0.35, 0.4), FITA_V_NA=E.mat("fita_vermelha", "#b8322c", 0.4, coat=0.3),
+        TAMPO_NA=E.mat("tampo_natal", "#7a4e33", 0.55, coat=0.3), MEIA_B_NA=E.mat("meia_branca", "#ece4d6", 0.95, sheen=0.4),
+    )
+
+
+def arvore_natal():
+    """Árvore de Natal com bolas, luzinhas e estrela, 1,7 x 1,7 x 2,75 m."""
+    _mats_natal(); rr = random.Random(5)
+    r = empty("arvore_natal")
+    cyl(0.24, 0.26, (0, 0, 0.13), PR1_NA, r2=0.3, bevel=0.02, verts=36, parent=r); cyl(0.07, 0.4, (0, 0, 0.4), TRONCO_N_NA, verts=18, parent=r)
+    andares = [(0.84, 0.46), (0.72, 0.86), (0.6, 1.24), (0.47, 1.6), (0.34, 1.93), (0.21, 2.22)]
+    for i, (q, z) in enumerate(andares):
+        n = 15 - i * 2  # galhos em gomos, para a borda não ser um cone liso
+        for k in range(n):
+            a = 2 * PI * k / n + i * 0.3
+            sphere(0.5, (q * 0.56 * math.cos(a), q * 0.56 * math.sin(a), z + 0.02), PINHO_NA if (k + i) % 2 else PINHO2_NA, scale=(q * 0.92, q * 0.92, 0.27), sub=2, parent=r)
+        cyl(q * 0.82, 0.46, (0, 0, z + 0.2), PINHO_NA, r2=q * 0.3, verts=30, parent=r)
+        m = max(4, 9 - i)
+        for k in range(m):
+            a = 2 * PI * (k + 0.5 * (i % 2)) / m + 0.2
+            sphere(0.066 - i * 0.004, (q * 1.0 * math.cos(a), q * 1.0 * math.sin(a), z - 0.05), (BOLA1_NA, BOLA2_NA, BOLA3_NA)[(k + i) % 3], sub=3, parent=r)
+        for k in range(m + 3):
+            a = 2 * PI * k / (m + 3) + i * 0.7
+            sphere(0.024, (q * 0.9 * math.cos(a), q * 0.9 * math.sin(a), z + 0.13), LUZN_NA, sub=2, parent=r)
+    v = []
+    for k in range(10):
+        a = PI / 2 + PI * k / 5; q = 0.19 if k % 2 == 0 else 0.08; v.append((q * math.cos(a), q * math.sin(a)))
+    me = E.bpy.data.meshes.new("estrela")
+    me.from_pydata([(x, -0.03, y + 2.6) for x, y in v] + [(x, 0.03, y + 2.6) for x, y in v] + [(0, -0.075, 2.6), (0, 0.075, 2.6)], [],
+                   [(k, (k + 1) % 10, 20) for k in range(10)] + [((k + 1) % 10 + 10, k + 10, 21) for k in range(10)] + [(k, k + 10, (k + 1) % 10 + 10, (k + 1) % 10) for k in range(10)]); me.update()
+    o = E.bpy.data.objects.new("estrela", me); E.bpy.context.scene.collection.objects.link(o); me.materials.append(ESTRELA_NA); E.active(o)
+    E.bpy.ops.object.mode_set(mode="EDIT"); E.bpy.ops.mesh.select_all(action="SELECT"); E.bpy.ops.mesh.normals_make_consistent(inside=False); E.bpy.ops.object.mode_set(mode="OBJECT"); o.parent = r
+    return r
+
+
+def sofa_natal():
+    """Sofá de dois lugares com almofadas, 1,9 x 0,9 x 0,95 m. Frente para -Y."""
+    _mats_natal()
+    r = empty("sofa_natal")
+    for sx in (-1, 1):
+        for sy in (-1, 1): cyl(0.03, 0.14, (sx * 0.8, sy * 0.32, 0.07), PE_N_NA, r2=0.04, verts=16, parent=r)
+        box((0.24, 0.88, 0.56), (sx * 0.83, 0, 0.42), SOFA_NA, bevel=0.1, seg=5, parent=r)
+        box((0.7, 0.66, 0.24), (sx * 0.355, -0.08, 0.42), SOFA_NA, bevel=0.08, seg=5, parent=r)
+        box((0.7, 0.26, 0.56), (sx * 0.355, 0.27, 0.7), SOFA_NA, bevel=0.11, seg=5, parent=r)
+    box((1.6, 0.8, 0.2), (0, 0, 0.24), SOFA_NA, bevel=0.05, seg=4, parent=r)
+    box((0.42, 0.15, 0.4), (-0.44, 0.02, 0.72), ALMOF_NA, rot=(-0.3, 0.12, 0.1), bevel=0.07, seg=5, parent=r)
+    box((0.38, 0.14, 0.36), (0.46, 0.0, 0.7), ALMOF2_NA, rot=(-0.3, -0.16, -0.12), bevel=0.065, seg=5, parent=r)
+    return r
+
+
+def _embrulho(nome, w, d, h, papel, fita):
+    r = empty(nome)
+    box((w, d, h), (0, 0, h / 2), papel, bevel=0.012, seg=3, parent=r)
+    f = min(w, d) * 0.17
+    box((f, d + 0.014, h + 0.007), (0, 0, (h + 0.007) / 2), fita, bevel=0.004, parent=r); box((w + 0.014, f, h + 0.007), (0, 0, (h + 0.007) / 2), fita, bevel=0.004, parent=r)
+    for s in (-1, 1): torus(f * 0.95, f * 0.27, (s * f * 1.05, 0, h + f * 0.75), fita, rot=(PI / 2, 0, 0), parent=r)
+    sphere(f * 0.48, (0, 0, h + f * 0.4), fita, sub=2, parent=r)
+    return r
+
+
+def embrulho_a():
+    """Presente fechado, vermelho e dourado, 0,42 x 0,36 x 0,38 m."""
+    _mats_natal(); return _embrulho("embrulho_a", 0.42, 0.36, 0.28, PR1_NA, FITA_N_NA)
+
+
+def embrulho_b():
+    """Presente fechado, creme e vermelho, 0,34 x 0,34 x 0,44 m."""
+    _mats_natal(); return _embrulho("embrulho_b", 0.32, 0.32, 0.34, PR3_NA, FITA_V_NA)
+
+
+def embrulho_c():
+    """Presente fechado e baixo, verde e dourado, 0,5 x 0,34 x 0,24 m."""
+    _mats_natal(); return _embrulho("embrulho_c", 0.5, 0.34, 0.16, PR2_NA, FITA_N_NA)
+
+
+def guirlanda_natal():
+    """Guirlanda de porta com bolas e laço, 0,72 x 0,2 x 0,75 m. Frente para -Y."""
+    _mats_natal(); rr = random.Random(2)
+    r = empty("guirlanda_natal")
+    for k in range(26):
+        a = 2 * PI * k / 26; sphere(0.095, (0.27 * math.cos(a), 0, 0.36 + 0.27 * math.sin(a)), PINHO_NA if k % 2 else PINHO2_NA, scale=(1, 0.75, 1), sub=2, parent=r)
+    for k in range(9):
+        a = 2 * PI * k / 9 + 0.35; sphere(0.04, (0.27 * math.cos(a), -0.075, 0.36 + 0.27 * math.sin(a)), (BOLA1_NA, BOLA2_NA, BOLA3_NA)[k % 3], sub=2, parent=r)
+    for s in (-1, 1): torus(0.075, 0.024, (s * 0.085, -0.1, 0.1), FITA_V_NA, rot=(PI / 2, 0, 0), parent=r)
+    sphere(0.042, (0, -0.105, 0.1), FITA_V_NA, sub=2, parent=r)
+    return r
+
+
+def mesa_natal():
+    """Mesinha redonda de centro, de madeira, 0,84 x 0,84 x 0,5 m."""
+    _mats_natal()
+    r = empty("mesa_natal")
+    cyl(0.42, 0.055, (0, 0, 0.4725), TAMPO_NA, bevel=0.02, verts=64, parent=r)
+    for k in range(3):
+        a = 2 * PI * k / 3 + PI / 2; tube([(0.24 * math.cos(a), 0.24 * math.sin(a), 0.45), (0.34 * math.cos(a), 0.34 * math.sin(a), 0.0)], 0.028, PE_N_NA, parent=r)
+    return r
+
+
+# ---------------- o posto de gasolina no Natal (2026-12-22) ----------------
+def _mats_posto():
+    globals().update(
+        CREME_PO=E.mat("posto_creme", "#e4dccb", 0.4, coat=0.4),
+        VERDE_PO=E.mat("posto_verde", "#1f8a80", 0.4, coat=0.5),
+        VERDE_E_PO=E.mat("posto_verde_escuro", "#125a57", 0.45, coat=0.4),
+        PRETO_PO=E.mat("posto_preto", "#1d2026", 0.5, coat=0.2),
+        CROMO_PO=E.mat("posto_cromo", "#b9c0c6", 0.28, 0.75),
+        AMAR_PO=E.mat("posto_amarelo", "#eeb53a", 0.45, coat=0.4),
+        TELA_PO=E.mat("posto_visor", "#0f1a1c", 0.4),
+        PINHO_PO=E.mat("posto_pinho", "#2f7a52", 0.8),
+        PINHO2_PO=E.mat("posto_pinho_claro", "#3c9163", 0.8),
+        TRONCO_PO=E.mat("posto_tronco", "#6b4630", 0.85),
+        VERM_PO=E.mat("posto_vermelho", "#c8383a", 0.35, coat=0.6),
+        OUR_PO=E.mat("posto_ouro", "#e0ab45", 0.3, 0.6),
+        ESTR_PO=E.mat("posto_estrela", "#ffe09a", 0.4, emit="#ffcf6a", emit_k=2.4),
+    )
+
+
+def _bico_posto(pai, p=(0, 0, 0)):
+    """o bico: punho, gatilho com a guarda e o cano curvo para +X"""
+    x, y, z = p
+    box((0.26, 0.085, 0.1), (x, y, z), VERDE_PO, bevel=0.03, seg=4, parent=pai)
+    box((0.075, 0.07, 0.2), (x - 0.1, y, z - 0.12), PRETO_PO, bevel=0.028, seg=4, parent=pai, rot=(0, -0.25, 0))
+    tube([(x + 0.09, y, z - 0.04), (x + 0.08, y, z - 0.2), (x - 0.04, y, z - 0.22)], 0.014, PRETO_PO, parent=pai)
+    cyl(0.04, 0.06, (x + 0.15, y, z + 0.005), PRETO_PO, rot=(0, PI / 2, 0), verts=20, bevel=0.01, parent=pai)
+    tube([(x + 0.16, y, z + 0.005), (x + 0.26, y, z + 0.0), (x + 0.33, y, z - 0.04), (x + 0.39, y, z - 0.12)], 0.026, CROMO_PO, parent=pai)
+
+
+def bomba_posto():
+    """Bomba de gasolina, 0,95 x 0,55 x 1,95 m. Visor em bomba_visor_tela, frente para -Y."""
+    _mats_posto()
+    r = empty("bomba_posto")
+    box((0.95, 0.55, 0.12), (0, 0, 0.06), PRETO_PO, bevel=0.03, parent=r)
+    box((0.84, 0.46, 1.0), (0, 0, 0.62), VERDE_PO, bevel=0.06, seg=5, parent=r)
+    box((0.84, 0.46, 0.5), (0, 0, 1.3), CREME_PO, bevel=0.06, seg=5, parent=r)
+    box((0.94, 0.54, 0.26), (0, 0, 1.68), VERDE_PO, bevel=0.07, seg=5, parent=r)
+    box((0.66, 0.06, 0.36), (0, -0.235, 1.31), PRETO_PO, bevel=0.025, parent=r)
+    screen((0.58, 0.01, 0.28), (0, -0.272, 1.31), TELA_PO, r, "bomba_visor_tela")
+    for k, m in enumerate((CREME_PO, AMAR_PO)):  # comum e aditivada
+        box((0.3, 0.05, 0.16), (-0.19 + 0.38 * k, -0.245, 0.93), m, bevel=0.022, parent=r)
+    for s in (-1, 1):
+        box((0.12, 0.17, 0.3), (s * 0.44, -0.08, 0.98), PRETO_PO, bevel=0.03, parent=r)
+        pts = []
+        for k in range(17):
+            u = k / 16
+            pts.append((s * (0.5 + 0.1 * math.sin(PI * u)), -0.12 - 0.1 * math.sin(PI * u), 1.62 - 0.55 * u - 0.95 * math.sin(PI * u) ** 1.2))
+        tube(pts, 0.026, PRETO_PO, parent=r)
+    b = empty("bomba_bico", (0, 0, 0), r)
+    _bico_posto(b, (0.46, -0.21, 1.1))
+    return r
+
+
+def bico_mangueira():
+    """O bico da bomba na mão, 0,55 x 0,09 x 0,3 m, cano para +X."""
+    _mats_posto()
+    r = empty("bico_mangueira")
+    _bico_posto(r)
+    return r
+
+
+def bone_frentista():
+    """Boné de frentista (vai em cima do Claude, em y 1,05), 0,74 x 0,95 x 0,34 m. Aba para -Y."""
+    _mats_posto()
+    r = empty("bone_frentista")
+    E.dome(0.35, (0, 0.04, 0.03), VERDE_PO, scale=(1.07, 0.98, 0.74), parent=r)
+    cyl(0.37, 0.07, (0, 0.04, 0.035), VERDE_E_PO, verts=48, bevel=0.02, parent=r)
+    n = 20
+    pts = [(0.36 * math.cos(PI + PI * k / n), -0.06 + 0.43 * math.sin(PI + PI * k / n)) for k in range(n + 1)]
+    v = [(x, y - 0.02, 0.045 - 0.045 * (abs(y) / 0.44) ** 2 + dz) for dz in (-0.028, 0.028) for x, y in pts]
+    m = len(pts)
+    f = [tuple(range(m - 1, -1, -1)), tuple(range(m, 2 * m))] + [(i, (i + 1) % m, m + (i + 1) % m, m + i) for i in range(m)]
+    me = E.bpy.data.meshes.new("aba"); me.from_pydata(v, [], f); me.update()
+    o = E.bpy.data.objects.new("aba", me); E.bpy.context.scene.collection.objects.link(o)
+    E.active(o); E.bpy.ops.object.mode_set(mode="EDIT"); E.bpy.ops.mesh.select_all(action="SELECT"); E.bpy.ops.mesh.normals_make_consistent(inside=False); E.bpy.ops.object.mode_set(mode="OBJECT")
+    E.finish(o, AMAR_PO, 0.014, 3, smooth_angle=40, parent=r, name="bone_aba")
+    # o emblema: a gota, de pé na frente
+    cyl(0.092, 0.05, (0, -0.31, 0.155), CREME_PO, rot=(PI / 2 - 0.35, 0, 0), verts=36, bevel=0.012, parent=r)
+    g = [(0.046 * math.cos(a), 0.046 * math.sin(a) - 0.014) for a in [PI * (0.85 + 1.3 * k / 16) for k in range(17)]] + [(0, 0.064)]
+    o = extrude(g, -0.035, 0.0, AMAR_PO, bevel=0.006, parent=r, name="bone_gota"); o.rotation_euler = (-0.35, 0, 0); o.location = (0, -0.32, 0.155)
+    sphere(0.028, (0, 0.04, 0.29), VERDE_E_PO, sub=2, parent=r)
+    return r
+
+
+def pinheiro_posto():
+    """Pinheiro de Natal com bolas e estrela, 1,6 x 1,6 x 2,75 m."""
+    _mats_posto()
+    r = empty("pinheiro_posto")
+    cyl(0.3, 0.34, (0, 0, 0.17), VERM_PO, r2=0.36, verts=36, bevel=0.03, parent=r)
+    cyl(0.09, 0.4, (0, 0, 0.5), TRONCO_PO, verts=16, parent=r)
+    for i, (q, h, z) in enumerate(((0.8, 0.95, 0.5), (0.64, 0.85, 1.05), (0.47, 0.75, 1.55), (0.3, 0.62, 1.98))):
+        cyl(q, h, (0, 0, z + h / 2), PINHO_PO if i % 2 == 0 else PINHO2_PO, r2=0.05, verts=14, bevel=0.03, parent=r)
+        n = 9 - i * 2
+        for k in range(n):
+            a = 2 * PI * k / n + i * 0.5
+            sphere(0.062, (q * 0.93 * math.cos(a), q * 0.93 * math.sin(a), z + 0.06), (VERM_PO, OUR_PO, CREME_PO)[(k + i) % 3], sub=3, parent=r)
+    e = []
+    for k in range(10):
+        q = 0.18 if k % 2 == 0 else 0.08; a = PI / 2 + PI * k / 5
+        e.append((q * math.cos(a), 2.66 + q * math.sin(a)))
+    extrude(e, -0.035, 0.035, ESTR_PO, bevel=0.012, parent=r, name="pinheiro_estrela")
+    return r
+
+
+def coluna_posto():
+    """Coluna da cobertura, 0,42 x 0,42 x 3,6 m, creme com faixas verdes."""
+    _mats_posto()
+    r = empty("coluna_posto")
+    box((0.56, 0.56, 0.22), (0, 0, 0.11), PRETO_PO, bevel=0.04, parent=r)
+    box((0.4, 0.4, 3.5), (0, 0, 1.85), CREME_PO, bevel=0.05, parent=r)
+    box((0.48, 0.48, 0.42), (0, 0, 0.75), VERDE_PO, bevel=0.06, parent=r)
+    return r
+
+
+def totem_posto():
+    """Totem do posto, 1,1 x 0,3 x 3,4 m. Placa em totem_face, frente para -Y."""
+    _mats_posto()
+    r = empty("totem_posto")
+    box((1.2, 0.5, 0.16), (0, 0, 0.08), PRETO_PO, bevel=0.04, parent=r)
+    box((1.1, 0.3, 3.2), (0, 0, 1.7), VERDE_E_PO, bevel=0.08, parent=r)
+    screen((0.92, 0.02, 2.4), (0, -0.165, 1.95), CREME_PO, r, "totem_face")
+    return r
+
+
 PECAS = {
     "claude": claude, "pessoa": pessoa, "pessoa_b": pessoa_b,
     "computador": computador, "notebook": notebook, "celular": celular, "mesa": mesa,
@@ -3226,6 +3459,8 @@ PECAS = {
     "mesa_restaurante": mesa_restaurante, "mesa_redonda_restaurante": mesa_redonda_restaurante, "cadeira_restaurante": cadeira_restaurante, "castical": castical, "taca_restaurante": taca_restaurante, "prato_posto": prato_posto, "vaso_rosa": vaso_rosa, "conta_restaurante": conta_restaurante, "adega_parede": adega_parede, "arandela": arandela,
     "poltrona_cinema": poltrona_cinema, "balde_pipoca": balde_pipoca, "copo_refri": copo_refri,
     "bolo_casamento": bolo_casamento, "arco_flores": arco_flores, "cadeira_festa": cadeira_festa, "centro_flores": centro_flores, "lustre_festa": lustre_festa, "gravata_borboleta": gravata_borboleta, "prato_bolo": prato_bolo,
+    "arvore_natal": arvore_natal, "sofa_natal": sofa_natal, "embrulho_a": embrulho_a, "embrulho_b": embrulho_b, "embrulho_c": embrulho_c, "guirlanda_natal": guirlanda_natal, "mesa_natal": mesa_natal,
+    "bomba_posto": bomba_posto, "bico_mangueira": bico_mangueira, "bone_frentista": bone_frentista, "pinheiro_posto": pinheiro_posto, "coluna_posto": coluna_posto, "totem_posto": totem_posto,
     "agente": agente, "chip_gigante": chip_gigante, "martelo": martelo, "lapis_agente": lapis_agente, "cartola_agente": cartola_agente, "veu_agente": veu_agente, "laco_agente": laco_agente, "envelope_convite": envelope_convite, "ampulheta": ampulheta, "caixa_presente": caixa_presente, "mao_funcionario": mao_funcionario,
     "balcao_cartorio": balcao_cartorio, "carimbo": carimbo, "almofada_carimbo": almofada_carimbo, "pilha_processos": pilha_processos, "pilha_processos_alta": pilha_processos_alta, "estante_livros_registro": estante_livros_registro,
     "arquivo_aco_gavetas": arquivo_aco, "luminaria_banqueiro": luminaria_banqueiro, "painel_senha": painel_senha, "fila_poste": fila_poste,

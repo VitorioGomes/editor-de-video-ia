@@ -37,6 +37,19 @@ const cabeca = (num, nome, apoio, t, tempos) => {
   todos(".w", nome).forEach((w, k) => tl.fromTo(w, { opacity: 0, y: 40, scale: .9 }, { opacity: 1, y: 0, scale: 1, duration: .3, ease: "back.out(1.9)" }, tempos[Math.min(k, tempos.length - 1)]));
   if (apoio) tl.fromTo(pega(apoio), { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: .3, ease: "power3.out" }, tempos[tempos.length - 1] + .22);
 };
+// clipe: um vídeo de verdade tocando dentro de um elemento da folha (com overflow: hidden), a 30 imagens por segundo. As imagens vêm em folhas de
+// col x col quadros, em assets/img/ da montagem: ffmpeg -i video.mp4 -vf "fps=30,scale=W:H,tile=5x5" -q:v 3 nome-%02d.jpg
+// alvo: id ou elemento; nome: o começo do nome dos arquivos; W e H: o tamanho na tela; n: quantos quadros; t: quando começa.
+// plano (opcional): trechos [quando, do quadro, ao quadro, duração], para começar no meio, rebobinar ou acelerar; sem a duração, toca na velocidade normal
+const clipe = (alvo, nome, W, H, n, t, { col = 5, plano = null } = {}) => {
+  const el = pega(alvo), p = col * col, ims = [], st = { f: 0 }; let atual = -1;
+  for (let k = 0; k < Math.ceil(n / p); k++) { const m = document.createElement("img"); m.decoding = "sync"; m.alt = ""; m.src = `assets/img/${nome}-${String(k + 1).padStart(2, "0")}.jpg`; m.style.cssText = `position:absolute;left:0;top:0;max-width:none;display:block;visibility:hidden;width:${W * col}px;height:${H * col}px`; el.appendChild(m); ims.push(m); }
+  const pinta = () => { const f = Math.min(n - 1, Math.max(0, Math.floor(st.f + .001))); if (f === atual) return; atual = f; const s = Math.floor(f / p), k = f % p; ims.forEach((m, i) => { m.style.visibility = i === s ? "visible" : "hidden"; }); ims[s].style.transform = `translate(${-(k % col) * W}px,${-Math.floor(k / col) * H}px)`; };
+  if (plano) st.f = plano[0][1]; pinta();
+  (plano ?? [[t, 0, n]]).forEach(([a, f0, f1, d]) => tl.fromTo(st, { f: f0 }, { f: f1, duration: d ?? Math.abs(f1 - f0) / 30, ease: d ? "power2.inOut" : "none", onUpdate: pinta, immediateRender: false }, a));
+};
+// legendaViaja: a legenda some enquanto a câmera viaja, para não passar por cima das peças. trocas: [[tempo da palavra que abre a parte, atraso da volta]]
+const legendaViaja = (id, trocas) => trocas.forEach(([t, volta = .1, antes = .28]) => { tl.set(pega(id), { opacity: 0 }, t - antes); tl.set(pega(id), { opacity: 1 }, t + volta); });
 // legenda: poucas palavras por vez, cada uma sobe na fala; as de "chaves" (índices) levam o marca-texto.
 // clara: [[t0, t1]] em que o fundo é a folha azul. fim: índice da palavra em que o pedido começa (a legenda sobe para o vão da folha)
 const legenda = (id, palavrasDaFala, { chaves = [], clara = [], fim = 1e9, letras = 17 } = {}) => {

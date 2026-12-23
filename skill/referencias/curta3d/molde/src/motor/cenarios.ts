@@ -33,6 +33,8 @@
 //                     câmera (desenhado a cada quadro). Use com LOOKS.cinema.
 //   festa(kit, o)        festa de casamento à noite: arco de flores, neon, mesa do bolo, cortina de luzinhas, lustre, mesas
 //                     postas e pista clara. As luzes apagam pelo posar(f, forca). Use com LOOKS.festa.
+//   posto(kit)           posto de gasolina à noite, no Natal: cobertura acesa, bomba no centro, colunas com luzinhas, pinheiro,
+//                     totem, loja acesa e cidade. O visor da bomba dispara pelo posar(f, forca, bombeia). Use com LOOKS.posto.
 // As partes também servem soltas: pisoTextura(), pisoMadeira(), paisagem(), cartaz(), telaCodigo(), telaGrafico(),
 // cidade(), lua(), cordaoDeLuzes(), PoeiraNoAr, volumeDeLuz().
 import * as THREE from "three";
@@ -1535,5 +1537,197 @@ export const festa = (kit: Kit, o: { neon?: string } = {}) => {
     poeira.posar(f); poeira.grupo.visible = forca > 0.3;
     luzes.forEach(({ s, fase, v }) => { (s.material as THREE.SpriteMaterial).opacity = forca * (0.72 + 0.28 * Math.sin(f * v + fase)); });
     pontos.forEach(([l, i]) => { l.intensity = i * forca; }); mn.opacity = 0.12 + 0.88 * forca * (0.95 + 0.05 * Math.sin(f * 0.8));
+  } };
+};
+
+// ---------------- a sala de Natal (2026-12-22) ----------------
+/**
+ * A sala de estar na noite de Natal: a árvore acesa no centro, com os presentes embaixo, a janela com a cidade à noite e a
+ * cortina à direita, o sofá com os quadros e a guirlanda à esquerda, os cordões de luzinhas no alto e o tapete redondo.
+ * Use com LOOKS.natal e `aoRaio: 0.6`.
+ * Devolve { grupo, posar(f, forca?) }: chame posar(f) a cada quadro (as luzinhas e a poeira); `forca` de 0 a 1 acende a árvore.
+ */
+export const natal = (kit: Kit) => {
+  const g = new THREE.Group(), R = rng(41);
+  const X = 4.3, Z = -3.2, Zf = 7.5, A = 3.3;
+  const plano = (w: number, h: number, mat: THREE.Material, p: V3, rot: V3 = [0, 0, 0]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(...p); m.rotation.set(...rot); m.layers.set(NOINK); g.add(m); return m; };
+  const piso = pisoMadeira(2 * X, Zf - Z, "#7d5137"); piso.position.set(0, 0, (Zf + Z) / 2); piso.layers.set(NOINK); g.add(piso);
+  // o tapete: redondo, creme, com as faixas vermelha e verde
+  const tapete = tex(1024, 1024, (c) => {
+    c.clearRect(0, 0, 1024, 1024); c.save(); c.beginPath(); c.arc(512, 512, 506, 0, 7); c.clip(); c.fillStyle = "#b3a28a"; c.fillRect(0, 0, 1024, 1024);
+    for (let i = 0; i < 16000; i++) { c.fillStyle = `rgba(${R() > 0.5 ? "255,240,215" : "60,30,20"},${0.03 + R() * 0.06})`; c.fillRect(R() * 1024, R() * 1024, 4, 4); }
+    for (const [q, l, cor] of [[478, 40, "#8c3a33"], [430, 14, "#3c6a50"], [250, 12, "#8c3a33"]] as [number, number, string][]) { c.strokeStyle = cor; c.lineWidth = l; c.beginPath(); c.arc(512, 512, q, 0, 7); c.stroke(); }
+    c.restore();
+  });
+  plano(4.6, 4.6, new THREE.MeshStandardMaterial({ map: tapete, transparent: true, roughness: 1 }), [0, 0.008, 0.25], [-Math.PI / 2, 0, 0]).receiveShadow = true;
+  // a parede: verde-azulada escura, com o lambri embaixo
+  const mapaParede = (largura: number) => {
+    const r2 = rng(17);
+    const t = tex(1024, 1300, (c) => {
+      const W = 1024, H = 1300; c.fillStyle = "#2c4650"; c.fillRect(0, 0, W, H);
+      for (let i = 0; i < 9000; i++) { c.fillStyle = `rgba(${r2() > 0.5 ? "215,240,245" : "0,0,0"},${0.012 + r2() * 0.022})`; c.fillRect(r2() * W, r2() * H, 4, 4); }
+      const y0 = 900; c.fillStyle = "#35545f"; c.fillRect(0, y0, W, H - y0);
+      for (let i = 0; i < 8; i++) { c.fillStyle = "rgba(8,18,22,0.45)"; c.fillRect(i * 128, y0, 5, H - y0); }
+      c.fillStyle = "#4b6f7b"; c.fillRect(0, y0 - 16, W, 18); c.fillStyle = "#1c2f36"; c.fillRect(0, H - 60, W, 60);
+      const e = c.createLinearGradient(0, 0, 0, H * 0.35); e.addColorStop(0, "rgba(4,12,16,0.6)"); e.addColorStop(1, "rgba(4,12,16,0)"); c.fillStyle = e; c.fillRect(0, 0, W, H * 0.35);
+    });
+    t.wrapS = THREE.RepeatWrapping; t.repeat.set(largura / 2.6, 1); return t;
+  };
+  const parede = (w: number, p: V3, ry: number) => { plano(w, A, new THREE.MeshStandardMaterial({ map: mapaParede(w), roughness: 0.85 }), p, [0, ry, 0]).receiveShadow = true; };
+  parede(2 * X, [0, A / 2, Z], 0); parede(Zf - Z, [-X, A / 2, (Zf + Z) / 2], Math.PI / 2); parede(Zf - Z, [X, A / 2, (Zf + Z) / 2], -Math.PI / 2);
+  plano(2 * X, Zf - Z, new THREE.MeshStandardMaterial({ color: "#1f2f35", roughness: 1 }), [0, A, (Zf + Z) / 2], [Math.PI / 2, 0, 0]);
+
+  const mancha = tex(128, 128, (c) => { const r = c.createRadialGradient(64, 64, 8, 64, 64, 64); r.addColorStop(0, "rgba(0,0,0,0.7)"); r.addColorStop(0.6, "rgba(0,0,0,0.4)"); r.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = r; c.fillRect(0, 0, 128, 128); });
+  const quieta = (ob: THREE.Object3D) => ob.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh) { m.castShadow = false; m.layers.set(NOINK); } });
+  const pe = (n: string, x: number, y: number, z: number, ry = 0, sombra?: [number, number], esc = 1) => {
+    const p = peca(kit, n, esc !== 1 ? { escala: esc } : {}); p.position.set(x, y, z); p.rotation.y = ry; quieta(p); g.add(p);
+    if (sombra) plano(...sombra, new THREE.MeshBasicMaterial({ map: mancha, transparent: true, depthWrite: false }), [x, 0.014, z], [-Math.PI / 2, 0, ry]);
+    return p;
+  };
+  // as luzinhas: halos aditivos na árvore, na janela e nos cordões do alto
+  const ponto = tex(64, 64, (c) => { const r = c.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(255,250,235,1)"); r.addColorStop(0.2, "rgba(255,220,160,0.85)"); r.addColorStop(0.5, "rgba(255,180,90,0.22)"); r.addColorStop(1, "rgba(255,170,80,0)"); c.fillStyle = r; c.fillRect(0, 0, 64, 64); });
+  const luzes: { s: THREE.Sprite; fase: number; v: number }[] = [];
+  const luz = (x: number, y: number, z: number, t: number, cor = "#ffffff") => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: ponto, color: cor, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); s.position.set(x, y, z); s.scale.setScalar(t); s.layers.set(NOINK); g.add(s); luzes.push({ s, fase: R() * 6.3, v: 0.05 + R() * 0.09 }); };
+  // a árvore, no centro
+  const tx = 0, tz = Z + 1.15;
+  pe("arvore_natal", tx, 0, tz, 0.2, [2.4, 2.4], 1.08);
+  const CORES = ["#ffffff", "#ffc9a0", "#ffe3a8", "#ff9d8a"];
+  for (let i = 0; i < 74; i++) { const u = (i + 0.5) / 74, a = i * 2.4, q = 0.98 * (1 - u) + 0.08; if (Math.sin(a) < -0.35) continue; luz(tx + q * Math.cos(a), 0.5 + u * 2.15, tz + q * Math.sin(a) + 0.05, 0.14 + R() * 0.07, CORES[i % 4]); }
+  luz(tx, 2.81, tz + 0.12, 0.95, "#ffd890");
+  // os presentes, embaixo dela
+  pe("embrulho_a", -0.95, 0, tz + 0.75, 0.35, [0.7, 0.6], 1.15); pe("embrulho_c", 0.98, 0, tz + 0.7, -0.3, [0.8, 0.6], 1.15); pe("embrulho_b", 1.42, 0, tz + 0.25, 0.5, [0.6, 0.6], 1.2); pe("embrulho_b", -1.42, 0, tz + 0.3, -0.2, [0.6, 0.6], 1.0); pe("embrulho_c", -0.98, 0.45, tz + 0.7, 0.1, undefined, 0.8);
+  // à direita: a janela com a cidade, a cortina e a guirlanda de luz
+  const jan = paisagem(1.7, 1.75, "noite", 9); jan.position.set(2.85, 1.72, Z + 0.03); g.add(jan);
+  const mold = new THREE.MeshStandardMaterial({ color: "#d9cfbd", roughness: 0.6 });
+  const caixa = (w: number, h: number, d: number, p: V3, m: THREE.Material) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(...p); b.layers.set(NOINK); g.add(b); return b; };
+  for (const [w, h, x, y] of [[1.86, 0.09, 0, 0.9], [1.86, 0.09, 0, -0.9], [0.09, 1.86, -0.89, 0], [0.09, 1.86, 0.89, 0], [0.06, 1.75, 0, 0], [1.7, 0.06, 0, 0]] as [number, number, number, number][]) caixa(w, h, 0.08, [2.85 + x, 1.72 + y, Z + 0.06], mold);
+  const pano = tex(256, 512, (c) => { for (let i = 0; i < 256; i++) { const v = 0.5 + 0.5 * Math.sin((i / 256) * Math.PI * 10); c.fillStyle = `rgb(${Math.round(96 + 60 * v)},${Math.round(34 + 22 * v)},${Math.round(32 + 20 * v)})`; c.fillRect(i, 0, 1, 512); } });
+  for (const s of [-1, 1]) plano(0.62, 2.55, new THREE.MeshStandardMaterial({ map: pano, roughness: 0.95 }), [2.85 + s * 1.16, 1.45, Z + 0.16]).receiveShadow = true;
+  caixa(3.1, 0.05, 0.05, [2.85, 2.75, Z + 0.18], new THREE.MeshStandardMaterial({ color: "#c79a4b", metalness: 0.6, roughness: 0.35 }));
+  for (let i = 0; i < 7; i++) for (let k = 0; k < 6 - (i % 2) * 2; k++) luz(2.1 + i * 0.25, 2.55 - k * 0.2, Z + 0.14, 0.11);
+  // à esquerda: o sofá, os quadros e a guirlanda
+  pe("sofa_natal", -2.95, 0, Z + 0.95, 0.25, [2.3, 1.2], 1.08);
+  pe("guirlanda_natal", -2.95, 1.55, Z + 0.1, 0, undefined, 1.35);
+  for (const s of [-1, 1]) { const q = cartaz(0.44, 0.56, (c, W, H) => { c.fillStyle = "#e9dfcc"; c.fillRect(0, 0, W, H); c.fillStyle = s < 0 ? "#b5483b" : "#3f7355"; if (s < 0) { c.beginPath(); c.arc(W / 2, H * 0.56, W * 0.26, 0, 7); c.fill(); c.fillRect(W * 0.46, H * 0.2, W * 0.08, H * 0.14); } else { for (const [y, w] of [[0.24, 0.24], [0.4, 0.34], [0.56, 0.44]]) { c.beginPath(); c.moveTo(W / 2, H * (y - 0.08)); c.lineTo(W * (0.5 - w / 1.4), H * (y + 0.2)); c.lineTo(W * (0.5 + w / 1.4), H * (y + 0.2)); c.fill(); } } }, "#c79a4b"); q.position.set(-2.95 + s * 0.88, 1.95, Z + 0.03); g.add(q); }
+  pe("vaso_planta", 3.75, 0, Z + 0.65, 0, [0.8, 0.8], 1.3);
+  // os cordões do alto, nas três paredes
+  for (let v = 0; v < 4; v++) for (let k = 0; k <= 9; k++) { const u = k / 9; luz(-X + 0.15 + (v + u) * ((2 * X - 0.3) / 4), 3.08 - Math.sin(Math.PI * u) * 0.24, Z + 0.12, 0.16); }
+  for (const s of [-1, 1]) for (let v = 0; v < 3; v++) for (let k = 0; k <= 9; k++) { const u = k / 9; luz(s * (X - 0.12), 3.0 - Math.sin(Math.PI * u) * 0.24, Z + 0.2 + (v + u) * 2.2, 0.16); }
+  const pontos: [THREE.PointLight, number][] = [];
+  const pl = (cor: string, i: number, d: number, p: V3) => { const l = new THREE.PointLight(cor, i, d, 1.4); l.position.set(...p); g.add(l); pontos.push([l, i]); };
+  pl("#ffc98a", 9, 4.6, [0, 1.6, tz + 1.15]); pl("#ffcf94", 5, 4, [-2.9, 2.4, Z + 1.2]); pl("#9db8ff", 3.5, 3.6, [2.85, 1.9, Z + 0.9]);
+  const poeira = new PoeiraNoAr([[-1.8, 0, Z + 1.9], [1.8, 0, Z + 1.9]], { porCentro: 12, raio: 1.1, altura: 2.4, cor: "#ffe6c4" }); g.add(poeira.grupo);
+  return { grupo: g, posar: (f: number, forca = 1) => {
+    poeira.posar(f);
+    luzes.forEach(({ s, fase, v }) => { (s.material as THREE.SpriteMaterial).opacity = forca * (0.7 + 0.3 * Math.sin(f * v + fase)); });
+    pontos.forEach(([l, i], k) => { l.intensity = i * (k ? 1 : forca); });
+  } };
+};
+
+// ---------------- o posto de gasolina no Natal (2026-12-22) ----------------
+/**
+ * Um posto de gasolina à noite, na véspera do Natal: a cobertura com os painéis de luz e a testeira verde, a bomba na ilha entre
+ * os dois, as colunas enroladas de luzinhas, o pinheiro enfeitado, o totem, a loja acesa e a cidade no fundo.
+ * Use com LOOKS.posto e `aoRaio: 0.6`.
+ * Devolve { grupo, bomba, posar(f, forca?, bombeia?) }: chame posar(f) a cada quadro (as luzinhas e a poeira); `forca` de 0 a 1
+ * acende o posto; `bombeia` é o quadro em que o visor da bomba dispara.
+ */
+export const posto = (kit: Kit) => {
+  const g = new THREE.Group(), R = rng(91);
+  const TETO = 3.72, ZB = -4.4, ZF = 7;
+  const plano = (w: number, h: number, mat: THREE.Material, p: V3, rot: V3 = [0, 0, 0]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(...p); m.rotation.set(...rot); m.layers.set(NOINK); g.add(m); return m; };
+  const bloco = (l: number, a: number, p: number, cor: string, pos: V3, brilho = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(l, a, p), new THREE.MeshStandardMaterial({ color: cor, roughness: 0.6, emissive: cor, emissiveIntensity: brilho })); m.position.set(...pos); m.layers.set(NOINK); m.receiveShadow = true; g.add(m); return m; };
+  // o chão: placas de concreto debaixo da cobertura, o asfalto depois
+  const chao = tex(2048, 2048, (c) => {
+    c.fillStyle = "#5d666b"; c.fillRect(0, 0, 2048, 2048);
+    for (let i = 0; i < 26000; i++) { c.fillStyle = `rgba(${R() > 0.5 ? "235,245,250" : "0,0,0"},${0.02 + R() * 0.045})`; c.fillRect(R() * 2048, R() * 2048, 4, 4); }
+    for (let i = 0; i < 18; i++) { const x = R() * 2048, y = R() * 2048, q = 40 + R() * 150; const r = c.createRadialGradient(x, y, 4, x, y, q); r.addColorStop(0, "rgba(16,20,26,0.2)"); r.addColorStop(1, "rgba(16,20,26,0)"); c.fillStyle = r; c.fillRect(x - q, y - q, 2 * q, 2 * q); }
+    c.strokeStyle = "rgba(24,30,36,0.55)"; c.lineWidth = 7; for (let i = 0; i <= 5; i++) { const p = (i / 5) * 2048; c.beginPath(); c.moveTo(p, 0); c.lineTo(p, 2048); c.moveTo(0, p); c.lineTo(2048, p); c.stroke(); }
+  });
+  plano(11.4, 11.4, new THREE.MeshStandardMaterial({ map: chao, roughness: 0.7 }), [0, 0, ZB + 5.7], [-Math.PI / 2, 0, 0]).receiveShadow = true;
+  plano(60, 24, new THREE.MeshStandardMaterial({ color: "#262d36", roughness: 0.75 }), [0, -0.01, ZB - 11], [-Math.PI / 2, 0, 0]);
+  // a faixa amarela da pista e a ilha
+  const faixa = tex(512, 64, (c) => { c.fillStyle = "#d9a838"; c.fillRect(0, 0, 512, 64); for (let i = 0; i < 700; i++) { c.fillStyle = `rgba(80,84,86,${R() * 0.5})`; c.fillRect(R() * 512, R() * 64, 3, 3); } });
+  plano(9, 0.11, new THREE.MeshStandardMaterial({ map: faixa, roughness: 0.8 }), [0, 0.006, 1.15], [-Math.PI / 2, 0, 0]).receiveShadow = true;
+  bloco(6.6, 0.16, 1.0, "#a7a79f", [0, 0.08, -1.75]); bloco(6.64, 0.06, 0.04, "#d9a838", [0, 0.12, -1.24]);
+  // a cobertura: o forro claro, os painéis acesos e a testeira
+  plano(11, ZF - ZB, new THREE.MeshStandardMaterial({ color: "#a3adc0", roughness: 0.9 }), [0, TETO, (ZF + ZB) / 2], [Math.PI / 2, 0, 0]);
+  const painel = tex(256, 256, (c) => { const r = c.createRadialGradient(128, 128, 30, 128, 128, 170); r.addColorStop(0, "#fffdf4"); r.addColorStop(1, "#ffe9c2"); c.fillStyle = r; c.fillRect(0, 0, 256, 256); });
+  const mp = new THREE.MeshBasicMaterial({ map: painel, fog: false });
+  for (const x of [-2.7, 0, 2.7]) for (const z of [-3.1, -0.9, 1.6]) { bloco(1.16, 0.05, 0.8, "#4f5a5e", [x, TETO - 0.03, z]); plano(1.0, 0.64, mp, [x, TETO - 0.06, z], [Math.PI / 2, 0, 0]); }
+  bloco(11.4, 0.62, 0.14, "#1f8a80", [0, TETO + 0.12, ZB]); bloco(11.4, 0.12, 0.17, "#eeb53a", [0, TETO - 0.14, ZB], 0.25);
+  // as luzinhas
+  const ponto = tex(64, 64, (c) => { const r = c.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.2, "rgba(255,255,255,0.8)"); r.addColorStop(0.5, "rgba(255,255,255,0.2)"); r.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = r; c.fillRect(0, 0, 64, 64); });
+  const CORES_L = ["#ffd27a", "#ff6a5c", "#7fe0a2", "#7db8ff"];
+  const luzes: { s: THREE.Sprite; i: number }[] = [];
+  const luz = (x: number, y: number, z: number, t: number, cor: string, i: number) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: ponto, color: cor, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); s.position.set(x, y, z); s.scale.setScalar(t); s.layers.set(NOINK); g.add(s); luzes.push({ s, i }); };
+  const fio = new THREE.MeshStandardMaterial({ color: "#1a2226", roughness: 0.8 });
+  const cordao = (a: V3, b: V3, caida: number, n: number, t: number) => {
+    const p = (u: number): V3 => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u - caida * 4 * u * (1 - u), a[2] + (b[2] - a[2]) * u];
+    const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 21 }, (_, k) => new THREE.Vector3(...p(k / 20)))), 40, 0.009, 5), fio); m.layers.set(NOINK); g.add(m);
+    for (let k = 0; k < n; k++) { const q = p((k + 0.5) / n); luz(q[0], q[1] - 0.05, q[2], t, CORES_L[k % 4], luzes.length); }
+  };
+  for (let i = 0; i < 6; i++) cordao([-4.5 + i * 1.5, TETO - 0.2, ZB + 0.12], [-3 + i * 1.5, TETO - 0.2, ZB + 0.12], 0.32, 8, 0.24);
+  for (const s of [-1, 1]) { cordao([s * 4.4, 3.3, -1.75], [0, TETO - 0.08, -2.4], 0.22, 11, 0.2); cordao([s * 4.4, 3.3, -1.75], [s * 4.6, TETO - 0.1, 0.6], 0.25, 10, 0.2); }
+
+  const mancha = tex(128, 128, (c) => { const r = c.createRadialGradient(64, 64, 8, 64, 64, 64); r.addColorStop(0, "rgba(0,0,0,0.7)"); r.addColorStop(0.6, "rgba(0,0,0,0.4)"); r.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = r; c.fillRect(0, 0, 128, 128); });
+  const quieta = (ob: THREE.Object3D) => ob.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh) { m.castShadow = false; m.layers.set(NOINK); } });
+  const pe = (n: string, x: number, y: number, z: number, ry = 0, sombra?: [number, number], esc = 1) => {
+    const p = peca(kit, n, esc !== 1 ? { escala: esc } : {}); p.position.set(x, y, z); p.rotation.y = ry; quieta(p); g.add(p);
+    if (sombra) plano(...sombra, new THREE.MeshBasicMaterial({ map: mancha, transparent: true, depthWrite: false }), [x, y + 0.013, z], [-Math.PI / 2, 0, ry]);
+    return p;
+  };
+  // a bomba no centro e as colunas com luzinhas enroladas
+  const bomba = pe("bomba_posto", 0, 0.16, -1.75, 0, [1.7, 0.98], 1.08);
+  const visor = (n: number) => (c: CanvasRenderingContext2D, W: number, H: number) => {
+    c.fillStyle = "#0f1f1f"; c.fillRect(0, 0, W, H); c.fillStyle = "#8ff5d2"; c.textAlign = "right"; c.textBaseline = "middle"; c.font = `800 ${H * 0.52}px "JetBrains Mono", monospace`;
+    c.fillText(n.toFixed(2).replace(".", ",").padStart(5, "0"), W * 0.93, H * 0.4); c.font = `800 ${H * 0.17}px "Inter", sans-serif`; c.fillText("LITROS", W * 0.93, H * 0.82);
+  };
+  const tela = escrever(bomba, "bomba_visor_tela", visor(0));
+  for (const s of [-1, 1]) {
+    pe("coluna_posto", s * 4.4, 0.16, -1.75, 0, [0.9, 0.9]);
+    for (let k = 0; k < 34; k++) { const a = k * 0.62, q = 0.25, y = 1.35 + k * 0.066, x = Math.cos(a), z = Math.sin(a), e = Math.max(Math.abs(x), Math.abs(z)); luz(s * 4.4 + (x / e) * q, y, -1.75 + (z / e) * q, 0.17, CORES_L[k % 4], k); }
+  }
+  // o pinheiro, o carro parado, os pneus e o totem
+  pe("pinheiro_posto", -1.95, 0, -3.35, 0.3, [2.0, 2.0], 1.08);
+  for (let k = 0; k < 44; k++) { const u = k / 43, a = u * 21, q = 0.86 * (1 - u) + 0.08; luz(-1.95 + q * Math.cos(a), 0.72 + u * 1.95, -3.35 + q * Math.sin(a), 0.2, CORES_L[k % 4], k); }
+  luz(-1.95, 2.86, -3.3, 0.95, "#ffd27a", 0);
+  const totem = pe("totem_posto", 2.35, 0, -5.6, -0.22, [2.0, 1.0], 1.05);
+  escrever(totem, "totem_face", (c, W, H) => {
+    c.fillStyle = "#1f8a80"; c.fillRect(0, 0, W, H * 0.44); c.fillStyle = "#eeb53a"; c.beginPath(); c.moveTo(W / 2, H * 0.07); c.bezierCurveTo(W * 0.86, H * 0.24, W * 0.74, H * 0.36, W / 2, H * 0.36); c.bezierCurveTo(W * 0.26, H * 0.36, W * 0.14, H * 0.24, W / 2, H * 0.07); c.fill();
+    c.fillStyle = "#17343a"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `900 ${W * 0.4}px "Inter", sans-serif`; c.fillText("24h", W / 2, H * 0.57); c.font = `900 ${W * 0.17}px "Inter", sans-serif`; c.fillText("COMUM", W / 2, H * 0.76); c.fillText("ADITIVADA", W / 2, H * 0.88, W * 0.86);
+  }, 900);
+  // a loja acesa, atrás
+  const loja = tex(2048, 700, (c) => {
+    const W = 2048, H = 700; c.fillStyle = "#24454a"; c.fillRect(0, 0, W, H); c.fillStyle = "#1a3438"; c.fillRect(0, 0, W, 130);
+    c.fillStyle = "#fff0cf"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = '900 84px "Inter", sans-serif'; c.shadowColor = "#ffc56b"; c.shadowBlur = 30; c.fillText("CONVENIÊNCIA", W / 2, 68); c.shadowBlur = 0;
+    for (let i = 0; i < 6; i++) {
+      const x = 40 + i * 332, w = 306; const l = c.createLinearGradient(0, 160, 0, 640); l.addColorStop(0, "#ffe7b4"); l.addColorStop(1, "#d99a55"); c.fillStyle = l; c.fillRect(x, 165, w, 470);
+      for (let p = 0; p < 4; p++) { c.fillStyle = "rgba(98,56,34,0.55)"; c.fillRect(x + 14, 290 + p * 92, w - 28, 10); for (let k = 0; k < 11; k++) { const h = 34 + R() * 34; c.fillStyle = ["#c9574a", "#4f9a86", "#e0b04f", "#f0e3c8", "#5b7fb5"][Math.floor(R() * 5)]; c.globalAlpha = 0.8; c.fillRect(x + 20 + k * 25, 290 + p * 92 - h, 19, h); c.globalAlpha = 1; } }
+      c.strokeStyle = "#17343a"; c.lineWidth = 14; c.strokeRect(x, 165, w, 470);
+    }
+  });
+  const ml = new THREE.MeshBasicMaterial({ map: loja, fog: false }); plano(9.4, 3.2, ml, [-1.2, 1.6, -9.2]);
+  // o céu com a cidade e a lua
+  const ceu = tex(2048, 1024, (c) => {
+    const W = 2048, H = 1024, l = c.createLinearGradient(0, 0, 0, H); l.addColorStop(0, "#0d1a38"); l.addColorStop(0.6, "#1d3a5e"); l.addColorStop(1, "#3f6478"); c.fillStyle = l; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(235,242,255,${0.25 + R() * 0.7})`; c.beginPath(); c.arc(R() * W, R() * H * 0.62, 0.8 + R() * 1.7, 0, 7); c.fill(); }
+    for (const [cor, base, n] of [["#1b3350", 330, 30], ["#12243c", 230, 34]] as [string, number, number][]) for (let i = 0; i < n; i++) {
+      const x = (i / n) * W + R() * 30, w = 46 + R() * 60, h = base * (0.5 + R() * 0.7); c.fillStyle = cor; c.fillRect(x, H - h, w, h);
+      for (let y = H - h + 14; y < H; y += 22) for (let k = x + 9; k < x + w - 10; k += 17) if (R() < 0.36) { c.fillStyle = R() < 0.8 ? "rgba(255,206,122,0.85)" : "rgba(150,205,255,0.8)"; c.fillRect(k, y, 8, 11); }
+    }
+  });
+  plano(34, 17, new THREE.MeshBasicMaterial({ map: ceu, fog: false }), [0, 7.2, -17]);
+  const lados = new THREE.MeshBasicMaterial({ map: ceu, fog: false }); plano(34, 17, lados, [-14, 7.2, -2], [0, Math.PI / 2, 0]); plano(34, 17, lados, [14, 7.2, -2], [0, -Math.PI / 2, 0]);
+
+  const pontos: [THREE.PointLight, number][] = [];
+  const pl = (cor: string, i: number, d: number, p: V3) => { const l = new THREE.PointLight(cor, i, d, 1.4); l.position.set(...p); g.add(l); pontos.push([l, i]); };
+  pl("#ffe6bd", 9, 6, [0, 3.1, -1.0]); pl("#ffd08a", 6, 4.2, [-1.6, 2.4, -2.2]); pl("#ffe2b4", 6, 4.4, [2.4, 2.9, -3.2]); pl("#ffd9a0", 5, 4.5, [-2.8, 3.0, -0.4]);
+  const poeira = new PoeiraNoAr([[-2.2, 0, -2.4], [1.8, 0, -2.4]], { porCentro: 14, raio: 1.2, altura: 2.6, cor: "#dcecff" }); g.add(poeira.grupo);
+  return { grupo: g, bomba, posar: (f: number, forca = 1, bombeia = 1e9) => {
+    poeira.posar(f);
+    luzes.forEach(({ s, i }) => { (s.material as THREE.SpriteMaterial).opacity = Math.min(1, forca * 1.2) * (0.42 + 0.58 * Math.pow(0.5 + 0.5 * Math.sin(f * 0.16 - i * 0.8), 1.4)); });
+    pontos.forEach(([l, i]) => { l.intensity = i * forca; }); mp.color.setScalar(0.12 + 0.88 * forca);
+    const n = Math.round(Math.max(0, f - bombeia) * 0.83 * 100) / 100; tela.redesenhar(String(n), visor(n));
   } };
 };
