@@ -25,6 +25,21 @@ const folha = (id, larg, alt, colunas = [-150, 1180, 2450]) => {
 // ---- a mão na folha
 // risca: a caneta desenha o traço (path, ellipse, line), em "d" segundos
 const risca = (id, t, d = .4, ease = "power2.inOut") => { const p = pega(id), n = Math.ceil(p.getTotalLength()) + 2; p.style.strokeDasharray = n + " " + (n + 40); p.style.strokeDashoffset = n + 20; tl.fromTo(p, { strokeDashoffset: n + 20 }, { strokeDashoffset: 0, duration: d, ease }, t); };
+// percorre: leva um desenho por cima de um traço, com o pé dele na linha (um carrinho no trilho, um boneco que risca o próprio caminho).
+// de e ate: o trecho do traço, de 0 a 1; pula: a altura do passo, em px (0 desliza). O alvo é um <div style="position:absolute"> com o desenho dentro,
+// na mesma estação do traço; ele começa no "de" da primeira chamada. Para o desenho abrir o caminho, use risca() no mesmo t, com a mesma duração e o mesmo ease
+const percorre = (alvo, traco, t, d, { de = 0, ate = 1, ease = "power2.inOut", pula = 0 } = {}) => {
+  const el = pega(alvo), c = pega(traco), L = c.getTotalLength(), o = { v: de }; let pe = el.querySelector(":scope > .mn-pe");
+  const poe = () => { const q = c.getPointAtLength(L * o.v), h = pula ? Math.abs(Math.sin(o.v * L / 34)) * pula : 0; pe.style.transform = `translate(${q.x.toFixed(2)}px,${(q.y - h).toFixed(2)}px) translate(-50%,-100%)`; };
+  if (!pe) { pe = document.createElement("div"); pe.className = "mn-pe"; pe.style.cssText = "position:absolute;left:0;top:0;width:max-content;will-change:transform"; pe.append(...el.childNodes); el.appendChild(pe); el.style.left = el.style.top = "0px"; poe(); }
+  tl.fromTo(o, { v: de }, { v: ate, duration: d, ease, onUpdate: poe, immediateRender: false }, t);
+};
+// ferrovia: desenha um trilho, com dormentes, por cima de um caminho (d). A caneta revela com risca(id, t, dura), e percorre(alvo, id, ...) leva algo por ele.
+// alvo: um <div> vazio da estação, com position:absolute;left:0;top:0; id: o nome do traço, novo no palco
+const ferrovia = (alvo, id, d) => {
+  const reto = 'style="stroke-linecap:butt"', faixa = (cor, larg, extra = "") => `<path d="${d}" stroke="${cor}" stroke-width="${larg}" ${extra} ${reto}/>`;
+  pega(alvo).innerHTML = `<svg class="mn-tr" style="left:0;top:0" width="1080" height="1920"><defs><mask id="$IDk_${id}" maskUnits="userSpaceOnUse" x="-60" y="-60" width="1200" height="2040"><path id="$ID${id}" d="${d}" stroke="#fff" stroke-width="80" ${reto}/></mask></defs><g mask="url(#$IDk_${id})">${faixa("color-mix(in srgb, var(--caneta) 38%, var(--papel))", 54, 'stroke-dasharray="11 23"')}${faixa("var(--tinta)", 30)}${faixa("var(--papel)", 16)}</g></svg>`;
+};
 // marca: o marca-texto corre da esquerda para a direita, na hora em que a palavra é falada
 const marca = (id, t, d = .28) => tl.fromTo(pega(id), { scaleX: 0 }, { scaleX: 1, duration: d, ease: "power2.inOut" }, t);
 const moldura = (id, t, d = .4) => { tl.set(pega(id), { opacity: 1 }, t); tl.fromTo(pega(id), { scaleX: .04, scaleY: .04 }, { scaleX: 1, scaleY: 1, duration: d, ease: "power3.out" }, t); };

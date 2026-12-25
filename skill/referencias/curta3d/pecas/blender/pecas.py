@@ -3759,6 +3759,39 @@ def refletor_obra():
     return r
 
 
+# ---------------- o escritório dos Claudes (2026-12-24) ----------------
+def _mats_equipe():
+    globals().update(
+        TAMPO=E.mat("equipe_tampo", "#d9c3a0", 0.5, coat=0.3),
+        FRENTE=E.mat("equipe_frente", "#2f7f86", 0.5, coat=0.3),
+        FRISO=E.mat("equipe_friso", "#e2ddd0", 0.55),
+        PE=E.mat("equipe_pe", "#23262f", 0.45, coat=0.3),
+        PUFE=E.mat("equipe_pufe", "#d9a53f", 0.85, sheen=0.4),
+        PUFE2=E.mat("equipe_pufe_costura", "#a87a26", 0.9),
+    )
+
+
+def mesa_claude():
+    """Mesa na altura do Claude, 1,3 x 0,62 x 0,5 m. A frente (-Y) é fechada, com um friso claro."""
+    _mats_equipe()
+    r = empty("mesa_claude")
+    box((1.3, 0.62, 0.07), (0, 0, 0.465), TAMPO, bevel=0.028, parent=r)
+    box((1.18, 0.07, 0.43), (0, -0.2, 0.215), FRENTE, bevel=0.025, parent=r)
+    for s in (-1, 1):
+        box((0.07, 0.5, 0.43), (s * 0.56, 0.02, 0.215), FRENTE, bevel=0.025, parent=r)
+    box((0.5, 0.06, 0.1), (0, -0.23, 0.24), FRISO, bevel=0.028, parent=r)
+    return r
+
+
+def pufe_redondo():
+    """Pufe redondo e baixo onde o Claude sobe, 1,44 de diâmetro x 0,30 m."""
+    _mats_equipe()
+    r = empty("pufe_redondo")
+    cyl(0.72, 0.3, (0, 0, 0.15), PUFE, verts=72, bevel=0.085, seg=8, parent=r)
+    torus(0.712, 0.014, (0, 0, 0.15), PUFE2, parent=r)
+    return r
+
+
 PECAS = {
     "claude": claude, "pessoa": pessoa, "pessoa_b": pessoa_b,
     "computador": computador, "notebook": notebook, "celular": celular, "mesa": mesa,
@@ -3787,6 +3820,7 @@ PECAS = {
     "bomba_posto": bomba_posto, "bico_mangueira": bico_mangueira, "bone_frentista": bone_frentista, "pinheiro_posto": pinheiro_posto, "coluna_posto": coluna_posto, "totem_posto": totem_posto,
     "banca_jornal": banca_jornal, "fardo_jornal": fardo_jornal, "pilha_jornal": pilha_jornal, "pilha_jornal_baixa": pilha_jornal_baixa, "jornal_dobrado": jornal_dobrado, "boina_jornaleiro": boina_jornaleiro, "peixe_embrulhado": peixe_embrulhado,
     "tijolo_baiano": tijolo_baiano, "tijolos_pilha": tijolos_pilha, "palete_tijolos": palete_tijolos, "capacete_obra": capacete_obra, "colher_pedreiro": colher_pedreiro, "betoneira": betoneira, "carrinho_mao": carrinho_mao, "monte_areia": monte_areia, "sacos_cimento": sacos_cimento, "andaime": andaime, "pilar_obra": pilar_obra, "mandacaru": mandacaru, "refletor_obra": refletor_obra,
+    "mesa_claude": mesa_claude, "pufe_redondo": pufe_redondo,
     "agente": agente, "chip_gigante": chip_gigante, "martelo": martelo, "lapis_agente": lapis_agente, "cartola_agente": cartola_agente, "veu_agente": veu_agente, "laco_agente": laco_agente, "envelope_convite": envelope_convite, "ampulheta": ampulheta, "caixa_presente": caixa_presente, "mao_funcionario": mao_funcionario,
     "balcao_cartorio": balcao_cartorio, "carimbo": carimbo, "almofada_carimbo": almofada_carimbo, "pilha_processos": pilha_processos, "pilha_processos_alta": pilha_processos_alta, "estante_livros_registro": estante_livros_registro,
     "arquivo_aco_gavetas": arquivo_aco, "luminaria_banqueiro": luminaria_banqueiro, "painel_senha": painel_senha, "fila_poste": fila_poste,

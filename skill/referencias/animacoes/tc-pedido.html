@@ -1,0 +1,102 @@
+<!-- O pedido escrito em partes no Claude Code e a lista do que ele conferiu: a pasta entra na caixa, a caixa cresce uma linha por parte da fala, o cursor envia, a caixa volta ao tamanho dela, a lista chega e cada item se marca. No fim cai um item a mais, que ninguém pediu. Serve para vídeo que ensina um pedido em etapas. M: [a janela chega, a pasta entra, a linha 1, a 2, a 3, a 4, o envio, a lista chega, o item 1, o 2, o 3, o item a mais]. $R0 o nome da pasta. Troque as LINHAS e os ITENS pelos do vídeo. -->
+<style>
+<!--#inclui tc-base.css-->
+.pd > * { position: absolute; }
+/* o app estreito, só com a faixa de ícones: a letra do pedido fica grande o bastante para ler no celular */
+.pd-app { left: 90px; top: 480px; width: 900px; height: 800px; opacity: 0; }
+.pd-faixa { position: absolute; left: 0; top: 44px; bottom: 0; width: 90px; background: var(--tc-lado); border-right: 1px solid var(--tc-borda); display: flex; flex-direction: column; align-items: center; gap: 34px; padding-top: 28px; color: #6f6c65; }
+.pd-faixa svg { width: 36px; height: 36px; }
+.pd-area { position: absolute; left: 90px; right: 0; top: 44px; bottom: 0; overflow: hidden; }
+.pd .tc-ola { top: 150px; }
+.pd .tc-ola svg { width: 96px; height: 96px; margin-bottom: 30px; }
+.pd .tc-ola p { font-size: 60px; }
+.pd .tc-pedido { left: 30px; right: 30px; bottom: 30px; height: 190px; border-radius: 26px; overflow: hidden; }
+.pd .tc-txt { white-space: normal; font-size: 35px; line-height: 45px; left: 28px; right: 30px; top: 26px; }
+.pd-l { position: absolute; left: 0; width: 690px; opacity: 0; }
+.pd .tc-linha { left: 18px; right: 18px; bottom: 16px; height: 60px; }
+.pd .tc-mais { width: 56px; height: 56px; font-size: 36px; }
+.pd .tc-modos { left: 72px; height: 60px; border-radius: 14px; }
+.pd .tc-modos span { font-size: 32px; padding: 0 18px; border-radius: 10px; }
+.pd .tc-env { left: auto; right: 0; top: 1px; width: 58px; height: 58px; }
+.pd .tc-env svg { width: 30px; height: 30px; }
+.pd-pasta { position: absolute; left: 28px; top: 22px; height: 62px; padding: 0 22px 0 16px; border-radius: 16px; background: #f8e3da; color: #8f3c20; font-weight: 700; font-size: 32px; display: flex; align-items: center; gap: 12px; opacity: 0; }
+.pd-pasta svg { width: 38px; height: 38px; }
+.pd-lista { position: absolute; left: 30px; width: 750px; top: 24px; border-radius: 26px; background: #fff; border: 2px solid var(--tc-borda); opacity: 0; }
+.pd-lista > * { position: absolute; }
+.pd-cab { left: 30px; top: 26px; display: flex; align-items: center; gap: 20px; font-size: 38px; font-weight: 800; white-space: nowrap; }
+.pd-cab svg { width: 54px; height: 54px; }
+.pd-it { left: 18px; right: 18px; height: 84px; border-radius: 22px; }
+.pd-it > * { position: absolute; }
+.pd-it b { left: 90px; top: 0; line-height: 84px; font-size: 38px; font-weight: 700; white-space: nowrap; }
+.pd-it i, .pd-it u { left: 12px; top: 14px; width: 56px; height: 56px; border-radius: 50%; }
+.pd-it i { border: 4px solid #d9d6ce; }
+.pd-it u { background: var(--tc-verde); padding: 11px; opacity: 0; }
+.pd-it.mais { background: #fbe4da; opacity: 0; }
+.pd-it.mais u { background: var(--tc-laranja); opacity: 1; }
+</style>
+<div class="tc pd" id="$IDc">
+  <div class="tc-app pd-app" id="$IDapp">
+    <div class="tc-barra"><i></i><i></i><i></i></div>
+    <div class="pd-faixa">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+    </div>
+    <div class="pd-area">
+      <div class="tc-ola" id="$IDola"><span id="$IDast"></span><p>Em que posso ajudar?</p></div>
+      <div class="pd-lista" id="$IDcv"><div class="pd-cab"><span id="$IDas2"></span>Conferindo</div></div>
+      <div class="tc-pedido" id="$IDpd">
+        <div class="pd-pasta" id="$IDpt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.500A1.5 1.5 0 0 1 21 9v9a1.5 1.5 0 0 1-1.5 1.500h-15A1.5 1.5 0 0 1 3 18z"/></svg>$R0</div>
+        <div class="tc-txt" id="$IDtx"><span class="tc-ph" id="$IDph">Type / for skills</span></div>
+        <div class="tc-linha"><div class="tc-mais">+</div><div class="tc-modos"><span>Chat</span><span class="on">Code</span></div>
+          <div class="tc-env" id="$IDenv"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="tc-cur" id="$IDcu"></div>
+</div>
+<script>
+<!--#inclui mo-base.js-->
+<!--#inclui tc-base.js-->
+// o pedido, uma linha por parte da fala: [texto, quantas linhas ele ocupa na caixa (até uns 38 caracteres em cada)]
+const LINHAS = [["Vou mandar essa proposta. Antes, confere:", 2], ["1. Os valores batem com a planilha?", 1], ["2. Tem nome ou data errada?", 1], ["3. Ficou alguma parte sem resposta?", 1]];
+const ITENS = ["Valores da planilha", "Nomes e datas", "Partes sem resposta"], A_MAIS = "Prazo já vencido";
+const q = (s) => "#$ID" + s, el = (s) => document.querySelector(q(s));
+el("ast").innerHTML = ASTER; el("as2").innerHTML = ASTER; el("cu").innerHTML = SETA;
+const VISTO = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500l4.800 4.800L19.500 7"/></svg>', EXCLAMA = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"><path d="M12 4.500v9.500M12 19.200v.1"/></svg>';
+const item = (id, txt, topo, mais) => `<div class="pd-it${mais ? " mais" : ""}" id="$ID${id}" style="top:${topo}px">${mais ? "" : "<i></i>"}<u>${mais ? EXCLAMA : VISTO}</u><b>${txt}</b></div>`;
+el("cv").insertAdjacentHTML("beforeend", ITENS.map((t, k) => item("i" + k, t, 110 + k * 90)).join("") + item("mais", A_MAIS, 112 + ITENS.length * 90, true));
+el("cv").style.height = 112 + ITENS.length * 90 + 84 + 18 + "px";
+// a altura da caixa: a soma das linhas escritas até ali, mais a pasta em cima e os botões embaixo
+let y = 0; const alturas = LINHAS.map(([t, n], k) => {
+  el("tx").insertAdjacentHTML("beforeend", `<span class="pd-l" id="$IDl${k}" style="top:${y}px">${t}</span>`);
+  y += n * 45 + 12; return 100 + y + 84;
+});
+el("tx").style.height = y + "px";
+const caixa = (h, t) => tl.to(q("pd"), { height: h, duration: .22, ease: "power2.out" }, t);
+const n = LINHAS.length, envio = T(2 + n), lista = T(3 + n);
+tl.fromTo(q("app"), { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: .34, ease: "power3.out" }, T(0));
+// a pasta: a caixa abre espaço primeiro, e só então ela chega
+caixa(270, T(1) - .1); tl.to(q("tx"), { y: 74, duration: .2, ease: "power2.out" }, T(1) - .1);
+tl.fromTo(q("pt"), { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .3, ease: "back.out(2.4)" }, T(1) + .06);
+// cada linha: a caixa cresce para cima e a digitação acompanha a fala (até o começo da parte seguinte, no máximo 1,4 s)
+LINHAS.forEach((l, k) => {
+  const t = T(2 + k), dura = Math.min(1.4, Math.max(.3, T(3 + k) - t - .15));
+  if (!k) { tl.to(q("ph"), { opacity: 0, duration: .06 }, t - .08); tl.to(q("ola"), { opacity: 0, y: -30, duration: .18 }, t - .05); }
+  caixa(alturas[k], t - .05); tl.set(q("l" + k), { opacity: 1 }, t); digita("$IDl" + k, t, dura);
+});
+// o envio: o cursor clica no botão, o texto sobe e a caixa volta ao tamanho dela
+cursor(q("cu"), [[envio - .4, 990, 1010, 0], [envio, 922, 1206, 1]]);
+tl.fromTo(q("env"), { scale: 1 }, { keyframes: [{ scale: .88, duration: .07, ease: "power2.in" }, { scale: 1, duration: .2, ease: "back.out(3)" }], immediateRender: false }, envio);
+tl.to(q("cu"), { x: 990, y: 1040, opacity: 0, duration: .22 }, envio + .16);
+tl.to([...LINHAS.map((l, k) => q("l" + k)), q("pt")], { opacity: 0, y: -60, duration: .16, ease: "power2.in" }, envio + .08);
+tl.to(q("pd"), { height: 190, duration: .3, ease: "power3.inOut" }, envio + .14);
+tl.to(q("tx"), { y: 0, duration: .1 }, envio + .24); tl.to(q("ph"), { opacity: 1, duration: .15 }, envio + .36);
+// a lista: cada item se marca na sua palavra; o item a mais cai e achata, porque é a surpresa
+tl.fromTo(q("cv"), { opacity: 0, y: 90 }, { opacity: 1, y: 0, duration: .32, ease: "back.out(1.4)" }, lista);
+ITENS.forEach((l, k) => tl.fromTo(q("i" + k) + " u", { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .24, ease: "back.out(3)" }, T(4 + n + k)));
+const cai = T(4 + n + ITENS.length);
+tl.fromTo(q("mais"), { opacity: 0, y: -70 }, { opacity: 1, y: 0, duration: .2, ease: "power3.in" }, cai - .16);
+tl.to(q("mais"), { keyframes: [{ scaleX: 1.012, scaleY: .86, duration: .06 }, { scaleX: 1, scaleY: 1, duration: .24, ease: "back.out(3)" }] }, cai + .04);
+sai(q("c"));
+</script>

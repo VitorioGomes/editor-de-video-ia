@@ -1,0 +1,51 @@
+<!-- O link que vira a barra do navegador: o link chega grande, só o fim dele rola para o valor novo, ele encolhe até a barra de endereço, a página troca e uma linha dela se marca. Serve para "troque só isto no link", "abra este endereço" ou "olha o que apareceu nesta página". M: [o link chega, o fim do link troca, o link vira a barra, a página troca, a linha se marca]. $R0 o começo do link, $R1 o fim antigo, $R2 o fim novo (com os três, até uns 20 caracteres). Troque os textos das duas páginas pelos do vídeo. -->
+<style>
+<!--#inclui tc-base.css-->
+.nv > * { position: absolute; }
+.nv-lk { left: 90px; top: 760px; width: 900px; height: 190px; border-radius: 95px; background: #fff; box-shadow: var(--tc-sombra); transform-origin: 0 0; opacity: 0; }
+.nv-lk > span { position: absolute; left: 34px; top: 0; line-height: 190px; font-family: var(--f-mono), monospace; font-weight: 600; font-size: 69px; white-space: pre; }
+.nv b.nv-fim { color: #b9502f; font-weight: 800; }
+.nv-jan { left: 90px; top: 500px; width: 900px; height: 760px; border-radius: 30px; background: #faf9f5; overflow: hidden; box-shadow: var(--tc-sombra); opacity: 0; }
+.nv-jan > *, .nv-alto > *, .nv-url > *, .nv-pg > *, .nv-ln > * { position: absolute; }
+.nv-alto { left: 0; right: 0; top: 0; height: 104px; background: #eceae4; z-index: 5; }
+.nv-alto > i { top: 44px; width: 16px; height: 16px; border-radius: 50%; background: #cbc8bf; }
+.nv-url { left: 116px; right: 26px; top: 16px; height: 72px; border-radius: 36px; background: #fff; }
+.nv-url > span { left: 30px; top: 0; line-height: 72px; font-family: var(--f-mono), monospace; font-weight: 600; font-size: 40px; white-space: pre; }
+.nv-pg { left: 0; right: 0; top: 104px; bottom: 0; background: #faf9f5; }
+.nv-tit { left: 40px; top: 32px; font-size: 56px; font-weight: 900; letter-spacing: -.02em; white-space: nowrap; }
+.nv-ln { left: 40px; right: 40px; height: 148px; border-radius: 22px; background: #fff; }
+.nv-ln small { left: 30px; top: 22px; font-size: 32px; font-weight: 600; color: var(--tc-apagado); }
+.nv-ln span { left: 30px; top: 64px; font-size: 48px; font-weight: 800; white-space: nowrap; }
+.nv-ln em { inset: 0; border-radius: 22px; background: #fbe4da; box-shadow: inset 0 0 0 5px var(--tc-laranja); opacity: 0; }
+</style>
+<div class="tc nv" id="$IDc">
+  <div class="nv-jan" id="$IDj">
+    <div class="nv-alto"><i style="left:26px"></i><i style="left:50px"></i><i style="left:74px"></i><div class="nv-url"><span id="$IDu" style="opacity:0">$R0<b class="nv-fim">$R2</b></span></div></div>
+    <div class="nv-pg" id="$IDa"><div class="nv-tit">Pedido 1</div>
+      <div class="nv-ln" style="top:128px"><small>Produto</small><span>Caneca azul</span></div><div class="nv-ln" style="top:292px"><small>Situação</small><span>Entregue</span></div><div class="nv-ln" style="top:456px"><small>Total</small><span>R$ 40,00</span></div></div>
+    <div class="nv-pg" id="$IDb" style="opacity:0"><div class="nv-tit">Pedido 2</div>
+      <div class="nv-ln" style="top:128px"><small>Produto</small><span>Caderno</span></div><div class="nv-ln" style="top:292px"><em id="$IDm"></em><small>Situação</small><span>A caminho</span></div><div class="nv-ln" style="top:456px"><small>Total</small><span>R$ 25,00</span></div></div>
+  </div>
+  <div class="nv-lk" id="$IDl"><span>$R0<b class="nv-fim" id="$IDf">$R1</b></span></div>
+</div>
+<script>
+<!--#inclui mo-base.js-->
+<!--#inclui tc-base.js-->
+const L = "#$IDl", E = 40 / 69; // a letra do link sobre a letra da barra: encolhido, o texto cai exatamente em cima do da barra
+tl.fromTo(L, { opacity: 0, y: 80, scale: .96 }, { opacity: 1, y: 0, scale: 1, duration: .34, ease: "back.out(1.4)" }, T(0));
+// só o fim rola; o resto do link fica parado, para o olho ir no que mudou
+troca("$IDf", T(1), "$R2", .32);
+tl.to(L, { keyframes: [{ scaleX: 1.02, scaleY: .94, duration: .06 }, { scaleX: 1, scaleY: 1, duration: .16, ease: "back.out(3)" }] }, T(1) + .3);
+// o link encolhe em arco até a barra, a janela sobe por baixo dele, e o texto da barra assume quando os dois coincidem
+const x = 90 + 116 + 30 - 90 - 34 * E, y = 500 + 16 + 36 - 760 - 95 * E;
+tl.to(L, { x, scale: E, duration: .46, ease: "power3.inOut" }, T(2));
+tl.to(L, { y, duration: .46, ease: "power2.inOut" }, T(2));
+tl.fromTo("#$IDj", { opacity: 0, y: 90 }, { opacity: 1, y: 0, duration: .36, ease: "power3.out" }, T(2) + .08);
+tl.set("#$IDu", { opacity: 1 }, T(2) + .45);
+tl.to(L, { opacity: 0, duration: .07 }, T(2) + .46);
+// a página nova entra pela direita, por cima da antiga
+tl.fromTo("#$IDb", { xPercent: 100, opacity: 1 }, { xPercent: 0, duration: .3, ease: "power3.out", immediateRender: false }, T(3));
+tl.set("#$IDa", { opacity: 0 }, T(3) + .3);
+tl.fromTo("#$IDm", { opacity: 0, scaleX: .2, transformOrigin: "0 50%" }, { opacity: 1, scaleX: 1, duration: .24, ease: "power2.out" }, T(4));
+sai("#$IDc");
+</script>
