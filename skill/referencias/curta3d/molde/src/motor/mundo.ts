@@ -134,6 +134,16 @@ export const LOOKS: Record<string, Look> = {
     skyTop: "#141d28", skyMid: "#1c2a36", horizon: "#263844", sunGlow: "#000000", fog: "#24343e", fogNear: 14, fogFar: 70,
     sun: "#ffeed6", sunI: 1.45, sunDir: [0.4, 0.5, 0.75], hemiSky: "#9db3c4", hemiGround: "#43342a", hemiI: 0.55, env: 0.22, rim: 1.25, ladoCor: "#ffd6a6", claudeProprio: 0.1,
   },
+  /** a portaria de um prédio, à noite: principal quente da guarita, recorte azul da noite e a pedra roxa mais escura que os dois */
+  portaria: {
+    skyTop: "#0c1338", skyMid: "#1a2658", horizon: "#3c3f72", sunGlow: "#000000", fog: "#262d55", fogNear: 14, fogFar: 70,
+    sun: "#ffeeda", sunI: 1.6, sunDir: [0.4, 0.5, 0.75], hemiSky: "#9fb0e4", hemiGround: "#463a44", hemiI: 0.52, env: 0.22, rim: 1.35, ladoCor: "#ffd9ac", claudeProprio: 0.12,
+  },
+  /** a cozinha à noite: principal quente das luminárias, azulejo petróleo mais escuro que os personagens e recorte frio da janela */
+  cozinha: {
+    skyTop: "#10202a", skyMid: "#173039", horizon: "#1f3f48", sunGlow: "#000000", fog: "#1b343c", fogNear: 14, fogFar: 70,
+    sun: "#ffe8cc", sunI: 1.75, sunDir: [0.4, 0.5, 0.75], hemiSky: "#8fb0b6", hemiGround: "#54382a", hemiI: 0.55, env: 0.22, rim: 1.25, ladoCor: "#ffcf9c", claudeProprio: 0.13,
+  },
   /** estúdio: fundo infinito escuro em degradê, luz principal de estúdio e recorte forte (uma coisa no centro) */
   estudio: {
     skyTop: "#0b0e15", skyMid: "#121722", horizon: "#1d2433", sunGlow: "#000000", fog: "#141925", fogNear: 25, fogFar: 120,

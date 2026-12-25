@@ -154,6 +154,49 @@ def dome(r, loc, m, scale=(1, 1, 1), parent=None, name=None):
     return finish(o, m, 0, smooth_angle=60, parent=parent, name=name)
 
 
+def anel_redondo(w, d, r, z, n=7):
+    """Contorno de um retângulo de cantos redondos (w x d, na altura z), anti-horário. Com r = w/2 e d = w, é um círculo."""
+    r = min(r, w / 2 - 1e-4, d / 2 - 1e-4); p = []
+    for cx, cy, a0 in ((w / 2 - r, d / 2 - r, 0), (-w / 2 + r, d / 2 - r, 90), (-w / 2 + r, -d / 2 + r, 180), (w / 2 - r, -d / 2 + r, 270)):
+        for i in range(n + 1):
+            a = math.radians(a0 + 90 * i / n); p.append((cx + r * math.cos(a), cy + r * math.sin(a), z))
+    return p
+
+
+def casca(aneis, m, parent=None, name=None, angulo=40):
+    """Malha por anéis (listas com o mesmo número de pontos): liga cada um ao seguinte e fecha o primeiro e o último."""
+    import bmesh
+    bm = bmesh.new(); vs = [[bm.verts.new(p) for p in a] for a in aneis]; n = len(aneis[0])
+    for a, b in zip(vs, vs[1:]):
+        for i in range(n):
+            bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]))
+    bm.faces.new(list(reversed(vs[0]))); bm.faces.new(vs[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name or "casca"); bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new(name or "casca", me); bpy.context.scene.collection.objects.link(o)
+    return finish(o, m, 0, smooth_angle=angulo, parent=parent, name=name)
+
+
+def cuba(w, d, h, r, t, fora, dentro, parent, nome, z0=0.0, afina=0.0, n=7, reta=False):
+    """Vaso OCO (pote, panela, lixeira, marmita): parede de espessura `t`, fundo, e o lado de dentro noutra cor (`dentro`,
+    mais escura). `afina`: quanto a base é menor que a boca. `reta`: a boca sem quina por fora, para receber a `tampa_rente`."""
+    def anel(ins, z):
+        k = afina * (1 - (z - z0) / h)
+        return anel_redondo(w - 2 * ins - 2 * k, d - 2 * ins - 2 * k, max(r - ins, 0.004), z, n)
+    b = min(0.02, h * 0.1)
+    borda = [anel(0, z0 + h), anel(t, z0 + h)] if reta else [anel(0, z0 + h - t * 0.4), anel(t * 0.25, z0 + h - t * 0.08), anel(t * 0.5, z0 + h), anel(t * 0.75, z0 + h - t * 0.08), anel(t, z0 + h - t * 0.5)]
+    casca([anel(b, z0), anel(b * 0.3, z0 + b * 0.3), anel(0, z0 + b)] + borda + [anel(t, z0 + h * 0.5), anel(t, z0 + t)], fora, parent, nome + "_fora")
+    casca([anel(t + 0.001, z0 + t + 0.001), anel(t + 0.001, z0 + h - t * 0.9), anel(t + 0.006, z0 + h - t * 0.9), anel(t + 0.008, z0 + t + 0.008)], dentro, parent, nome + "_forro")
+
+
+def tampa_rente(w, d, r, h, z0, m, parent=None, name=None):
+    """Tampa da largura exata da boca e sem quina embaixo: a lateral dela continua a do pote. Tampa que passa 1 cm da borda
+    vira um tracejado que corre no contorno."""
+    b = h * 0.45
+    an = lambda ins, z: anel_redondo(w - 2 * ins, d - 2 * ins, r - ins, z)
+    return casca([an(0, z0), an(0, z0 + h - b), an(b * 0.3, z0 + h - b * 0.3), an(b, z0 + h)], m, parent, name)
+
+
 def prism(xz, y0, y1, m):
     """Prisma triangular ao longo de Y a partir de um contorno (x, z) de 3 pontos (telhado)."""
     me = bpy.data.meshes.new("prism")

@@ -14,7 +14,7 @@ from mathutils import Vector
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
 import estilo as E
-from estilo import box, cyl, sphere, torus, tube, arc, prism, extrude, empty, pivot, adopt, screen, finish, dome, active
+from estilo import casca, cuba, tampa_rente, box, cyl, sphere, torus, tube, arc, prism, extrude, empty, pivot, adopt, screen, finish, dome, active
 
 PI = math.pi
 
@@ -3882,7 +3882,260 @@ def escada_biblioteca():
     return r
 
 
+# ---------------- a portaria (2026-12-25) ----------------
+def _mats_portaria():
+    globals().update(
+        PT_AZUL=E.mat("port_azul", "#22365f", 0.7, sheen=0.3),
+        PT_AZUL_E=E.mat("port_azul_escuro", "#16233f", 0.6, coat=0.2),
+        PT_OURO=E.mat("port_ouro", "#e0b04a", 0.3, 0.6, coat=0.4),
+        PT_VERNIZ=E.mat("port_verniz", "#14161d", 0.22, coat=0.8),
+        PT_AMAR=E.mat("port_amarelo", "#efb535", 0.42, coat=0.5),
+        PT_CINZA=E.mat("port_cinza", "#3a404c", 0.55, coat=0.2),
+        PT_MAD=E.mat("port_madeira", "#a06a3e", 0.45, coat=0.5),
+        PT_PAINEL=E.mat("port_painel", "#2c4a78", 0.6, coat=0.3),
+        PT_CREME=E.mat("port_creme", "#e6dcc6", 0.5, coat=0.4),
+        PT_TELA=E.mat("port_visor", "#10151c", 0.4),
+        PT_LUZ=E.mat("port_luz", "#ffe0a0", 0.4),
+        PT_BOTAO=E.mat("port_botao", "#c9c2b2", 0.5),
+        PT_VERM=E.mat("port_vermelho", "#d1463c", 0.4, coat=0.5),
+    )
+
+
+def quepe_porteiro():
+    """Quepe de porteiro (vai em cima do Claude, em y 1,0), 0,98 x 1,0 x 0,36 m. Aba para -Y."""
+    _mats_portaria()
+    r = empty("quepe_porteiro")
+    cyl(0.36, 0.13, (0, 0.02, 0.065), PT_AZUL_E, verts=64, bevel=0.012, parent=r)
+    cyl(0.366, 0.05, (0, 0.02, 0.05), PT_OURO, verts=64, bevel=0.014, parent=r)
+    # a copa: abre para cima e cai um pouco para trás, mais alta na frente
+    o = cyl(0.37, 0.13, (0, 0.03, 0.185), PT_AZUL, r2=0.485, verts=64, bevel=0.03, parent=r); o.rotation_euler = (0.1, 0, 0)
+    o = cyl(0.485, 0.07, (0, 0.036, 0.275), PT_AZUL, r2=0.44, verts=64, bevel=0.03, parent=r); o.rotation_euler = (0.1, 0, 0)
+    torus(0.478, 0.011, (0, 0.033, 0.246), PT_OURO, rot=(0.1, 0, 0), parent=r)
+    # a aba de verniz: meia-lua que desce para a frente
+    n = 24
+    fora = [(0.365 * math.cos(PI + PI * k / n), 0.02 + 0.62 * math.sin(PI + PI * k / n)) for k in range(n + 1)]
+    v = [(x, y, 0.035 - 0.085 * max(0.0, (-y - 0.3) / 0.3) ** 1.4 + dz) for dz in (-0.022, 0.022) for x, y in fora]
+    m = len(fora)
+    f = [tuple(range(m - 1, -1, -1)), tuple(range(m, 2 * m))] + [(i, (i + 1) % m, m + (i + 1) % m, m + i) for i in range(m)]
+    me = bpy.data.meshes.new("aba"); me.from_pydata(v, [], f); me.update()
+    o = bpy.data.objects.new("aba", me); bpy.context.scene.collection.objects.link(o)
+    E.active(o); bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.object.mode_set(mode="OBJECT")
+    E.finish(o, PT_VERNIZ, 0.01, 3, smooth_angle=50, parent=r, name="quepe_aba")
+    # o cordão e o emblema (uma chave numa placa redonda)
+    tube([(0.35 * math.cos(a), 0.02 + 0.372 * math.sin(a), 0.125 - 0.012 * math.sin(-a * 1.0)) for a in [PI + PI * k / 24 for k in range(25)]], 0.013, PT_OURO, parent=r)
+    cyl(0.088, 0.045, (0, -0.415, 0.2), PT_OURO, rot=(PI / 2 - 0.42, 0, 0), verts=40, bevel=0.012, parent=r)
+    g = empty("quepe_chave", (0, -0.443, 0.21), r); g.rotation_euler = (-0.42, 0, 0)
+    torus(0.026, 0.01, (0, 0, 0.026), PT_AZUL_E, rot=(PI / 2, 0, 0), parent=g)
+    box((0.017, 0.018, 0.075), (0, 0, -0.03), PT_AZUL_E, bevel=0.004, parent=g)
+    box((0.032, 0.018, 0.015), (0.014, 0, -0.056), PT_AZUL_E, bevel=0.004, parent=g)
+    return r
+
+
+def cancela_base():
+    """A caixa da cancela, 0,42 x 0,36 x 1,12 m. Visor em cancela_visor_tela, frente para -Y; o braço (três.js) gira a 0,80 m."""
+    _mats_portaria()
+    r = empty("cancela_base")
+    box((0.5, 0.44, 0.1), (0, 0, 0.05), PT_CINZA, bevel=0.025, parent=r)
+    box((0.4, 0.32, 0.9), (0, 0, 0.53), PT_AMAR, bevel=0.045, seg=5, parent=r)
+    box((0.44, 0.36, 0.1), (0, 0, 1.0), PT_CINZA, bevel=0.03, parent=r)
+    screen((0.34, 0.012, 0.3), (0, -0.166, 0.42), PT_TELA, r, "cancela_visor_tela")
+    cyl(0.085, 0.04, (0, 0, 1.06), PT_CINZA, verts=32, bevel=0.01, parent=r)
+    p = empty("cancela_luz", (0, 0, 0), r)
+    E.dome(0.078, (0, 0, 1.075), PT_LUZ, scale=(1, 1, 1.15), parent=p)
+    cyl(0.1, 0.09, (0, -0.19, 0.8), PT_CINZA, rot=(PI / 2, 0, 0), verts=36, bevel=0.016, parent=r)
+    return r
+
+
+def balcao_portaria():
+    """Balcão do porteiro, 1,4 x 0,56 x 0,52 m, com a frente lisa (os bilhetes são colados nela). Frente para -Y."""
+    _mats_portaria()
+    r = empty("balcao_portaria")
+    box((1.4, 0.56, 0.07), (0, 0, 0.485), PT_MAD, bevel=0.026, parent=r)
+    box((1.28, 0.46, 0.45), (0, 0.0, 0.225), PT_PAINEL, bevel=0.03, parent=r)
+    box((1.36, 0.54, 0.07), (0, 0, 0.035), PT_AZUL_E, bevel=0.025, parent=r)
+    return r
+
+
+def interfone_portaria():
+    """Interfone de mesa, 0,30 x 0,26 x 0,16 m, com o gancho e as teclas."""
+    _mats_portaria()
+    r = empty("interfone_portaria")
+    box((0.3, 0.25, 0.07), (0, 0, 0.035), PT_CREME, bevel=0.022, parent=r)
+    for i in range(3):
+        for k in range(3):
+            box((0.036, 0.034, 0.024), (0.02 + i * 0.05, -0.065 + k * 0.05, 0.078), (PT_VERM if i == 2 and k == 0 else PT_BOTAO), bevel=0.008, parent=r)
+    tube([(-0.09, -0.11 + 0.22 * k / 10, 0.105 + 0.02 * math.sin(PI * k / 10)) for k in range(11)], 0.024, PT_CINZA, parent=r)
+    for s in (-1, 1):
+        sphere(0.042, (-0.09, s * 0.105, 0.098), PT_CINZA, scale=(1, 0.8, 0.8), sub=3, parent=r)
+    return r
+
+
+# ---------------- a cozinha (2026-12-25) ----------------
+def _mats_cozinha():
+    globals().update(
+        GEL=E.mat("coz_geladeira", "#8fc4b7", 0.42, coat=0.6), GEL_D=E.mat("tinta_coz_forro", "#e6ecea", 0.5), GEL_P=E.mat("coz_prateleira", "#b9d6da", 0.25, coat=0.6),
+        CROMO=E.mat("coz_cromo", "#c9cdd2", 0.25, 0.8), POTE=E.mat("coz_pote", "#ee8326", 0.4, coat=0.5), POTE_D=E.mat("coz_pote_dentro", "#a8520f", 0.7), TAMPA=E.mat("coz_tampa", "#eadfca", 0.5, coat=0.4),
+        LIXO=E.mat("coz_lixo", "#5d6b7a", 0.4, 0.35, coat=0.3), LIXO_D=E.mat("coz_lixo_dentro", "#20262e", 0.85), PAN=E.mat("coz_panela", "#c43d34", 0.35, coat=0.8), PAN_D=E.mat("coz_panela_dentro", "#3a3f47", 0.5, 0.3),
+        CABO=E.mat("coz_cabo", "#25282e", 0.55), TAMPO=E.mat("coz_tampo", "#c08a55", 0.65), CORPO=E.mat("coz_corpo", "#28505c", 0.55, coat=0.3), RIPA=E.mat("tinta_coz_ripa", "#1b3a44", 0.7),
+        MAR=E.mat("coz_marmita", "#3f8f84", 0.45, coat=0.5), MAR_D=E.mat("coz_marmita_dentro", "#1f4a45", 0.7), CART=E.mat("coz_pasta", "#e0a93c", 0.65), CART_D=E.mat("coz_pasta_dentro", "#8d621b", 0.8), SINO=E.mat("coz_sino", "#e3b04b", 0.28, 0.6),
+    )
+
+
+def geladeira():
+    """Geladeira retrô OCA, 1,30 x 0,80 x 2,15 m: três prateleiras (apoio a 0,40, 0,95 e 1,50 m), a lâmpada e a porta em
+    geladeira_porta (rotação y de 0 a -1,95 abre). A frente da porta tem um painel em geladeira_tela."""
+    _mats_cozinha()
+    r = empty("geladeira"); W, D, H, e = 1.3, 0.8, 2.15, 0.07; meio = 0.36 + (H - 0.42) / 2
+    box((W, D, 0.36), (0, 0, 0.21), GEL, bevel=0.05, parent=r)
+    for s in (-1, 1):
+        box((e, D, H - 0.3), (s * (W - e) / 2, 0, meio), GEL, bevel=0.03, parent=r)
+        box((0.012, D - 0.1, 1.69), (s * (W / 2 - e - 0.006), 0, 1.2), GEL_D, bevel=0.003, parent=r)
+        cyl(0.05, 0.04, (s * 0.5, -0.28, 0.02), CABO, verts=18, bevel=0.008, parent=r)
+    box((W, D, 0.12), (0, 0, H - 0.06), GEL, bevel=0.055, parent=r)
+    box((W - 0.02, 0.06, H - 0.3), (0, D / 2 - 0.03, meio), GEL, bevel=0.02, parent=r)
+    box((W - 2 * e, 0.02, 1.69), (0, D / 2 - 0.07, 1.2), GEL_D, bevel=0.004, parent=r)
+    box((W - 2 * e, D - 0.1, 0.02), (0, 0, 2.03), GEL_D, bevel=0.004, parent=r)
+    box((W - 2 * e, D - 0.06, 0.03), (0, 0, 0.385), GEL_D, bevel=0.006, parent=r)
+    for z in (0.935, 1.485):
+        box((W - 2 * e, D - 0.12, 0.03), (0, 0.02, z), GEL_P, bevel=0.008, parent=r)
+    cyl(0.09, 0.03, (0, 0.05, 2.005), E.mat("tinta_coz_lampada", "#fff3d6", 0.4, emit="#fff0cc", emit_k=2.2), verts=28, bevel=0.01, parent=r)
+    p = pivot("geladeira_porta", (-W / 2 + 0.02, -D / 2, 0), r); y = -D / 2 - 0.0555
+    adopt(box((W, 0.11, 1.75), (0, y, 1.265), GEL, bevel=0.05, seg=5), p)
+    adopt(box((W - 0.2, 0.012, 1.55), (0, -D / 2 - 0.006, 1.265), GEL_D, bevel=0.003), p)
+    adopt(tube([(0.545, y - 0.05, 1.05), (0.545, y - 0.13, 1.08), (0.545, y - 0.13, 1.46), (0.545, y - 0.05, 1.49)], 0.024, CROMO), p)
+    adopt(screen((0.9, 0.004, 1.12), (-0.06, y - 0.057, 1.36), E.TELA, r, "geladeira_tela"), p)
+    return r
+
+
+def pote_comida():
+    """Pote de plástico OCO, 0,36 x 0,30 x 0,27 m. Tampa em pote_comida_tampa (rotação x negativa abre), etiqueta em pote_comida_face."""
+    _mats_cozinha()
+    r = empty("pote_comida")
+    cuba(0.36, 0.30, 0.235, 0.06, 0.016, POTE, POTE_D, r, "pc", afina=0.012, reta=True)
+    p = pivot("pote_comida_tampa", (0, 0.15, 0.235), r)
+    adopt(tampa_rente(0.36, 0.30, 0.06, 0.038, 0.235, TAMPA), p)
+    screen((0.27, 0.004, 0.155), (0, -0.1485, 0.122), E.PAPEL, r, "pote_comida_face")
+    return r
+
+
+def lixeira():
+    """Lixeira de pedal OCA, 0,64 de boca x 0,70 m. Tampa em lixeira_tampa (rotação x de 0 a -1,7 abre para trás)."""
+    _mats_cozinha()
+    r = empty("lixeira")
+    cuba(0.64, 0.64, 0.62, 0.32, 0.03, LIXO, LIXO_D, r, "lx", z0=0.03, afina=0.04, n=12)
+    cyl(0.27, 0.05, (0, 0, 0.025), CABO, verts=48, bevel=0.012, parent=r)
+    p = pivot("lixeira_tampa", (0, 0.33, 0.64), r)
+    adopt(cyl(0.33, 0.05, (0, 0, 0.675), CROMO, verts=48, bevel=0.02), p)
+    box((0.16, 0.16, 0.035), (0, -0.33, 0.05), CABO, bevel=0.012, parent=r)
+    return r
+
+
+def panela():
+    """Panela OCA esmaltada, 0,66 de boca x 0,34 m, com alças. O caldo é o disco panela_caldo (mude a altura para encher)."""
+    _mats_cozinha()
+    r = empty("panela")
+    cuba(0.66, 0.66, 0.34, 0.33, 0.022, PAN, PAN_D, r, "pn", afina=0.02, n=12)
+    for s in (-1, 1):
+        tube([(s * 0.32, -0.09, 0.26), (s * 0.42, -0.08, 0.27), (s * 0.44, 0, 0.272), (s * 0.42, 0.08, 0.27), (s * 0.32, 0.09, 0.26)], 0.02, CABO, parent=r)
+    cyl(0.302, 0.01, (0, 0, 0.17), E.mat("tinta_coz_caldo", "#f0a04a", 0.35, emit="#e8801e", emit_k=0.35), verts=48, bevel=0.002, parent=r, name="panela_caldo")
+    return r
+
+
+def ilha_cozinha():
+    """Ilha, 3,40 x 0,90 m, tampo a 0,75 m, com o fogão embutido à esquerda (x -0,95) no nó ilha_fogao: a panela apoia a 0,82 m."""
+    _mats_cozinha()
+    r = empty("ilha_cozinha"); X = -0.95
+    box((3.2, 0.72, 0.68), (0, 0.02, 0.34), CORPO, bevel=0.02, parent=r)
+    for k in range(1, 11):
+        box((0.014, 0.004, 0.6), (-1.6 + k * 0.291, -0.342, 0.34), RIPA, bevel=0.0015, seg=1, parent=r)
+    box((3.4, 0.9, 0.07), (0, 0, 0.715), TAMPO, bevel=0.025, parent=r)
+    p = pivot("ilha_fogao", (X, 0, 0.75), r)
+    adopt(box((0.86, 0.72, 0.004), (X, 0, 0.751), E.mat("tinta_coz_vidro", "#17191e", 0.25), bevel=0.0015, seg=1), p)
+    adopt(cyl(0.13, 0.03, (X, 0, 0.766), E.mat("tinta_coz_boca", "#3a3e47", 0.5), verts=32, bevel=0.01), p)
+    for a in range(4):
+        t = math.radians(45 + a * 90)
+        adopt(box((0.24, 0.024, 0.03), (X + 0.25 * math.cos(t), 0.25 * math.sin(t), 0.805), CABO, bevel=0.008, rot=(0, 0, t)), p)
+        adopt(cyl(0.014, 0.06, (X + 0.35 * math.cos(t), 0.35 * math.sin(t), 0.78), CABO, verts=12, bevel=0.004), p)
+    return r
+
+
+def bancada_cozinha():
+    """Bancada do fundo, 2,46 x 0,66 x 0,93 m, com os vãos das portas pintados e puxadores dourados."""
+    _mats_cozinha()
+    r = empty("bancada_cozinha")
+    box((2.4, 0.58, 0.88), (0, 0.02, 0.44), E.mat("coz_armario", "#2f6b72", 0.6, coat=0.25), bevel=0.02, seg=3, parent=r)
+    for k in range(4):
+        x = -0.9 + k * 0.6
+        if k:
+            box((0.014, 0.004, 0.76), (x - 0.3, -0.272, 0.48), RIPA, bevel=0.0015, seg=1, parent=r)
+        cyl(0.016, 0.16, (x + (0.21 if k % 2 else -0.21), -0.31, 0.68), SINO, verts=12, bevel=0.005, parent=r)
+    box((2.46, 0.66, 0.05), (0, 0, 0.905), TAMPO, bevel=0.012, seg=3, parent=r)
+    return r
+
+
+def marmita():
+    """Marmita OCA de dois vãos, 0,46 x 0,34 x 0,25 m. Tampa em marmita_tampa (rotação x negativa abre), etiqueta em marmita_face."""
+    _mats_cozinha()
+    r = empty("marmita")
+    cuba(0.46, 0.34, 0.2, 0.05, 0.018, MAR, MAR_D, r, "mm", afina=0.008, reta=True)
+    box((0.014, 0.302, 0.14), (0, 0, 0.09), MAR, bevel=0.004, parent=r)
+    p = pivot("marmita_tampa", (0, 0.17, 0.2), r)
+    adopt(tampa_rente(0.46, 0.34, 0.05, 0.046, 0.2, TAMPA), p)
+    screen((0.33, 0.004, 0.14), (0, -0.1715, 0.102), E.PAPEL, r, "marmita_face")
+    return r
+
+
+def avental_claude():
+    """Avental para o Claude, 0,76 x 0,05 x 0,27 m: o pano liso e a faixa da cintura. Sem contorno (tinta_*), porque encosta no corpo."""
+    r = empty("avental_claude")
+    box((0.722, 0.035, 0.252), (0, 0, 0.126), E.mat("tinta_coz_avental", "#ece4d4", 0.9, sheen=0.3), bevel=0.016, parent=r)
+    box((0.756, 0.045, 0.049), (0, 0, 0.242), E.mat("tinta_coz_faixa", "#2f7f78", 0.8, sheen=0.3), bevel=0.016, parent=r)
+    return r
+
+
+def chapeu_chef():
+    """Chapéu de cozinheiro para o Claude, 0,64 x 0,5 m: a faixa e os gomos."""
+    r = empty("chapeu_chef"); P = E.mat("coz_chapeu", "#ebe7df", 0.8, sheen=0.25)
+    cyl(0.27, 0.16, (0, 0, 0.08), P, verts=40, bevel=0.03, parent=r)
+    for k in range(7):
+        a = 2 * PI * k / 7
+        sphere(0.17, (math.cos(a) * 0.15, math.sin(a) * 0.15, 0.3), P, scale=(1, 1, 0.92), parent=r)
+    sphere(0.2, (0, 0, 0.36), P, scale=(1, 1, 0.9), parent=r)
+    return r
+
+
+def pasta_aberta():
+    """Pasta de papel OCA em pé, 0,92 x 0,33 x 0,72 m, com a orelha e a frente mais baixa: as folhas saem de dentro. Etiqueta em pasta_aberta_face."""
+    _mats_cozinha()
+    r = empty("pasta_aberta"); L, Q = 0.92, 0.30
+    box((L, 0.03, 0.64), (0, Q / 2, 0.32), CART, bevel=0.012, parent=r)
+    box((0.34, 0.03, 0.12), (-0.24, Q / 2, 0.66), CART, bevel=0.012, parent=r)
+    box((L, 0.03, 0.46), (0, -Q / 2, 0.23), CART, bevel=0.012, parent=r)
+    for s in (-1, 1):
+        box((0.02, Q - 0.02, 0.44), (s * (L / 2 - 0.012), 0, 0.22), CART_D, bevel=0.004, parent=r)
+    box((L - 0.03, Q - 0.02, 0.02), (0, 0, 0.012), CART_D, bevel=0.004, parent=r)
+    screen((0.72, 0.004, 0.24), (0, -Q / 2 - 0.0165, 0.24), E.PAPEL, r, "pasta_aberta_face")
+    return r
+
+
+def despertador():
+    """Despertador de dois sinos, 0,60 x 0,26 x 0,76 m. O mostrador é o quadrado despertador_face, dentro do círculo creme."""
+    _mats_cozinha()
+    r = empty("despertador")
+    cyl(0.29, 0.2, (0, 0, 0.36), E.mat("coz_despertador", "#d8483c", 0.4, coat=0.7), rot=(PI / 2, 0, 0), verts=56, bevel=0.03, parent=r)
+    cyl(0.245, 0.012, (0, -0.1, 0.36), E.mat("tinta_coz_mostrador", "#ece4d4", 0.8), rot=(PI / 2, 0, 0), verts=56, bevel=0.003, parent=r)
+    screen((0.345, 0.004, 0.345), (0, -0.1075, 0.36), E.mat("tinta_coz_mostrador", "#ece4d4", 0.8), r, "despertador_face")
+    for s in (-1, 1):
+        dome(0.13, (s * 0.17, 0, 0.62), SINO, scale=(1, 1, 0.8), parent=r)
+        cyl(0.02, 0.1, (s * 0.16, 0, 0.6), CABO, verts=14, bevel=0.004, parent=r)
+        cyl(0.03, 0.16, (s * 0.19, 0, 0.07), CABO, verts=16, bevel=0.01, parent=r, rot=(0, -s * 0.35, 0))
+    cyl(0.028, 0.09, (0, 0, 0.72), CABO, rot=(0, PI / 2, 0), verts=16, bevel=0.01, parent=r)
+    cyl(0.014, 0.12, (0, 0, 0.66), CABO, verts=12, bevel=0.003, parent=r)
+    return r
+
+
 PECAS = {
+    "geladeira": geladeira, "pote_comida": pote_comida, "lixeira": lixeira, "panela": panela, "ilha_cozinha": ilha_cozinha, "bancada_cozinha": bancada_cozinha, "marmita": marmita, "avental_claude": avental_claude, "chapeu_chef": chapeu_chef, "pasta_aberta": pasta_aberta, "despertador": despertador,
     "claude": claude, "pessoa": pessoa, "pessoa_b": pessoa_b,
     "computador": computador, "notebook": notebook, "celular": celular, "mesa": mesa,
     "caixa_arquivo": caixa_arquivo, "documento": documento, "pasta": pasta, "cadeado": cadeado, "lupa": lupa,
@@ -3912,6 +4165,7 @@ PECAS = {
     "tijolo_baiano": tijolo_baiano, "tijolos_pilha": tijolos_pilha, "palete_tijolos": palete_tijolos, "capacete_obra": capacete_obra, "colher_pedreiro": colher_pedreiro, "betoneira": betoneira, "carrinho_mao": carrinho_mao, "monte_areia": monte_areia, "sacos_cimento": sacos_cimento, "andaime": andaime, "pilar_obra": pilar_obra, "mandacaru": mandacaru, "refletor_obra": refletor_obra,
     "mesa_claude": mesa_claude, "pufe_redondo": pufe_redondo,
     "balcao_biblioteca": balcao_biblioteca, "fichario_biblioteca": fichario_biblioteca, "oculos_claude": oculos_claude, "livros_degrau": livros_degrau, "escada_biblioteca": escada_biblioteca,
+    "quepe_porteiro": quepe_porteiro, "cancela_base": cancela_base, "balcao_portaria": balcao_portaria, "interfone_portaria": interfone_portaria,
     "agente": agente, "chip_gigante": chip_gigante, "martelo": martelo, "lapis_agente": lapis_agente, "cartola_agente": cartola_agente, "veu_agente": veu_agente, "laco_agente": laco_agente, "envelope_convite": envelope_convite, "ampulheta": ampulheta, "caixa_presente": caixa_presente, "mao_funcionario": mao_funcionario,
     "balcao_cartorio": balcao_cartorio, "carimbo": carimbo, "almofada_carimbo": almofada_carimbo, "pilha_processos": pilha_processos, "pilha_processos_alta": pilha_processos_alta, "estante_livros_registro": estante_livros_registro,
     "arquivo_aco_gavetas": arquivo_aco, "luminaria_banqueiro": luminaria_banqueiro, "painel_senha": painel_senha, "fila_poste": fila_poste,
