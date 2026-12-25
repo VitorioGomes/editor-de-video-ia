@@ -34,19 +34,27 @@ def chave() -> str:
 _PASTA_DO_TEXTO: Path | None = None  # a pasta do vídeo que está sendo narrado (o pronuncia.md dela vale só para ele)
 
 
+# Grafias que já vêm prontas, em português. Escrito normal, "Claude Code" saiu errado em 4 de 4 e o voz parava com o
+# crédito gasto (2026-12-25). A linha da pessoa no pronuncia.md vale no lugar destas, inclusive o traço (sem troca).
+PRONTAS = [("Claude Code", "Clóud Côudi")]
+
+
 def trocas() -> list[tuple[str, str]]:
     """Linhas da tabela do pronuncia.md: | Na tela | Para a voz |. Traço quer dizer sem troca.
     O pronuncia.md ao lado do texto vale só para aquele vídeo ("1" falado "um" numa série) e vem antes do banco da
-    pessoa (meu-estilo/pronuncia.md), que vale para todos os vídeos dela."""
-    res = []
+    pessoa (meu-estilo/pronuncia.md), que vale para todos os vídeos dela. Por último entram as PRONTAS."""
+    res, anotadas = [], set()
     for banco in ([_PASTA_DO_TEXTO / "pronuncia.md"] if _PASTA_DO_TEXTO else []) + [MEU_ESTILO / "pronuncia.md"]:
         if banco.exists():
             res += _ler_banco(banco)
+            anotadas |= {_limpa(tela) for tela, _ in _ler_banco(banco, 0)}
+    if (config().get("idioma") or "pt").lower().startswith("pt"):
+        res += [(tela, voz) for tela, voz in PRONTAS if _limpa(tela) not in anotadas]
     return res
 
 
 def _ler_banco(banco: Path, coluna: int = 1) -> list[tuple[str, str]]:
-    """coluna 1: a grafia para a voz; coluna 2: os sons que a voz tem que fazer (ver o fonemas.py)."""
+    """coluna 0: só o que está anotado; coluna 1: a grafia para a voz; coluna 2: os sons que a voz tem que fazer (ver o fonemas.py)."""
     res = []
     for linha in banco.read_text(encoding="utf-8").splitlines():
         cel = [c.strip() for c in linha.strip().strip("|").split("|")]
