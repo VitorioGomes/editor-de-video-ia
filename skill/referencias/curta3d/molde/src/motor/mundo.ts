@@ -114,6 +114,11 @@ export const LOOKS: Record<string, Look> = {
     skyTop: "#0f1b33", skyMid: "#1a3148", horizon: "#2b4a5c", sunGlow: "#000000", fog: "#23394a", fogNear: 14, fogFar: 70,
     sun: "#ffefd8", sunI: 1.75, sunDir: [0.4, 0.5, 0.75], hemiSky: "#9db9cc", hemiGround: "#4a4038", hemiI: 0.52, env: 0.22, rim: 1.35, ladoCor: "#ffdcb4", claudeProprio: 0.13,
   },
+  /** a obra no fim da tarde: principal morna e baixa, recorte laranja do sol que se põe e o fundo mais escuro que os dois */
+  obra: {
+    skyTop: "#1c2f56", skyMid: "#8a5674", horizon: "#e08a5c", sunGlow: "#000000", fog: "#8a5a55", fogNear: 14, fogFar: 80,
+    sun: "#ffe9cc", sunI: 1.75, sunDir: [0.4, 0.5, 0.75], hemiSky: "#a9a6c8", hemiGround: "#6a4630", hemiI: 0.52, env: 0.22, rim: 1.45, ladoCor: "#ffb070", claudeProprio: 0.13,
+  },
   /** estúdio: fundo infinito escuro em degradê, luz principal de estúdio e recorte forte (uma coisa no centro) */
   estudio: {
     skyTop: "#0b0e15", skyMid: "#121722", horizon: "#1d2433", sunGlow: "#000000", fog: "#141925", fogNear: 25, fogFar: 120,

@@ -66,7 +66,7 @@ export type Medida = { f: number; tipo: Tipo; quem: string; olhos: { quem: strin
  * `cartao(f)`: há cartão no alto neste quadro; `cartaoBase(f)`: a base dele (px do topo). Use baseDoCartao(CARTOES),
  * que pega a base medida pelo conferir.mjs (ou a `base` do cartão, ou 900).
  */
-export const dialogo = (atores: Record<string, Ator>, o: { max?: number; conjuntoACada?: number; cartao?: (f: number) => boolean; cartaoBase?: (f: number) => number; margem?: number; comeco?: Tipo; fim?: Tipo } = {}) => {
+export const dialogo = (atores: Record<string, Ator>, o: { max?: number; conjuntoACada?: number; cartao?: (f: number) => boolean; cartaoBase?: (f: number) => number; margem?: number; comeco?: Tipo; fim?: Tipo; /** os planos ditos à mão de uma fala: [quadro em que começa, tipo]; o primeiro vale desde o corte */ planos?: Record<number, [number, Tipo][]> } = {}) => {
   const max = o.max ?? 3.2, cada = o.conjuntoACada ?? 3;
   const cartao = o.cartao ?? (() => false);
   const cartaoBase = o.cartaoBase ?? (() => 840);
@@ -92,6 +92,7 @@ export const dialogo = (atores: Record<string, Ator>, o: { max?: number; conjunt
     const quem = atores[t.quem] ? t.quem : nomes[0];
     const troca = i > 0 && TURNOS[i - 1].quem !== t.quem;
     if (troca) trocas++;
+    if (o.planos?.[i]) { o.planos[i].forEach(([f, tipo], k, l) => lista.push({ f: k ? f : f0, ate: k + 1 < l.length ? l[k + 1][0] : f1, tipo, quem })); return; }
     let primeiro: Tipo = i === 0 ? o.comeco ?? "close" : troca && trocas % cada === 0 ? "conjunto" : "close";
     if (i === TURNOS.length - 1 && o.fim) primeiro = o.fim;
     const dur = (f1 - f0) / FPS;

@@ -35,6 +35,8 @@
 //                     postas e pista clara. As luzes apagam pelo posar(f, forca). Use com LOOKS.festa.
 //   posto(kit)           posto de gasolina à noite, no Natal: cobertura acesa, bomba no centro, colunas com luzinhas, pinheiro,
 //                     totem, loja acesa e cidade. O visor da bomba dispara pelo posar(f, forca, bombeia). Use com LOOKS.posto.
+//   obra(kit)            obra no sertão, no pôr do sol: a parede de tijolo que sobe torta, andaime, betoneira, areia, mandacaru,
+//                     lâmpadas e o rio. A parede cresce e o tijolo cai pelo posar(f, fiadas, cai). Use com LOOKS.obra.
 // As partes também servem soltas: pisoTextura(), pisoMadeira(), paisagem(), cartaz(), telaCodigo(), telaGrafico(),
 // cidade(), lua(), cordaoDeLuzes(), PoeiraNoAr, volumeDeLuz().
 import * as THREE from "three";
@@ -1729,5 +1731,97 @@ export const posto = (kit: Kit) => {
     luzes.forEach(({ s, i }) => { (s.material as THREE.SpriteMaterial).opacity = Math.min(1, forca * 1.2) * (0.42 + 0.58 * Math.pow(0.5 + 0.5 * Math.sin(f * 0.16 - i * 0.8), 1.4)); });
     pontos.forEach(([l, i]) => { l.intensity = i * forca; }); mp.color.setScalar(0.12 + 0.88 * forca);
     const n = Math.round(Math.max(0, f - bombeia) * 0.83 * 100) / 100; tela.redesenhar(String(n), visor(n));
+  } };
+};
+
+// ---------------- a obra no fim da tarde (2026-12-23) ----------------
+/**
+ * Uma obra no sertão, no pôr do sol: a parede de tijolo baiano entre os dois, que sobe torta a cada corte, o andaime, os pilares com
+ * vergalhão, a betoneira, a areia, os sacos de cimento, o mandacaru, a gambiarra de lâmpadas e o rio com a cidade acendendo no fundo.
+ * Use com LOOKS.obra e `aoRaio: 0.6`.
+ * Devolve { grupo, posar(f, fiadas, cai?) }: chame a cada quadro; `fiadas` é quantas fiadas a parede tem agora; `cai` é o quadro em
+ * que o tijolo solto de cima escorrega e cai.
+ */
+export const obra = (kit: Kit) => {
+  const g = new THREE.Group(), R = rng(37), PI2 = Math.PI * 2;
+  const plano = (w: number, h: number, mat: THREE.Material, p: V3, rot: V3 = [0, 0, 0]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(...p); m.rotation.set(...rot); m.layers.set(NOINK); g.add(m); return m; };
+  // o chão de terra batida, com marca de roda e respingo de cimento
+  const chao = tex(2048, 2048, (c) => {
+    c.fillStyle = "#86674f"; c.fillRect(0, 0, 2048, 2048);
+    for (let i = 0; i < 90; i++) { const x = R() * 2048, y = R() * 2048, q = 60 + R() * 240, r = c.createRadialGradient(x, y, 4, x, y, q), cor = R() > 0.5 ? "190,134,88" : "78,48,32"; r.addColorStop(0, `rgba(${cor},0.28)`); r.addColorStop(1, `rgba(${cor},0)`); c.fillStyle = r; c.fillRect(x - q, y - q, 2 * q, 2 * q); }
+    for (let i = 0; i < 24000; i++) { c.fillStyle = R() > 0.5 ? `rgba(230,180,130,${0.05 + R() * 0.16})` : `rgba(50,28,18,${0.05 + R() * 0.18})`; const t = 2 + R() * 5; c.fillRect(R() * 2048, R() * 2048, t, t); }
+    c.strokeStyle = "rgba(70,42,28,0.35)"; c.lineWidth = 34; for (const x of [560, 700]) { c.beginPath(); c.moveTo(x, 0); c.bezierCurveTo(x + 160, 600, x - 120, 1300, x + 90, 2048); c.stroke(); }
+    for (let i = 0; i < 46; i++) { c.fillStyle = `rgba(178,172,160,${0.25 + R() * 0.4})`; c.beginPath(); c.ellipse(900 + R() * 700, 700 + R() * 600, 6 + R() * 26, 4 + R() * 15, R() * 3, 0, 7); c.fill(); }
+  });
+  plano(13, 13, new THREE.MeshStandardMaterial({ map: chao, roughness: 0.95 }), [0, 0, 0.6], [-Math.PI / 2, 0, 0]).receiveShadow = true;
+  plano(60, 26, new THREE.MeshStandardMaterial({ color: "#5e3d2c", roughness: 1 }), [0, -0.02, -12], [-Math.PI / 2, 0, 0]);
+  const mancha = tex(256, 256, (c) => { const r = c.createRadialGradient(128, 128, 20, 128, 128, 126); r.addColorStop(0, "rgba(30,14,10,0.62)"); r.addColorStop(0.6, "rgba(30,14,10,0.34)"); r.addColorStop(1, "rgba(30,14,10,0)"); c.fillStyle = r; c.fillRect(0, 0, 256, 256); });
+  const quieta = (ob: THREE.Object3D) => ob.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh) { m.castShadow = false; m.layers.set(NOINK); } });
+  const sombra = (l: number, p: number, x: number, z: number, ry = 0, y = 0.012) => plano(l, p, new THREE.MeshBasicMaterial({ map: mancha, transparent: true, depthWrite: false }), [x, y, z], [-Math.PI / 2, 0, ry]);
+  const pe = (n: string, x: number, y: number, z: number, ry = 0, s?: [number, number], esc = 1) => { const p = peca(kit, n, esc !== 1 ? { escala: esc } : {}); p.position.set(x, y, z); p.rotation.y = ry; quieta(p); g.add(p); if (s) sombra(...s, x, z, ry); return p; };
+  // o que fica atrás do Vitório (à esquerda) e do Claude (à direita)
+  pe("andaime", -2.75, 0, -2.7, 0.42, [2.5, 1.7]);
+  pe("betoneira", -1.55, 0, -1.55, 0.5, [1.9, 1.7]);
+  pe("sacos_cimento", -3.0, 0, -0.75, 0.5, [1.5, 1.1]);
+  pe("monte_areia", -4.1, -0.52, -2.3, -0.3, [2.7, 2.2]);
+  pe("carrinho_mao", 3.7, 0, -1.2, -0.9, [1.2, 2.0]);
+  pe("tijolos_pilha", 3.5, 0, -2.9, -0.35, [1.8, 1.4]);
+  for (const [x, z] of [[-1.75, -4.3], [0.55, -4.5], [2.75, -4.3]]) pe("pilar_obra", x, 0, z, 0, [0.9, 0.9]);
+  pe("mandacaru", 4.3, 0, -5.6, 0.2, [1.4, 1.0], 1.25); pe("mandacaru", -4.7, 0, -5.4, -0.5, [1.4, 1.0], 1.1);
+  pe("refletor_obra", 1.75, 0, -3.3, -0.35, [1.1, 1.0], 1.1);
+  // a parede: tijolo por tijolo, cada fiada com a massa embaixo e mais torta que a de baixo
+  const FIADAS = 10, N = 6, H = 0.215, X0 = -0.62, Z0 = -1.95, fiadas: THREE.Group[] = [];
+  const massa = new THREE.MeshStandardMaterial({ color: "#a39f95", roughness: 0.95 });
+  for (let c = 0; c < FIADAS; c++) {
+    const fi = new THREE.Group(), torto = 0.0052 * c * c; fi.position.set(torto * 0.85, c * H, 0); fi.rotation.z = Math.sin(c * 1.9) * 0.012 - 0.0042 * c;
+    const meia = c % 2 ? 0.2 : 0, n = c >= 8 ? N - 2 : N;
+    for (let k = 0; k < n; k++) {
+      const t = peca(kit, "tijolo_baiano"); t.position.set(k * 0.405 + meia + (R() - 0.5) * 0.02, 0.012 + R() * 0.008, (R() - 0.5) * (0.02 + 0.008 * c)); t.rotation.set(0, (R() - 0.5) * (0.03 + 0.018 * c), (R() - 0.5) * (0.012 + 0.009 * c)); quieta(t); fi.add(t);
+    }
+    const m = new THREE.Mesh(new THREE.BoxGeometry(n * 0.405 - 0.02, H, 0.15), massa); m.position.set((n - 1) * 0.2025 + meia, H / 2, 0); m.layers.set(NOINK); fi.add(m);
+    fiadas.push(fi);
+  }
+  const parede = new THREE.Group(); parede.position.set(X0, 0, Z0); fiadas.forEach((x) => parede.add(x)); g.add(parede); sombra(3.4, 1.3, X0 + 1.05, Z0 + 0.12);
+  const solto = peca(kit, "tijolo_baiano", { cores: { obra_tijolo: "#e8cdb0", obra_tijolo_escuro: "#a5805f" }, escala: 1.12 }); quieta(solto); parede.add(solto);
+  // o céu: o sol já baixo, a serra, o rio e a cidade acendendo do outro lado
+  const ceu = tex(2048, 1024, (c) => {
+    const W = 2048, H2 = 1024, l = c.createLinearGradient(0, 0, 0, H2); l.addColorStop(0, "#1c2f56"); l.addColorStop(0.34, "#4b4a78"); l.addColorStop(0.56, "#a9607a"); l.addColorStop(0.7, "#cf8368"); l.addColorStop(0.78, "#e6b07a"); l.addColorStop(1, "#c77a4e"); c.fillStyle = l; c.fillRect(0, 0, W, H2);
+    const s = c.createRadialGradient(1240, 770, 10, 1240, 770, 420); s.addColorStop(0, "rgba(255,226,160,0.95)"); s.addColorStop(0.16, "rgba(255,200,120,0.55)"); s.addColorStop(1, "rgba(255,170,100,0)"); c.fillStyle = s; c.fillRect(0, 300, W, 724);
+    for (let i = 0; i < 26; i++) { const x = R() * W, y = 250 + R() * 400, w = 120 + R() * 340; c.fillStyle = `rgba(${y > 480 ? "255,190,140" : "210,130,150"},${0.1 + R() * 0.16})`; c.beginPath(); c.ellipse(x, y, w, 7 + R() * 14, 0, 0, 7); c.fill(); }
+    for (let i = 0; i < 70; i++) { c.fillStyle = `rgba(255,240,220,${0.2 + R() * 0.5})`; c.beginPath(); c.arc(R() * W, R() * 260, 1 + R() * 1.4, 0, 7); c.fill(); }
+    const serra = (base: number, amp: number, cor: string, k: number) => { c.fillStyle = cor; c.beginPath(); c.moveTo(0, H2); for (let x = 0; x <= W; x += 16) c.lineTo(x, base - amp * (0.5 + 0.5 * Math.sin(x * 0.0031 * k + k)) - amp * 0.35 * Math.sin(x * 0.0093 * k)); c.lineTo(W, H2); c.fill(); };
+    serra(812, 60, "#7a4660", 1); serra(838, 30, "#5a3450", 1.7);
+    for (let i = 0; i < 90; i++) { const x = 180 + R() * 1700, w = 12 + R() * 26, h = 10 + R() * 52 * (1 - Math.abs(x - 1000) / 1100); c.fillStyle = "#40283f"; c.fillRect(x, 852 - h, w, h + 4); for (let y = 852 - h + 5; y < 848; y += 9) for (let q = x + 3; q < x + w - 4; q += 7) if (R() < 0.42) { c.fillStyle = "rgba(255,214,130,0.95)"; c.fillRect(q, y, 3, 4); } }
+    const rio = c.createLinearGradient(0, 852, 0, 940); rio.addColorStop(0, "#f0a868"); rio.addColorStop(1, "#8a5068"); c.fillStyle = rio; c.fillRect(0, 852, W, 88);
+    for (let i = 0; i < 150; i++) { c.fillStyle = `rgba(255,224,170,${0.15 + R() * 0.45})`; c.fillRect(R() * W, 856 + R() * 80, 20 + R() * 90, 2); }
+    c.fillStyle = "#3d2a2a"; c.fillRect(0, 938, W, 90); for (let i = 0; i < 160; i++) { const x = R() * W, h = 8 + R() * 30; c.fillStyle = R() > 0.5 ? "#4a3a2c" : "#38302a"; c.beginPath(); c.ellipse(x, 942, 14 + R() * 26, h, 0, 0, 7); c.fill(); }
+  });
+  plano(34, 17, new THREE.MeshBasicMaterial({ map: ceu, fog: false, color: "#c4c4d0" }), [0, 6.6, -17]);
+  const lados = new THREE.MeshBasicMaterial({ map: ceu, fog: false, color: "#a9a5ae" }); plano(34, 17, lados, [-14, 6.6, -2], [0, Math.PI / 2, 0]); plano(34, 17, lados, [14, 6.6, -2], [0, -Math.PI / 2, 0]);
+  // a gambiarra de lâmpadas entre os pilares e o andaime
+  const ponto = tex(64, 64, (c) => { const r = c.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.2, "rgba(255,255,255,0.85)"); r.addColorStop(0.5, "rgba(255,255,255,0.2)"); r.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = r; c.fillRect(0, 0, 64, 64); });
+  const luzes: THREE.Sprite[] = [], fio = new THREE.MeshStandardMaterial({ color: "#1e1a1e", roughness: 0.8 });
+  const cordao = (a: V3, b: V3, caida: number, n: number) => {
+    const p = (u: number): V3 => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u - caida * 4 * u * (1 - u), a[2] + (b[2] - a[2]) * u];
+    const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 21 }, (_, k) => new THREE.Vector3(...p(k / 20)))), 40, 0.012, 5), fio); m.layers.set(NOINK); g.add(m);
+    for (let k = 0; k < n; k++) { const q = p((k + 0.5) / n), s = new THREE.Sprite(new THREE.SpriteMaterial({ map: ponto, color: "#ffcf86", transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); s.position.set(q[0], q[1] - 0.06, q[2]); s.scale.setScalar(0.42); s.layers.set(NOINK); g.add(s); luzes.push(s); }
+  };
+  cordao([-3.4, 3.05, -2.9], [-1.75, 2.75, -4.2], 0.22, 4); cordao([-1.75, 2.75, -4.2], [0.55, 2.8, -4.4], 0.3, 6); cordao([0.55, 2.8, -4.4], [2.75, 2.75, -4.2], 0.3, 6); cordao([2.75, 2.75, -4.2], [5.2, 3.1, -3.0], 0.3, 6);
+  const pl = (cor: string, i: number, d: number, p: V3) => { const l = new THREE.PointLight(cor, i, d, 1.4); l.position.set(...p); g.add(l); };
+  pl("#ffc27a", 7, 5, [0.9, 2.5, -1.0]); pl("#ffb56e", 6, 4.6, [-2.2, 2.6, -1.4]); pl("#ffc88a", 6, 4.6, [2.9, 2.4, -1.2]);
+  const poeira = new PoeiraNoAr([[-2.2, 0, -2.2], [1.9, 0, -2.2]], { porCentro: 16, raio: 1.3, altura: 2.4, cor: "#ffdcae" }); g.add(poeira.grupo);
+  // o pó que sobe quando o tijolo bate no chão
+  const nuvem = tex(128, 128, (c) => { const r = c.createRadialGradient(64, 64, 4, 64, 64, 62); r.addColorStop(0, "rgba(236,206,170,0.85)"); r.addColorStop(1, "rgba(236,206,170,0)"); c.fillStyle = r; c.fillRect(0, 0, 128, 128); });
+  const po = Array.from({ length: 9 }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: nuvem, transparent: true, depthWrite: false, fog: false })); s.layers.set(NOINK); parede.add(s); return s; });
+  return { grupo: g, posar: (f: number, quantas: number, cai = 1e9) => {
+    poeira.posar(f);
+    luzes.forEach((s, i) => { (s.material as THREE.SpriteMaterial).opacity = 0.8 + 0.12 * Math.sin(f * 0.09 + i * 1.7); });
+    const n = Math.max(1, Math.min(FIADAS, quantas)); fiadas.forEach((x, i) => { x.visible = i < n; });
+    // o tijolo solto em cima da última fiada: balança, escorrega para a frente e cai entre os dois
+    const topo = fiadas[n - 1].position, t = Math.max(0, f - cai) / 30, antes = f > cai - 12 && f < cai ? Math.sin((f - cai + 12) * 1.1) * 0.05 : 0, escorrega = Math.min(1, t / 0.2), q = Math.max(0, t - 0.2);
+    const y0 = topo.y + H + 0.01, e2 = escorrega * escorrega;
+    solto.position.set(topo.x + 0.2, Math.max(0.02, y0 - 4.9 * q * q), 0.02 + 0.2 * e2 + 0.55 * Math.min(q, 0.68)); solto.rotation.set(0.35 * e2 + Math.min(PI2 - 0.35, 9.4 * q), 0.16 + antes, antes * 0.6);
+    const b = q - Math.sqrt(y0 / 4.9);
+    po.forEach((s, i) => { const u = Math.max(0, Math.min(1, b / 0.7)), a = (i / 9) * Math.PI * 2, d = 0.12 + 0.5 * Math.sqrt(u); s.visible = b > 0 && u < 1; s.position.set(topo.x + 0.2 + Math.cos(a) * d, 0.1 + 0.22 * u + 0.05 * (i % 3), 0.62 + Math.sin(a) * d * 0.5); s.scale.setScalar(0.22 + 0.4 * u); (s.material as THREE.SpriteMaterial).opacity = 0.75 * (1 - u); });
   } };
 };

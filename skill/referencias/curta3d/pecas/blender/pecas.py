@@ -3435,6 +3435,202 @@ def totem_posto():
     return r
 
 
+# ---------------- a obra no fim da tarde (2026-12-23) ----------------
+def _mats_obra():
+    globals().update(
+        TIJ_OB=E.mat("obra_tijolo", "#a8765c", 0.85),
+        TIJ_E_OB=E.mat("obra_tijolo_escuro", "#6f4636", 0.9),
+        FURO_OB=E.mat("obra_furo", "#4a2216", 0.95),
+        FURO_C_OB=E.mat("obra_furo_cinza", "#4e4d4b", 0.95),
+        CIM_OB=E.mat("obra_cimento", "#9a978f", 0.9),
+        PAPEL_OB=E.mat("obra_saco", "#d8c7a4", 0.85),
+        AZUL_OB=E.mat("obra_saco_faixa", "#2f6f8f", 0.7),
+        LAR_OB=E.mat("obra_laranja", "#e8842c", 0.4, coat=0.5),
+        AMAR_OB=E.mat("obra_amarelo", "#f0b531", 0.35, coat=0.6),
+        PRETO_OB=E.mat("obra_preto", "#22242a", 0.6),
+        ACO_OB=E.mat("obra_aco", "#aab1b6", 0.32, 0.75),
+        FERRO_OB=E.mat("obra_ferro", "#7a4a34", 0.7, 0.3),
+        MAD_OB=E.mat("obra_madeira", "#b98a55", 0.8),
+        MAD_E_OB=E.mat("obra_madeira_escura", "#8f6438", 0.85),
+        AREIA_OB=E.mat("obra_areia", "#d9b983", 0.95),
+        CACTO_OB=E.mat("obra_cacto", "#4f8a55", 0.7),
+        CACTO_C_OB=E.mat("obra_cacto_claro", "#6aa668", 0.7),
+        LUZ_OB=E.mat("obra_refletor", "#fff0cc", 0.4, emit="#ffdc9a", emit_k=3.0),
+    )
+
+
+def _tijolo_obra(pai, p=(0, 0, 0), rz=0.0, cara=True):
+    """o tijolo baiano deitado, 0,38 x 0,2 x 0,2 m; as ranhuras na frente e os furos nas duas pontas"""
+    g = empty("tj", p, pai); g.rotation_euler = (0, 0, rz)
+    box((0.38, 0.2, 0.2), (0, 0, 0), TIJ_OB, bevel=0.012, seg=2, parent=g)
+    if cara:
+        for z in (-0.06, -0.02, 0.02, 0.06):
+            for s in (-1, 1):
+                box((0.36, 0.006, 0.012), (0, s * 0.101, z), TIJ_E_OB, bevel=0.002, seg=1, parent=g)
+        for s in (-1, 1):
+            for y in (-0.045, 0.045):
+                for z in (-0.045, 0.045):
+                    box((0.008, 0.058, 0.058), (s * 0.19, y, z), FURO_OB, bevel=0.003, seg=1, parent=g)
+    return g
+
+
+def tijolo_baiano():
+    """Tijolo baiano de oito furos, 0,38 x 0,2 x 0,2 m, origem no meio."""
+    _mats_obra(); r = empty("tijolo_baiano"); _tijolo_obra(r); return r
+
+
+def tijolos_pilha():
+    """Pilha de tijolos num palete, 1,2 x 0,8 x 0,95 m."""
+    _mats_obra(); rr = random.Random(3); r = empty("tijolos_pilha")
+    for x in (-0.5, 0, 0.5): box((0.1, 0.8, 0.09), (x, 0, 0.045), MAD_E_OB, bevel=0.012, parent=r)
+    for y in (-0.33, -0.11, 0.11, 0.33): box((1.2, 0.16, 0.035), (0, y, 0.108), MAD_OB, bevel=0.01, parent=r)
+    for c in range(4):
+        for k in range(3):
+            for y in (-0.22, 0.0, 0.22):
+                if c == 3 and (k == 2 or y > 0): continue
+                _tijolo_obra(r, (-0.39 + 0.39 * k + rr.uniform(-0.012, 0.012), y, 0.227 + 0.202 * c), rr.uniform(-0.03, 0.03), cara=y < 0 or c >= 2)
+    return r
+
+
+def palete_tijolos():
+    """Palete baixo com uma fiada de tijolos, 1,2 x 0,98 x 0,3 m: o apoio do Claude."""
+    _mats_obra(); r = empty("palete_tijolos")
+    for y in (-0.42, 0, 0.42): box((1.2, 0.09, 0.05), (0, y, 0.025), MAD_E_OB, bevel=0.01, parent=r)
+    for x in (-0.48, -0.24, 0, 0.24, 0.48): box((0.18, 0.96, 0.035), (x, 0, 0.068), MAD_OB, bevel=0.01, parent=r)
+    for k in range(3):  # blocos de concreto: o cinza separa o Claude da parede
+        box((0.392, 0.92, 0.2), (-0.392 + 0.392 * k, 0, 0.19), CIM_OB, bevel=0.018, seg=3, parent=r)
+        for s in (-1, 1): box((0.12, 0.012, 0.11), (-0.392 + 0.392 * k + s * 0.085, -0.458, 0.19), FURO_C_OB, bevel=0.004, seg=1, parent=r)
+    return r
+
+
+def capacete_obra():
+    """Capacete de obra com aba e três nervuras, 0,78 x 0,95 x 0,42 m. Frente para -Y."""
+    _mats_obra(); r = empty("capacete_obra")
+    E.dome(0.36, (0, 0, 0.04), AMAR_OB, scale=(1.0, 1.06, 0.95), parent=r)
+    cyl(0.385, 0.05, (0, 0, 0.04), AMAR_OB, verts=48, bevel=0.018, parent=r)
+    n = 20
+    pts = [(0.35 * math.cos(PI + PI * k / n), -0.12 + 0.36 * math.sin(PI + PI * k / n)) for k in range(n + 1)]
+    v = [(x, y, 0.03 - 0.03 * (abs(y) / 0.48) ** 2 + dz) for dz in (-0.02, 0.02) for x, y in pts]
+    m = len(pts); f = [tuple(range(m - 1, -1, -1)), tuple(range(m, 2 * m))] + [(i, (i + 1) % m, m + (i + 1) % m, m + i) for i in range(m)]
+    me = bpy.data.meshes.new("aba"); me.from_pydata(v, [], f); me.update()
+    o = bpy.data.objects.new("aba", me); bpy.context.scene.collection.objects.link(o)
+    E.active(o); bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.object.mode_set(mode="OBJECT")
+    E.finish(o, AMAR_OB, 0.012, 3, smooth_angle=40, parent=r, name="capacete_aba_obra")
+    for x, q, h in ((-0.13, 0.33, 0.335), (0, 0.375, 0.355), (0.13, 0.33, 0.335)):
+        tube([(x, q * math.cos(a), 0.05 + h * math.sin(a)) for a in [PI * (0.06 + 0.88 * k / 18) for k in range(19)]], 0.027, AMAR_OB, parent=r)
+    return r
+
+
+def colher_pedreiro():
+    """Colher de pedreiro, 0,24 x 0,06 x 0,62 m, de pé: o cabo embaixo e a lâmina para cima."""
+    _mats_obra(); r = empty("colher_pedreiro")
+    cyl(0.032, 0.2, (0, 0, 0.0), MAD_E_OB, verts=20, bevel=0.014, parent=r)
+    tube([(0, 0, 0.09), (0, 0.045, 0.13), (0, 0.045, 0.18), (0, 0, 0.21)], 0.013, ACO_OB, parent=r)
+    extrude([(-0.105, 0.2), (0.105, 0.2), (0.09, 0.33), (0.0, 0.5), (-0.09, 0.33)], -0.01, 0.01, ACO_OB, bevel=0.005, parent=r, name="colher_lamina")
+    sphere(0.06, (0, -0.02, 0.3), CIM_OB, scale=(1.1, 0.45, 0.8), parent=r)
+    return r
+
+
+def betoneira():
+    """Betoneira de obra, 1,3 x 1,0 x 1,55 m. A boca para -Y e para cima."""
+    _mats_obra(); r = empty("betoneira")
+    for s in (-1, 1):
+        tube([(s * 0.42, -0.42, 0.05), (s * 0.42, 0.0, 0.82), (s * 0.42, 0.42, 0.05)], 0.032, AMAR_OB, parent=r)
+        cyl(0.2, 0.09, (s * 0.5, 0.36, 0.2), PRETO_OB, rot=(0, PI / 2, 0), verts=32, bevel=0.03, parent=r)
+        cyl(0.08, 0.11, (s * 0.5, 0.36, 0.2), ACO_OB, rot=(0, PI / 2, 0), verts=20, parent=r)
+    tube([(-0.42, -0.4, 0.1), (0.42, -0.4, 0.1)], 0.028, AMAR_OB, parent=r); tube([(-0.42, 0.36, 0.2), (0.42, 0.36, 0.2)], 0.028, PRETO_OB, parent=r)
+    t = empty("betoneira_tambor", (0, 0, 0.9), r); t.rotation_euler = (0.75, 0, 0)
+    cyl(0.36, 0.34, (0, 0, -0.26), LAR_OB, r2=0.46, verts=40, bevel=0.03, parent=t)
+    cyl(0.46, 0.22, (0, 0, 0.02), LAR_OB, verts=40, bevel=0.02, parent=t)
+    cyl(0.46, 0.36, (0, 0, 0.31), LAR_OB, r2=0.27, verts=40, bevel=0.02, parent=t)
+    torus(0.465, 0.028, (0, 0, -0.06), PRETO_OB, parent=t); torus(0.275, 0.03, (0, 0, 0.49), AMAR_OB, parent=t)
+    cyl(0.245, 0.03, (0, 0, 0.503), PRETO_OB, verts=32, parent=t)
+    box((0.28, 0.3, 0.34), (0.6, 0.0, 0.72), AMAR_OB, bevel=0.05, parent=r)
+    return r
+
+
+def carrinho_mao():
+    """Carrinho de mão com areia, 0,7 x 1,5 x 0,75 m. A roda para -Y."""
+    _mats_obra(); r = empty("carrinho_mao")
+    cyl(0.19, 0.09, (0, -0.6, 0.19), PRETO_OB, rot=(0, PI / 2, 0), verts=32, bevel=0.03, parent=r); cyl(0.08, 0.1, (0, -0.6, 0.19), AMAR_OB, rot=(0, PI / 2, 0), verts=20, parent=r)
+    for s in (-1, 1):
+        tube([(s * 0.07, -0.6, 0.19), (s * 0.24, -0.1, 0.33), (s * 0.3, 0.75, 0.52)], 0.022, ACO_OB, parent=r)
+        cyl(0.03, 0.16, (s * 0.3, 0.78, 0.527), PRETO_OB, rot=(PI / 2 - 0.2, 0, 0), verts=16, parent=r)
+        tube([(s * 0.25, 0.2, 0.36), (s * 0.27, 0.3, 0.02)], 0.02, ACO_OB, parent=r)
+    o = cyl(0.3, 0.3, (0, -0.05, 0.5), LAR_OB, r2=0.47, verts=4, rot=(0, 0, PI / 4), bevel=0.03, parent=r); o.scale = (0.95, 1.2, 1)
+    sphere(0.36, (0, -0.05, 0.62), AREIA_OB, scale=(0.85, 1.05, 0.5), parent=r)
+    return r
+
+
+def monte_areia():
+    """Monte de areia com a pá fincada, 1,8 x 1,5 x 1,35 m."""
+    _mats_obra(); r = empty("monte_areia")
+    sphere(0.8, (0, 0, 0.02), AREIA_OB, scale=(1.1, 0.9, 0.68), sub=4, parent=r, jitter=0.012)
+    p = empty("pa", (0.18, -0.1, 0.45), r); p.rotation_euler = (0.18, 0.28, 0)
+    cyl(0.024, 0.85, (0, 0, 0.5), MAD_OB, verts=16, parent=p); box((0.2, 0.04, 0.045), (0, 0, 0.93), PRETO_OB, bevel=0.015, parent=p)
+    box((0.24, 0.025, 0.3), (0, 0, -0.02), ACO_OB, bevel=0.012, parent=p)
+    return r
+
+
+def sacos_cimento():
+    """Cinco sacos de cimento empilhados, 1,0 x 0,65 x 0,6 m."""
+    _mats_obra(); rr = random.Random(8); r = empty("sacos_cimento")
+    for i, (x, z, a) in enumerate(((-0.24, 0.1, 0.05), (0.26, 0.1, -0.04), (-0.22, 0.28, -0.05), (0.25, 0.28, 0.06), (0.02, 0.46, 0.12))):
+        g = empty("saco%d" % i, (x, 0, z), r); g.rotation_euler = (0, 0, a)
+        box((0.48, 0.62, 0.18), (0, 0, 0), PAPEL_OB, bevel=0.075, seg=5, parent=g); box((0.3, 0.632, 0.07), (0, 0, 0), AZUL_OB, bevel=0.02, parent=g)
+    return r
+
+
+def andaime():
+    """Andaime de dois andares, 1,7 x 0,9 x 3,1 m, com tábuas e a travessa em xis."""
+    _mats_obra(); r = empty("andaime")
+    for x in (-0.8, 0.8):
+        for y in (-0.4, 0.4):
+            cyl(0.032, 3.1, (x, y, 1.55), ACO_OB, verts=16, parent=r)
+        for z in (0.35, 1.0, 1.6, 2.25, 2.95): cyl(0.024, 0.8, (x, 0, z), ACO_OB, rot=(PI / 2, 0, 0), verts=12, parent=r)
+    for z in (1.55, 2.95):
+        for y in (-0.4, 0.4): cyl(0.024, 1.6, (0, y, z), ACO_OB, rot=(0, PI / 2, 0), verts=12, parent=r)
+    for z0 in (0.2, 1.65):
+        tube([(-0.8, -0.42, z0), (0.8, -0.42, z0 + 1.2)], 0.018, AMAR_OB, parent=r); tube([(0.8, -0.42, z0), (-0.8, -0.42, z0 + 1.2)], 0.018, AMAR_OB, parent=r)
+    for y in (-0.27, 0, 0.27): box((1.8, 0.24, 0.045), (0, y, 1.61), MAD_OB, bevel=0.01, parent=r)
+    cyl(0.14, 0.24, (0.4, 0, 1.76), LAR_OB, r2=0.17, verts=28, bevel=0.012, parent=r)
+    return r
+
+
+def pilar_obra():
+    """Pilar de concreto com os vergalhões à mostra em cima, 0,36 x 0,36 x 3,1 m."""
+    _mats_obra(); rr = random.Random(2); r = empty("pilar_obra")
+    box((0.34, 0.34, 2.5), (0, 0, 1.25), CIM_OB, bevel=0.02, parent=r)
+    for x in (-0.11, 0.11):
+        for y in (-0.11, 0.11): tube([(x, y, 2.45), (x + rr.uniform(-0.02, 0.02), y, 2.8), (x + rr.uniform(-0.07, 0.07), y + rr.uniform(-0.05, 0.05), 3.1)], 0.016, FERRO_OB, parent=r)
+    for z in (2.6, 2.76): box((0.26, 0.26, 0.018), (0, 0, z), FERRO_OB, bevel=0.004, parent=r)
+    return r
+
+
+def mandacaru():
+    """Mandacaru com braços, 1,2 x 0,4 x 2,5 m."""
+    _mats_obra(); r = empty("mandacaru")
+    def braco(pts, q, m):
+        tube(pts, q, m, parent=r); sphere(q * 1.0, pts[-1], m, scale=(1, 1, 1.3), parent=r)
+        for k in range(6):
+            a = 2 * PI * k / 6; tube([(x + q * 0.96 * math.cos(a), y + q * 0.96 * math.sin(a), z) for x, y, z in pts], q * 0.14, CACTO_C_OB, parent=r)
+    braco([(0, 0, 0), (0, 0, 1.2), (0.02, 0, 2.35)], 0.15, CACTO_OB)
+    braco([(0, 0, 0.95), (0.34, 0, 1.05), (0.42, 0, 1.3), (0.43, 0, 1.95)], 0.105, CACTO_OB)
+    braco([(0, 0, 0.7), (-0.32, 0, 0.8), (-0.4, 0, 1.05), (-0.41, 0, 1.6)], 0.105, CACTO_OB)
+    return r
+
+
+def refletor_obra():
+    """Refletor de obra num tripé, 0,8 x 0,8 x 2,1 m, aceso, para -Y."""
+    _mats_obra(); r = empty("refletor_obra")
+    for k in range(3):
+        a = PI / 2 + 2 * PI * k / 3; tube([(0, 0, 0.9), (0.4 * math.cos(a), 0.4 * math.sin(a), 0.02)], 0.022, AMAR_OB, parent=r)
+    cyl(0.024, 1.25, (0, 0, 1.35), ACO_OB, verts=16, parent=r)
+    for s in (-1, 1):
+        box((0.34, 0.14, 0.26), (s * 0.21, 0, 2.0), PRETO_OB, bevel=0.03, parent=r); box((0.28, 0.02, 0.2), (s * 0.21, -0.075, 2.0), LUZ_OB, bevel=0.01, parent=r)
+    return r
+
+
 PECAS = {
     "claude": claude, "pessoa": pessoa, "pessoa_b": pessoa_b,
     "computador": computador, "notebook": notebook, "celular": celular, "mesa": mesa,
@@ -3461,6 +3657,7 @@ PECAS = {
     "bolo_casamento": bolo_casamento, "arco_flores": arco_flores, "cadeira_festa": cadeira_festa, "centro_flores": centro_flores, "lustre_festa": lustre_festa, "gravata_borboleta": gravata_borboleta, "prato_bolo": prato_bolo,
     "arvore_natal": arvore_natal, "sofa_natal": sofa_natal, "embrulho_a": embrulho_a, "embrulho_b": embrulho_b, "embrulho_c": embrulho_c, "guirlanda_natal": guirlanda_natal, "mesa_natal": mesa_natal,
     "bomba_posto": bomba_posto, "bico_mangueira": bico_mangueira, "bone_frentista": bone_frentista, "pinheiro_posto": pinheiro_posto, "coluna_posto": coluna_posto, "totem_posto": totem_posto,
+    "tijolo_baiano": tijolo_baiano, "tijolos_pilha": tijolos_pilha, "palete_tijolos": palete_tijolos, "capacete_obra": capacete_obra, "colher_pedreiro": colher_pedreiro, "betoneira": betoneira, "carrinho_mao": carrinho_mao, "monte_areia": monte_areia, "sacos_cimento": sacos_cimento, "andaime": andaime, "pilar_obra": pilar_obra, "mandacaru": mandacaru, "refletor_obra": refletor_obra,
     "agente": agente, "chip_gigante": chip_gigante, "martelo": martelo, "lapis_agente": lapis_agente, "cartola_agente": cartola_agente, "veu_agente": veu_agente, "laco_agente": laco_agente, "envelope_convite": envelope_convite, "ampulheta": ampulheta, "caixa_presente": caixa_presente, "mao_funcionario": mao_funcionario,
     "balcao_cartorio": balcao_cartorio, "carimbo": carimbo, "almofada_carimbo": almofada_carimbo, "pilha_processos": pilha_processos, "pilha_processos_alta": pilha_processos_alta, "estante_livros_registro": estante_livros_registro,
     "arquivo_aco_gavetas": arquivo_aco, "luminaria_banqueiro": luminaria_banqueiro, "painel_senha": painel_senha, "fila_poste": fila_poste,
