@@ -26,11 +26,11 @@ const folha = (id, larg, alt, colunas = [-150, 1180, 2450]) => {
 // risca: a caneta desenha o traço (path, ellipse, line), em "d" segundos
 const risca = (id, t, d = .4, ease = "power2.inOut") => { const p = pega(id), n = Math.ceil(p.getTotalLength()) + 2; p.style.strokeDasharray = n + " " + (n + 40); p.style.strokeDashoffset = n + 20; tl.fromTo(p, { strokeDashoffset: n + 20 }, { strokeDashoffset: 0, duration: d, ease }, t); };
 // percorre: leva um desenho por cima de um traço, com o pé dele na linha (um carrinho no trilho, um boneco que risca o próprio caminho).
-// de e ate: o trecho do traço, de 0 a 1; pula: a altura do passo, em px (0 desliza). O alvo é um <div style="position:absolute"> com o desenho dentro,
+// de e ate: o trecho do traço, de 0 a 1; pula: a altura do passo, em px (0 desliza); centro: true leva pelo meio, e não pelo pé (o .mn-disco). O alvo é um <div style="position:absolute"> com o desenho dentro,
 // na mesma estação do traço; ele começa no "de" da primeira chamada. Para o desenho abrir o caminho, use risca() no mesmo t, com a mesma duração e o mesmo ease
-const percorre = (alvo, traco, t, d, { de = 0, ate = 1, ease = "power2.inOut", pula = 0 } = {}) => {
+const percorre = (alvo, traco, t, d, { de = 0, ate = 1, ease = "power2.inOut", pula = 0, centro = false } = {}) => {
   const el = pega(alvo), c = pega(traco), L = c.getTotalLength(), o = { v: de }; let pe = el.querySelector(":scope > .mn-pe");
-  const poe = () => { const q = c.getPointAtLength(L * o.v), h = pula ? Math.abs(Math.sin(o.v * L / 34)) * pula : 0; pe.style.transform = `translate(${q.x.toFixed(2)}px,${(q.y - h).toFixed(2)}px) translate(-50%,-100%)`; };
+  const poe = () => { const q = c.getPointAtLength(L * o.v), h = pula ? Math.abs(Math.sin(o.v * L / 34)) * pula : 0; pe.style.transform = `translate(${q.x.toFixed(2)}px,${(q.y - h).toFixed(2)}px) translate(-50%,${centro ? -50 : -100}%)`; };
   if (!pe) { pe = document.createElement("div"); pe.className = "mn-pe"; pe.style.cssText = "position:absolute;left:0;top:0;width:max-content;will-change:transform"; pe.append(...el.childNodes); el.appendChild(pe); el.style.left = el.style.top = "0px"; poe(); }
   tl.fromTo(o, { v: de }, { v: ate, duration: d, ease, onUpdate: poe, immediateRender: false }, t);
 };
@@ -39,6 +39,37 @@ const percorre = (alvo, traco, t, d, { de = 0, ate = 1, ease = "power2.inOut", p
 const ferrovia = (alvo, id, d) => {
   const reto = 'style="stroke-linecap:butt"', faixa = (cor, larg, extra = "") => `<path d="${d}" stroke="${cor}" stroke-width="${larg}" ${extra} ${reto}/>`;
   pega(alvo).innerHTML = `<svg class="mn-tr" style="left:0;top:0" width="1080" height="1920"><defs><mask id="$IDk_${id}" maskUnits="userSpaceOnUse" x="-60" y="-60" width="1200" height="2040"><path id="$ID${id}" d="${d}" stroke="#fff" stroke-width="80" ${reto}/></mask></defs><g mask="url(#$IDk_${id})">${faixa("color-mix(in srgb, var(--caneta) 38%, var(--papel))", 54, 'stroke-dasharray="11 23"')}${faixa("var(--tinta)", 30)}${faixa("var(--papel)", 16)}</g></svg>`;
+};
+// ---- pastas e notas
+// pastinha: o HTML de uma pasta, para pôr dentro de um <div style="position:absolute" id="$IDx">. O nome comprido encolhe até caber.
+// folhas: o que está dentro, cada uma num <div class="fo" style="left;top;width;height">; suba a folha com y negativo para ela sair da pasta
+const pastinha = (w, h, nome = "", { folhas = "", max = 40 } = {}) => `<div class="mn-pasta" style="width:${w}px;height:${h}px"><div class="ab"></div><div class="bk"></div><div class="mi">${folhas}</div><div class="fr"><i class="ve"></i><i class="am"></i>${nome ? `<p style="font-size:${Math.min(max, (w - 34) / (nome.length * .465)).toFixed(1)}px">${nome}</p>` : ""}</div></div>`;
+// destampa: a frente recua um pouco e tomba. angulo: de -20 (pasta grande) a -34 (pequena)
+const destampa = (id, t, angulo = -28, d = .34) => { const f = pega(id).querySelector(".fr"); tl.set(f, { transformPerspective: 1700 }, 0); tl.to(f, { keyframes: [{ rotationX: 5, duration: .09, ease: "power1.out" }, { rotationX: angulo, duration: d, ease: "back.out(1.6)" }] }, t); };
+// realca: o marca-texto corre pela frente da pasta, e ela vira a que está em jogo
+const realca = (id, t) => { const p = pega(id), k = (s) => p.querySelector(s); tl.fromTo(k(".am"), { scaleX: 0 }, { scaleX: 1, duration: .28, ease: "power2.inOut" }, t); tl.set(k(".fr"), { color: "#161b33" }, t + .1); tl.set([k(".bk"), k(".ab")], { backgroundColor: "color-mix(in srgb, var(--marca) 84%, #000)" }, t + .14); };
+// esmaece: a pasta sai do foco, e o nome continua legível (com opacity, o branco em cima do azul claro reprova no check)
+const esmaece = (id, t, d = .3) => { const p = pega(id), k = (s) => p.querySelector(s); tl.to(k(".ve"), { opacity: .68, duration: d }, t); tl.to([k(".bk"), k(".ab")], { opacity: .4, duration: d }, t); tl.to(k(".fr"), { color: "#4a5280", duration: d }, t); };
+// mural: muitas notas pequenas numa grade (colunas x linhas), desenhadas num canvas: centenas não pesam no render. Mostra a quantidade de verdade.
+// alvo: um <div style="position:absolute;left;top"> vazio; W e H: o tamanho na tela. clara: na folha azul. de: (x, y) => ({ x, y, t }), de onde cada nota sai
+// e a vez dela (0 a 1), para nascerem das pastas; sem ele, sobem de baixo. Devolve uma função: m(t, d, { chega: [0, 1] }) enche; { forca: [1, .4] } apaga;
+// { fecha: [0, 1] } fecha em onda; { leitura: [0, 1.15] } passa uma faixa de marca-texto de cima a baixo
+const mural = (alvo, W, H, colunas, linhas, { clara = false, de = null } = {}) => {
+  const k = 1.6, c = document.createElement("canvas"), cor = (v) => getComputedStyle(pega("c")).getPropertyValue(v).trim() || "#ffe14d"; c.width = W * k; c.height = (H + 40) * k; c.style.cssText = `display:block;width:${W}px;height:${H + 40}px`; pega(alvo).appendChild(c);
+  const g = c.getContext("2d"), cw = W / colunas, ch = H / linhas, nw = cw * .72, nh = ch * .8, st = { chega: 1, forca: 1, fecha: 0, leitura: -1 }, vistos = new Set(), N = [], marcaTexto = cor("--marca");
+  for (let i = 0; i < colunas * linhas; i++) { const x = (i % colunas + .5) * cw, y = (Math.floor(i / colunas) + .5) * ch, o = de ? de(x, y) : { x, y: y + 260, t: i / (colunas * linhas) }; N.push({ x, y, ox: o.x, oy: o.y, t: o.t * .62 + ((i * 7919) % 101) / 1010 }); }
+  const pinta = () => {
+    g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H + 40);
+    N.forEach((b) => {
+      let q = Math.min(1, Math.max(0, (st.chega - b.t) / .28)); if (q <= 0) return; q = 1 - Math.pow(1 - q, 3);
+      const x = b.ox + (b.x - b.ox) * q, y = b.oy + (b.y - b.oy) * (q * q * (3 - 2 * q)), w = nw * (.5 + .5 * q), h = nh * (.5 + .5 * q), f = (st.fecha * 1.3 - b.x / W) / .3 > .5, l = st.leitura >= 0 && Math.abs(b.y / H - st.leitura) < .11;
+      g.globalAlpha = Math.min(1, q * 3) * (l ? 1 : st.forca); g.beginPath(); g.roundRect(x - w / 2, y - h / 2, w, h, Math.min(4, w * .16)); g.lineWidth = h > 16 ? 2 : 1.4;
+      g.fillStyle = l ? marcaTexto : clara ? `rgba(255,255,255,${f ? .45 : .1})` : f ? "#9aa5d2" : "#fff"; g.strokeStyle = clara ? "rgba(255,255,255,.85)" : f ? "#7682ba" : "#6f7cba"; g.fill(); g.stroke();
+      if (!f && !clara && h > 9) { g.fillStyle = "#8f9acb"; for (let j = 0; j < (h > 20 ? 3 : 2); j++) g.fillRect(x - w * .3, y - h * .26 + j * h * .24, w * (j === 2 ? .36 : .6), Math.max(1.4, h * .08)); }
+    });
+  };
+  pinta();
+  return (t, d, props, ease = "none") => { const a = {}, b = {}; Object.entries(props).forEach(([p, [x, y]]) => { a[p] = x; b[p] = y; if (!vistos.has(p)) { vistos.add(p); st[p] = p === "leitura" ? -1 : x; } }); pinta(); tl.fromTo(st, a, { ...b, duration: d, ease, immediateRender: false, onUpdate: pinta }, t); };
 };
 // marca: o marca-texto corre da esquerda para a direita, na hora em que a palavra é falada
 const marca = (id, t, d = .28) => tl.fromTo(pega(id), { scaleX: 0 }, { scaleX: 1, duration: d, ease: "power2.inOut" }, t);

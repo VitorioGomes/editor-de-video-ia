@@ -1,0 +1,43 @@
+<!-- Estilo Motion: a pasta que abre em pastas, o mural de notas e o caminho até uma nota só. Para falar de organização, busca, arquivo ou qualquer "está em algum lugar aí dentro".
+     Mostra pastinha(), destampa(), realca(), esmaece(), mural() e percorre() com o .mn-disco. NÃO é molde: os nomes, a pergunta e o arranjo são exemplo; use os do assunto.
+     Fala: "A sua loja inteira cabe numa pasta. Pergunta o preço do bolo, e ele abre só a nota certa." M: os tempos de todas as palavras. troca: "__PALAVRAS__" com a lista delas. -->
+<style>
+<!--#inclui mn-base.css-->
+.mp-a { position: absolute; }
+.mp-fala { position: absolute; left: 94px; top: 250px; width: 620px; height: 116px; border-radius: 30px; background: #fff; box-shadow: 0 22px 50px rgba(22,27,51,.16); opacity: 0; transform-origin: 0 100%; } .mp-fala p { position: absolute; left: 36px; top: 28px; font-size: 48px; line-height: 1.15; white-space: nowrap; }
+.mp-nota p { position: absolute; left: 20px; white-space: nowrap; line-height: 1.1; }
+</style>
+<div class="mn" id="$IDc">
+  <div class="mn-mundo" id="$IDw">
+    <div id="$IDfolha"></div>
+    <div class="mn-est" style="left:0;top:0">
+      <div class="mp-a" id="$IDcampo" style="left:94px;top:960px"></div>
+      <div id="$IDpastas"></div>
+      <div class="mp-a" id="$IDraiz" style="left:200px;top:480px;transform-origin:50% 100%"></div>
+      <div class="mp-fala" id="$IDq"><p id="$IDqt">quanto custa o bolo?</p></div>
+      <svg class="mn-tr" style="left:0;top:0;z-index:2" width="1080" height="1300"><path id="$IDcam" d="M420 380 C420 470 560 410 650 440 C730 466 640 560 716 570" stroke="var(--caneta)" stroke-width="13"/></svg>
+      <div class="mp-a" id="$IDlupa" style="z-index:9;opacity:0"><div class="mn-disco"><svg viewBox="0 0 24 24" fill="none" stroke="#161b33" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 L21 21"/></svg></div></div>
+    </div>
+  </div>
+  <div id="$IDleg"></div>
+</div>
+<script>
+<!--#inclui mo-base.js-->
+<!--#inclui mn-base.js-->
+folha("folha", 1080, 1920);
+const nomes = ["pedidos", "clientes", "receitas", "estoque", "contas", "fotos"], lugar = nomes.map((_, k) => ({ x: 94 + (k % 3) * 308, y: 500 + Math.floor(k / 3) * 220 }));
+// a pasta grande já está no primeiro quadro; ela se abaixa, abre e solta as de dentro
+pega("raiz").innerHTML = pastinha(680, 520, "minha-loja", { max: 84, folhas: [0, 1].map((k) => `<div class="fo" style="left:${50 + k * 30}px;top:${60 - k * 12}px;width:${560 - k * 20}px;height:320px"></div>`).join("") });
+tl.to(pega("raiz"), { keyframes: [{ scaleY: .93, scaleX: 1.03, duration: .16 }, { scaleY: 1, scaleX: 1, duration: .2, ease: "back.out(2)" }] }, T(1)); destampa("raiz", T(1) + .1, -24); tl.to(todos(".fo", "raiz"), { y: -60, duration: .36, stagger: .05, ease: "back.out(1.6)" }, T(1) + .16);
+tl.to(pega("raiz"), { scale: .6, y: 80, duration: .3, ease: "power2.in" }, T(3)); tl.to(pega("raiz"), { opacity: 0, duration: .14 }, T(3) + .18);
+pega("pastas").innerHTML = nomes.map((n, k) => `<div class="mp-a" id="$IDp${k}" style="left:${lugar[k].x}px;top:${lugar[k].y}px;opacity:0;z-index:${k === 2 ? 3 : 1}">${pastinha(276, 180, n, { max: 42, folhas: k === 2 ? '<div class="fo mp-nota" id="$IDnota" style="left:18px;top:34px;width:240px;height:190px"><p style="top:18px;font-size:32px">bolo de milho</p><p style="top:62px;font-size:52px;color:var(--caneta)">R$ 48</p></div>' : "" })}</div>`).join("");
+nomes.forEach((_, k) => { const e = pega("p" + k), t = T(3) + .04 + k * .06; tl.fromTo(e, { x: 400 - lugar[k].x, scale: .35 }, { x: 0, scale: 1, duration: .46, ease: "power3.out" }, t); tl.fromTo(e, { y: 640 - lugar[k].y }, { y: 0, duration: .46, ease: "back.out(1.5)" }, t); tl.fromTo(e, { opacity: 0 }, { opacity: 1, duration: .1 }, t); });
+// as notas da loja enchem o mural, saindo de baixo de cada coluna de pastas
+const m = mural("campo", 892, 270, 36, 9, { de: (x, y) => ({ x: Math.floor(x / 298) * 308 + 138, y: -100, t: y / 270 }) }); m(T(4) + .1, 1, { chega: [0, 1] });
+// a pergunta, e o caminho até uma nota só
+tl.fromTo(pega("q"), { opacity: 0, scale: .6, y: 40 }, { opacity: 1, scale: 1, y: 0, duration: .34, ease: "back.out(1.6)" }, T(7)); digita("$IDqt", T(8), T(11) - T(8) + .2);
+tl.fromTo(pega("lupa"), { opacity: 0 }, { opacity: 1, duration: .12 }, T(12)); risca("cam", T(13), T(15) - T(13)); percorre("lupa", "cam", T(13), T(15) - T(13), { centro: true });
+nomes.forEach((_, k) => { if (k !== 2) esmaece("p" + k, T(14)); }); m(T(14), .3, { forca: [1, .5] }); m(T(14) + .1, .7, { fecha: [0, 1] });
+destampa("p2", T(15)); realca("p2", T(15) + .04); tl.to(pega("p2"), { scale: 1.1, x: -14, transformOrigin: "50% 100%", duration: .3, ease: "back.out(1.6)" }, T(15)); tl.to(pega("nota"), { y: -130, duration: .4, ease: "back.out(1.5)" }, T(16) + .06);
+legenda("leg", __PALAVRAS__, { chaves: [3, 6, 11, 17] });
+</script>

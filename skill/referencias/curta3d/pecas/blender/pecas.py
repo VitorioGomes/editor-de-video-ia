@@ -3792,6 +3792,96 @@ def pufe_redondo():
     return r
 
 
+# ---------------- a biblioteca (2026-12-25) ----------------
+def _mats_biblioteca():
+    globals().update(
+        NOG=E.mat("biblio_nogueira", "#6d4229", 0.6, coat=0.25),
+        NOG_E=E.mat("biblio_nogueira_escura", "#4a2b1b", 0.65, coat=0.2),
+        TAMPO=E.mat("biblio_tampo", "#8d5a36", 0.45, coat=0.5),
+        FELTRO=E.mat("biblio_feltro", "#2f6b5e", 0.95, sheen=0.3),
+        LAT=E.mat("biblio_latao", "#c79a45", 0.32, 0.6),
+        ARO=E.mat("biblio_aro", "#e9c266", 0.28, 0.55, coat=0.5),
+        FICHA=E.mat("biblio_ficha", "#ece4d2", 0.85),
+        FICHA2=E.mat("biblio_ficha_aba", "#d9775f", 0.8),
+        FICHA3=E.mat("biblio_ficha_aba2", "#5fa39a", 0.8),
+        COURO=E.mat("biblio_couro", "#355c7d", 0.6, coat=0.25),
+        COURO2=E.mat("biblio_couro2", "#8c3f3a", 0.6, coat=0.25),
+        PRETO=E.mat("biblio_preto", "#22242b", 0.5, coat=0.3),
+    )
+
+
+def balcao_biblioteca():
+    """Balcão baixo do bibliotecário, 1,3 x 0,56 x 0,5 m, com o tampo de feltro. Frente para -Y."""
+    _mats_biblioteca()
+    r = empty("balcao_biblioteca")
+    box((1.3, 0.56, 0.07), (0, 0, 0.465), TAMPO, bevel=0.026, parent=r)
+    box((1.16, 0.44, 0.43), (0, 0.0, 0.215), NOG, bevel=0.03, parent=r)
+    box((1.24, 0.52, 0.08), (0, 0, 0.04), NOG_E, bevel=0.025, parent=r)
+    for x in (-0.29, 0.29):  # as almofadas da frente, saltadas
+        box((0.44, 0.13, 0.22), (x, -0.27, 0.25), TAMPO, bevel=0.03, parent=r)
+    return r
+
+
+def fichario_biblioteca():
+    """A gaveta de fichas, 0,30 x 0,46 x 0,26 m, aberta, com as abas coloridas. Etiqueta em fichario_face."""
+    _mats_biblioteca()
+    r = empty("fichario_biblioteca")
+    box((0.3, 0.46, 0.03), (0, 0, 0.015), NOG_E, bevel=0.008, parent=r)
+    for s in (-1, 1):
+        box((0.026, 0.46, 0.13), (s * 0.137, 0, 0.08), NOG, bevel=0.008, parent=r)
+    box((0.3, 0.03, 0.15), (0, 0.215, 0.09), NOG, bevel=0.01, parent=r)
+    box((0.32, 0.036, 0.17), (0, -0.226, 0.09), TAMPO, bevel=0.012, parent=r)
+    cyl(0.02, 0.05, (0, -0.262, 0.05), LAT, rot=(PI / 2, 0, 0), verts=24, bevel=0.006, parent=r)
+    box((0.236, 0.4, 0.13), (0, 0.0, 0.1), FICHA, bevel=0.006, parent=r)
+    for i, (x, m) in enumerate(((-0.07, FICHA2), (0.0, FICHA3), (0.07, ARO), (-0.07, FICHA3))):  # as fichas que separam os assuntos
+        y = -0.15 + i * 0.1
+        box((0.236, 0.022, 0.1), (0, y, 0.155), FICHA, bevel=0.005, parent=r)
+        box((0.08, 0.024, 0.08), (x, y, 0.22), m, bevel=0.007, parent=r)
+    screen((0.17, 0.004, 0.06), (0, -0.247, 0.115), FICHA, r, "fichario_face")
+    return r
+
+
+def oculos_claude():
+    """Óculos redondos de bibliotecário para o Claude, 0,72 x 0,05 x 0,34 m. Pivô no meio, frente para -Y."""
+    _mats_biblioteca()
+    r = empty("oculos_claude")
+    for s in (-1, 1):
+        torus(0.155, 0.017, (s * 0.2, 0, 0.172), ARO, rot=(PI / 2, 0, 0), parent=r)
+        tube([(s * 0.35, 0.0, 0.19), (s * 0.4, 0.004, 0.19), (s * 0.45, 0.03, 0.19), (s * 0.49, 0.08, 0.19), (s * 0.513, 0.15, 0.19), (s * 0.517, 0.3, 0.19)], 0.014, ARO, parent=r)
+    tube([(-0.048 + 0.096 * k / 10, 0, 0.185 + 0.022 * math.sin(PI * k / 10)) for k in range(11)], 0.014, ARO, parent=r)
+    return r
+
+
+def livros_degrau():
+    """Dois livros enormes empilhados onde o Claude sobe, 1,3 x 0,86 x 0,30 m."""
+    _mats_biblioteca()
+    r = empty("livros_degrau")
+    for z, w, d, m, a in ((0.0, 1.3, 0.86, COURO, 0.0), (0.15, 1.2, 0.8, COURO2, 0.05)):
+        for k in (0.0125, 0.1375):
+            box((w, d, 0.025), (0, 0, z + k), m, bevel=0.01, parent=r, rot=(0, 0, a))
+        box((w - 0.09, d - 0.1, 0.1), (0.0, 0.0, z + 0.075), FICHA, bevel=0.01, parent=r, rot=(0, 0, a))
+        box((0.06, d, 0.148), (-(w / 2 - 0.03) * math.cos(a), -(w / 2 - 0.03) * math.sin(a), z + 0.075), m, bevel=0.028, parent=r, rot=(0, 0, a))
+    return r
+
+
+def escada_biblioteca():
+    """Escada de rodinhas, 1,16 x 0,75 x 2,7 m, com a plataforma a 0,72 m, onde o Claude fica. Encosta na estante, para +Y."""
+    _mats_biblioteca()
+    r = empty("escada_biblioteca")
+    for s in (-1, 1):
+        x = s * 0.55
+        tube([(x, -0.36, 0.1), (x, 0.36, 2.62)], 0.034, NOG, parent=r)
+        tube([(x, -0.36, 0.1), (x, -0.36, 0.7)], 0.03, NOG, parent=r)
+        cyl(0.085, 0.05, (x, -0.36, 0.085), PRETO, rot=(0, PI / 2, 0), verts=28, bevel=0.014, parent=r)
+        cyl(0.035, 0.07, (x, -0.36, 0.085), LAT, rot=(0, PI / 2, 0), verts=20, bevel=0.008, parent=r)
+        cyl(0.045, 0.1, (x, 0.36, 2.62), LAT, rot=(0, PI / 2, 0), verts=24, bevel=0.01, parent=r)
+    for z in (0.34, 1.12, 1.52, 1.92, 2.32):
+        y = -0.36 + 0.72 * (z - 0.1) / 2.52
+        box((1.1, 0.13, 0.05), (0, y, z), TAMPO, bevel=0.014, parent=r)
+    box((1.18, 0.84, 0.06), (0, -0.28, 0.69), TAMPO, bevel=0.022, parent=r)
+    return r
+
+
 PECAS = {
     "claude": claude, "pessoa": pessoa, "pessoa_b": pessoa_b,
     "computador": computador, "notebook": notebook, "celular": celular, "mesa": mesa,
@@ -3821,6 +3911,7 @@ PECAS = {
     "banca_jornal": banca_jornal, "fardo_jornal": fardo_jornal, "pilha_jornal": pilha_jornal, "pilha_jornal_baixa": pilha_jornal_baixa, "jornal_dobrado": jornal_dobrado, "boina_jornaleiro": boina_jornaleiro, "peixe_embrulhado": peixe_embrulhado,
     "tijolo_baiano": tijolo_baiano, "tijolos_pilha": tijolos_pilha, "palete_tijolos": palete_tijolos, "capacete_obra": capacete_obra, "colher_pedreiro": colher_pedreiro, "betoneira": betoneira, "carrinho_mao": carrinho_mao, "monte_areia": monte_areia, "sacos_cimento": sacos_cimento, "andaime": andaime, "pilar_obra": pilar_obra, "mandacaru": mandacaru, "refletor_obra": refletor_obra,
     "mesa_claude": mesa_claude, "pufe_redondo": pufe_redondo,
+    "balcao_biblioteca": balcao_biblioteca, "fichario_biblioteca": fichario_biblioteca, "oculos_claude": oculos_claude, "livros_degrau": livros_degrau, "escada_biblioteca": escada_biblioteca,
     "agente": agente, "chip_gigante": chip_gigante, "martelo": martelo, "lapis_agente": lapis_agente, "cartola_agente": cartola_agente, "veu_agente": veu_agente, "laco_agente": laco_agente, "envelope_convite": envelope_convite, "ampulheta": ampulheta, "caixa_presente": caixa_presente, "mao_funcionario": mao_funcionario,
     "balcao_cartorio": balcao_cartorio, "carimbo": carimbo, "almofada_carimbo": almofada_carimbo, "pilha_processos": pilha_processos, "pilha_processos_alta": pilha_processos_alta, "estante_livros_registro": estante_livros_registro,
     "arquivo_aco_gavetas": arquivo_aco, "luminaria_banqueiro": luminaria_banqueiro, "painel_senha": painel_senha, "fila_poste": fila_poste,

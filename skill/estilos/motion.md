@@ -4,7 +4,7 @@ Vídeo feito só de animação, sem a pessoa em cena: só a voz, gravada por ela
 
 **A ideia: uma mesa de projeto.** O vídeo inteiro acontece numa folha só, de papel claro, com caneta e marca-texto. Cada parte do roteiro é uma estação da folha, e a câmera viaja de uma para a outra. No fim, ela abre e mostra a folha inteira, com tudo o que foi dito.
 
-![Gancho com o número gigante e a moldura](imagens/motion-1.jpg) ![Números com barra e marca-texto](imagens/motion-2.jpg) ![A folha azul](imagens/motion-3.jpg) ![A folha inteira no pedido final](imagens/motion-4.jpg)
+![Gancho com o número gigante e a moldura](imagens/motion-1.jpg) ![Números com barra e marca-texto](imagens/motion-2.jpg) ![A folha azul](imagens/motion-3.jpg) ![A folha inteira no pedido final](imagens/motion-4.jpg) ![A pasta que abre e o caminho até uma nota](imagens/motion-5.jpg)
 
 ## A voz
 
@@ -20,6 +20,9 @@ Vídeo feito só de animação, sem a pessoa em cena: só a voz, gravada por ela
 - **Um desenho próprio para cada ideia.** É o que segura o vídeo: o código que encolhe, a divisória arrastada que revela o depois, as ligações que se desenham, a lista que se marca. Duas estações nunca têm a mesma cena com o texto trocado.
 - **A mão trabalha na folha, na hora da fala:** o marca-texto corre atrás da palavra (`marca()`), a caneta risca, circula e liga (`risca()`), a moldura de seleção mostra o que está em jogo (`moldura()`). Vermelho só para erro.
 - **Um caminho que se percorre:** quando a fala explica um passo a passo, uma rota ou uma decisão, desenhe o caminho e ponha alguém nele. `percorre()` leva um desenho por cima de um traço, deslizando ou aos passinhos; `ferrovia()` desenha um trilho pronto. Dá para contrastar os dois: quem segue um trilho que já estava lá e quem risca o próprio caminho enquanto anda. Cada parada pula quando ele chega.
+- **Pastas, arquivos e busca:** quando a fala é sobre organizar, guardar ou achar alguma coisa, a pasta grande abre e solta as de dentro (`pastinha()`, `destampa()`), e as notas enchem um mural com a quantidade de verdade (`mural()`). Para mostrar a busca, um símbolo num disco (`mn-disco`) leva o traço até a pasta (`percorre()` com `centro: true`), as outras saem do foco (`esmaece()`), a certa ganha o marca-texto (`realca()`) e a nota sobe de dentro dela. O [mn-pastas.html](../referencias/animacoes/mn-pastas.html) mostra tudo junto. Pasta de verdade na tela só com o aval da pessoa, e nome de cliente e valor vão cobertos por uma tarja.
+- **Pedido para a pessoa copiar:** ele se digita inteiro no começo da frase, é enviado, e só então o resultado acontece. O marca-texto acompanha a fala, a legenda sai nesse trecho e o texto completo fica uns 4 s na tela. Digitado no ritmo da voz, ele só termina quando a câmera já está saindo.
+- **Contador de "mais de 900":** suba de 100 em 100 (`Math.round`), para não passar por um número errado.
 - **Contraste de tamanho:** em cada estação, uma coisa manda (um número de 200 px, um objeto grande) e o resto fica pequeno em volta.
 - **A folha azul:** no máximo uma estação por vídeo inverte as cores (papel na cor da caneta, traço branco), como uma planta. Dá um respiro no meio. Use `mn-azul` atrás da estação e a classe `clara` nela.
 - **Tela, site ou janela só quando o assunto pede.** Não é obrigatório, e um vídeo pode não ter nenhuma. Quando há uma página de verdade que prova o que é dito, ela entra num cartão (`mn-cart` com `mn-barra`), aproxima até o trecho e o trecho é grifado (`mn-grifo`). Sem isso, a ideia vira desenho, número ou palavra.

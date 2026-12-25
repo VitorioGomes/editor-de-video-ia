@@ -129,6 +129,11 @@ export const LOOKS: Record<string, Look> = {
     skyTop: "#111a30", skyMid: "#1b2742", horizon: "#263350", sunGlow: "#000000", fog: "#24304a", fogNear: 14, fogFar: 70,
     sun: "#fff0dc", sunI: 1.6, sunDir: [0.4, 0.5, 0.75], hemiSky: "#9fb2dc", hemiGround: "#40383a", hemiI: 0.55, env: 0.22, rim: 1.3, ladoCor: "#ffdcb4", claudeProprio: 0.12,
   },
+  /** a biblioteca, à noite: principal creme, nogueira e parede verde-azulada mais escuras que os dois, recorte da lua */
+  biblioteca: {
+    skyTop: "#141d28", skyMid: "#1c2a36", horizon: "#263844", sunGlow: "#000000", fog: "#24343e", fogNear: 14, fogFar: 70,
+    sun: "#ffeed6", sunI: 1.45, sunDir: [0.4, 0.5, 0.75], hemiSky: "#9db3c4", hemiGround: "#43342a", hemiI: 0.55, env: 0.22, rim: 1.25, ladoCor: "#ffd6a6", claudeProprio: 0.1,
+  },
   /** estúdio: fundo infinito escuro em degradê, luz principal de estúdio e recorte forte (uma coisa no centro) */
   estudio: {
     skyTop: "#0b0e15", skyMid: "#121722", horizon: "#1d2433", sunGlow: "#000000", fog: "#141925", fogNear: 25, fogFar: 120,

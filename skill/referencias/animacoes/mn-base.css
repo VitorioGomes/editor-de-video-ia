@@ -35,6 +35,15 @@
 /* traço da caneta: <svg class="mn-tr"><path id="$IDp" d="..." stroke="var(--caneta)" stroke-width="10"/></svg>, com risca("p", t, dura) */
 .mn-tr { position: absolute; overflow: visible; }
 .mn-tr path, .mn-tr ellipse, .mn-tr circle, .mn-tr line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+/* a pasta, escrita por pastinha(): as costas com a aba, as folhas e a frente, que tomba para abrir. As folhas não vazam por baixo */
+.mn-pasta { position: relative; }
+.mn-pasta .bk, .mn-pasta .ab { position: absolute; left: 0; background: color-mix(in srgb, var(--caneta) 78%, #000); } .mn-pasta .bk { right: 0; top: 9%; bottom: 0; border-radius: 18px; } .mn-pasta .ab { top: 0; width: 44%; height: 26%; border-radius: 16px 16px 0 0; }
+.mn-pasta .mi { position: absolute; inset: 0; clip-path: inset(-900px -80px 4px -80px); }
+.mn-pasta .fr { position: absolute; left: 0; right: 0; top: 24%; bottom: 0; border-radius: 18px; overflow: hidden; background: var(--caneta); color: #fff; transform-origin: 50% 100%; box-shadow: inset 0 3px 0 rgba(255,255,255,.22); }
+.mn-pasta .am { position: absolute; inset: 0; background: var(--marca); transform: scaleX(0); transform-origin: 0 50%; } .mn-pasta .ve { position: absolute; inset: 0; background: var(--papel); opacity: 0; } .mn-pasta .fr p { position: absolute; left: 18px; bottom: 14px; line-height: 1.1; white-space: nowrap; }
+.mn-pasta .fo { position: absolute; background: #fff; color: var(--tinta); border-radius: 12px; box-shadow: 0 6px 18px rgba(22,27,51,.2); }
+/* quem percorre o caminho: um símbolo (svg) num disco branco. <div style="position:absolute;z-index:9" id="$IDd"><div class="mn-disco"><svg .../></div></div>, com percorre(..., { centro: true }) */
+.mn-disco { width: 92px; height: 92px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(22,27,51,.08), 0 12px 28px rgba(22,27,51,.24); display: flex; align-items: center; justify-content: center; } .mn-disco svg { display: block; width: 58px; height: 58px; }
 /* moldura de seleção com alças: <div class="mn-sel" id="$IDs" style="..."><u></u><u></u><u></u><u></u></div>, com moldura("s", t) */
 .mn-sel { position: absolute; border: 5px solid var(--caneta); opacity: 0; transform-origin: 0 0; z-index: 6; }
 .mn-sel u { position: absolute; width: 24px; height: 24px; background: #fff; border: 5px solid var(--caneta); }
