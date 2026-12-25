@@ -73,6 +73,8 @@ Saem `voz.wav`, `palavras.json` (o tempo de cada palavra, sem transcrição) e `
   - depois de "com", fica "com i á";
   - depois de "uma", fica "uma I.A.".
 
+  - antes de vírgula, ponto ou dois-pontos ("um sistema com IA, ..."), a voz põe a força no "i" e se ouve "ea". Aqui não precisa anotar nada: o `voz` escreve "iÁ" sozinho, mede se o "a" saiu aberto e, se não saiu, gera a frase de novo, no máximo duas vezes. Se mesmo assim ficar em dúvida, ele avisa em que segundo: peça para a pessoa ouvir esse ponto. A medida foi calibrada na voz Will e pode errar em outra voz. Para usar outra grafia nesse lugar, anote com a vírgula: `| IA, | i-á |`. Não troque a palavra "IA" por outra só por causa da pronúncia.
+
   Anote a expressão inteira no `pronuncia.md` (`| A IA | A iá |`), e não só a palavra. Com outra voz, teste antes uma frase curta com cada grafia e peça à pessoa para ouvir: a transcrição corrige o que ouve e não pega a emenda.
 
 - **A pronúncia é conferida sozinha, pelos sons.** A mesma grafia sai diferente a cada geração: "Claude Code" já saiu "Clóud Cádi", que soa "Claude, Claude". A transcrição não pega esse erro, porque "corrige" para a palavra que conhece. Por isso o `voz` passa o áudio por um reconhecedor de fonemas, que escreve os sons ouvidos. Ele roda no computador, é gratuito e baixa uns 1,2 GB na primeira vez.

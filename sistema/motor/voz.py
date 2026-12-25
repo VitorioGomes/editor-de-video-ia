@@ -78,15 +78,31 @@ def _bate(tela: str, regra: str) -> bool:
     return _limpa(tela) == _limpa(regra)
 
 
+# Antes de pausa ("um sistema com IA, faz..."), a voz tende a pôr a força no "i" ("Ía"), que se ouve "ea". Escrito
+# "iÁ", a força vai para o "a": 12 certas em 12 na voz Will, contra 2 em 12 de "i á" (2026-12-25). Vale sozinho, em
+# português. Quem quiser outra grafia nesse lugar escreve a regra com a vírgula no pronuncia.md: | IA, | i-á |
+IA_FORTE = "iÁ"
+_IA_NA_PAUSA = re.compile(r"^[^\w%]*IA[^\w%]+$")
+
+
 def para_voz(tela: list[str]) -> tuple[list[str], list[tuple[int, int]]]:
     """Troca as palavras do banco. A grafia da voz pode ter outro número de palavras ("QR code" vira "quê erre côudi"):
     mapa[i] diz quais palavras da voz formam a palavra i da tela."""
-    regras = sorted(((t.split(), v.split()) for t, v in trocas()), key=lambda r: -len(r[0]))
+    regras = sorted(((t.split(), v.split()) for t, v in trocas()),
+                    key=lambda r: (-len(r[0]), not _IA_NA_PAUSA.match(r[0][-1])))
+    forte = (config().get("idioma") or "pt").lower().startswith("pt")
     voz, mapa, i = [], [], 0
     while i < len(tela):
         for tt, vv in regras:
             k = len(tt)
             if len(tela[i:i + k]) == k and all(_bate(x, y) for x, y in zip(tela[i:i + k], tt)):
+                pausa = bool(_IA_NA_PAUSA.match(tela[i + k - 1]))
+                if _IA_NA_PAUSA.match(tt[-1]):
+                    if not pausa:
+                        continue  # a regra "IA," só vale antes de pausa
+                    tt = tt[:-1] + ["IA"]
+                elif pausa and forte and tt[-1] == "IA":
+                    vv = tt[:-1] + [IA_FORTE]
                 antes = re.match(r"^[^\w%]*", tela[i]).group(0)
                 depois = re.search(r"[^\w%]*$", tela[i + k - 1]).group(0)
                 # o sinal que faz parte da própria palavra da regra ("/" de "/clear") não volta para a voz: ela já
@@ -98,7 +114,8 @@ def para_voz(tela: list[str]) -> tuple[list[str], list[tuple[int, int]]]:
                 if proprio_depois and depois.startswith(proprio_depois):
                     depois = depois[len(proprio_depois):]
                 vs = vv[:]
-                vs[0], vs[-1] = antes + vs[0], vs[-1] + depois
+                vs[0] = antes + vs[0]
+                vs[-1] += depois  # numa linha à parte: com uma palavra só, as duas são a mesma
                 j0, m = len(voz), len(vs)
                 voz += vs
                 for q in range(k):  # reparte as palavras da voz entre as da tela
@@ -108,7 +125,7 @@ def para_voz(tela: list[str]) -> tuple[list[str], list[tuple[int, int]]]:
                 break
         else:
             mapa.append((len(voz), len(voz) + 1))
-            voz.append(tela[i])
+            voz.append(tela[i].replace("IA", IA_FORTE) if forte and _IA_NA_PAUSA.match(tela[i]) else tela[i])
             i += 1
     return voz, mapa
 
@@ -139,8 +156,8 @@ def narrar(texto: Path, saida: Path, voz_id: str | None = None) -> None:
     # as frases (nunca um pedaço de frase). Calibrado na oficina em 2026-11-26.
     from . import fonemas
     extras = sons_certos()
-    for _ in range(3):
-        falhas = fonemas.conferir(str(saida / "voz.wav"), pal, extras)
+    for rodada in range(3):
+        falhas = fonemas.conferir(str(saida / "voz.wav"), pal, extras, refaz_ia=rodada == 0)
         if not falhas:
             break
         for s, e in sorted({_frase_de(tt, i) for i in falhas}, reverse=True):
@@ -238,7 +255,7 @@ def _refazer_frase(g: _Gerador, saida: Path, tt: list[str], pal: list[dict], s: 
         # acertou 10 de 10 no teste. Por isso o contexto só vai na última tentativa.
         ctx = (antes, depois) if tentativa == tentativas else ("", "")
         sub = g.gerar(pasta, tt[s:e], *ctx)
-        if not fonemas.conferir(str(pasta / "voz.wav"), sub, extras):
+        if not fonemas.conferir(str(pasta / "voz.wav"), sub, extras, refaz_ia=tentativa < 2):
             break
         print(f"  tentativa {tentativa} da frase: saiu errada")
     else:
@@ -359,9 +376,11 @@ def narrar_falas(falas: list[dict], saida: Path, voz_id: str | None = None) -> N
         # Cada fala é conferida pelos sons (fonemas.py): a que sai com uma palavra difícil errada é gerada de novo,
         # inteira, até 4 vezes. A pessoa não precisa ouvir.
         for tentativa in range(1, 5):
+            do_cache = False
             if tentativa == 1 and guardada.exists() and guardada.read_text(encoding="utf-8") == assinatura \
                     and (d / "alinhamento.json").exists() and (d / "voz-original.mp3").exists():
                 reaproveitadas += 1
+                do_cache = True  # já foi conferida quando saiu: o "IA" não gasta crédito de novo
             else:
                 k = k or chave()
                 if v["id"] not in preferencias:
@@ -388,7 +407,7 @@ def narrar_falas(falas: list[dict], saida: Path, voz_id: str | None = None) -> N
                 raise SystemExit(f"Fala {n}: alinhamento com {len(blocos)} palavras, voz com {len(vt)}")
             locais = [{"texto": txt, "inicio": blocos[j0][0] / vel, "fim": blocos[j1 - 1][1] / vel}
                       for txt, (j0, j1) in zip(tt, mapa)]
-            if not fonemas.conferir(str(d / "voz-final.wav"), locais, extras):
+            if not fonemas.conferir(str(d / "voz-final.wav"), locais, extras, refaz_ia=not do_cache and tentativa < 3):
                 break
             guardada.unlink()  # errada: não fica no cache
             print(f"  tentativa {tentativa} da fala {n}: pronúncia errada")
