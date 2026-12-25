@@ -114,6 +114,11 @@ export const LOOKS: Record<string, Look> = {
     skyTop: "#0f1b33", skyMid: "#1a3148", horizon: "#2b4a5c", sunGlow: "#000000", fog: "#23394a", fogNear: 14, fogFar: 70,
     sun: "#ffefd8", sunI: 1.75, sunDir: [0.4, 0.5, 0.75], hemiSky: "#9db9cc", hemiGround: "#4a4038", hemiI: 0.52, env: 0.22, rim: 1.35, ladoCor: "#ffdcb4", claudeProprio: 0.13,
   },
+  /** a banca de jornal de manhã cedo: principal quente do sol baixo, recorte rosado do céu e a rua azulada mais escura que os dois */
+  banca: {
+    skyTop: "#24375e", skyMid: "#4c5680", horizon: "#a57a74", sunGlow: "#000000", fog: "#4a4f6c", fogNear: 14, fogFar: 70,
+    sun: "#ffe8c8", sunI: 1.65, sunDir: [0.4, 0.5, 0.75], hemiSky: "#a3b0d0", hemiGround: "#4c4038", hemiI: 0.5, env: 0.22, rim: 1.3, ladoCor: "#ffcfa6", claudeProprio: 0.13,
+  },
   /** a obra no fim da tarde: principal morna e baixa, recorte laranja do sol que se põe e o fundo mais escuro que os dois */
   obra: {
     skyTop: "#1c2f56", skyMid: "#8a5674", horizon: "#e08a5c", sunGlow: "#000000", fog: "#8a5a55", fogNear: 14, fogFar: 80,

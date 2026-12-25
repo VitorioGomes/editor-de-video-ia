@@ -3435,6 +3435,134 @@ def totem_posto():
     return r
 
 
+# ---------------- a banca de jornal de manhã cedo (2026-12-23) ----------------
+def _mats_banca():
+    globals().update(
+        VERDE_BA=E.mat("banca_verde", "#1f5345", 0.5, coat=0.3),
+        VERDE_E_BA=E.mat("banca_verde_escuro", "#143a31", 0.55, coat=0.2),
+        CREME_BA=E.mat("banca_creme", "#e6dbc4", 0.55),
+        VERM_BA=E.mat("banca_vermelho", "#b23a30", 0.5, coat=0.3),
+        PAPEL_BA=E.mat("jornal_papel", "#d9d2c1", 0.9),
+        PAPEL2_BA=E.mat("jornal_papel_claro", "#e9e3d4", 0.9),
+        PAPEL3_BA=E.mat("jornal_papel_escuro", "#c4bba7", 0.9),
+        BARB_BA=E.mat("jornal_barbante", "#9a7342", 0.9),
+        TIPO_BA=E.mat("jornal_tipo", "#77705f", 0.9),
+        LA_BA=E.mat("boina_la", "#3b4a63", 0.95, sheen=0.3),
+        LA2_BA=E.mat("boina_la_escura", "#2b374c", 0.95, sheen=0.3),
+        PEIXE_BA=E.mat("peixe_escama", "#7fa3b8", 0.3, 0.25, coat=0.6),
+        PEIXE2_BA=E.mat("peixe_barriga", "#dfe6e6", 0.35, coat=0.6),
+        PRETO_BA=E.mat("banca_preto", "#1b1d22", 0.4, coat=0.4),
+    )
+
+
+def banca_jornal():
+    """O corpo da banca, 4,8 x 1,5 x 2,95 m, aberta para -Y, com quatro prateleiras em degrau e o toldo listrado.
+    As revistas entram pela cena. Prateleiras em z 0,42 / 0,92 / 1,42 / 1,92, y de 0,10 a 0,46."""
+    _mats_banca()
+    r = empty("banca_jornal")
+    box((4.8, 1.1, 0.16), (0, 0.2, 0.08), PRETO_BA, bevel=0.03, parent=r)
+    box((4.6, 0.1, 2.6), (0, 0.66, 1.42), VERDE_E_BA, bevel=0.02, parent=r)
+    for s in (-1, 1):
+        box((0.12, 1.06, 2.6), (s * 2.3, 0.2, 1.42), VERDE_BA, bevel=0.035, parent=r)
+        box((0.18, 0.12, 2.62), (s * 2.3, -0.34, 1.42), CREME_BA, bevel=0.035, parent=r)
+    for k in range(4):
+        z = 0.42 + 0.5 * k; y = 0.02 + 0.13 * k
+        box((4.44, 0.3, 0.05), (0, y + 0.1, z), VERDE_BA, bevel=0.015, parent=r)
+        box((4.44, 0.035, 0.12), (0, y - 0.06, z + 0.05), CREME_BA, bevel=0.014, parent=r)
+    box((4.9, 1.3, 0.2), (0, 0.12, 2.82), VERDE_BA, bevel=0.05, parent=r)
+    n = 16
+    for k in range(n):  # o toldo: gomos listrados que descem para a frente
+        w = 4.88 / n; x = -2.44 + w * (k + 0.5); m = VERM_BA if k % 2 == 0 else CREME_BA
+        box((w, 0.78, 0.045), (x, -0.86, 2.62), m, bevel=0.012, parent=r, rot=(0.42, 0, 0))
+        box((w, 0.035, 0.14), (x, -1.215, 2.4), m, bevel=0.01, parent=r)
+        cyl(w / 2 - 0.002, 0.034, (x, -1.215, 2.33), m, rot=(PI / 2, 0, 0), verts=24, bevel=0.01, parent=r)
+    return r
+
+
+def _pilha_banca(r, w, d, h, sem, folhas, torto=0.03):
+    rr = random.Random(sem); z = 0.0; k = 0; e = h / folhas
+    while k < folhas:
+        a = e * 0.98
+        box((w * rr.uniform(0.95, 1.0), d * rr.uniform(0.95, 1.0), a), (rr.uniform(-torto, torto), rr.uniform(-torto, torto), z + a / 2), (PAPEL_BA, PAPEL2_BA, PAPEL3_BA)[(k + sem) % 3], bevel=a * 0.34, seg=3, parent=r, rot=(0, 0, rr.uniform(-0.05, 0.05)))
+        z += e; k += 1
+
+
+def fardo_jornal():
+    """Fardo amarrado onde o Claude sobe, 1,3 x 1,15 x 0,30 m."""
+    _mats_banca()
+    r = empty("fardo_jornal")
+    _pilha_banca(r, 1.3, 1.15, 0.3, 3, 6, 0.012)
+    for x in (-0.3, 0.3):
+        box((0.03, 1.19, 0.31), (x, 0, 0.155), BARB_BA, bevel=0.01, parent=r)
+    return r
+
+
+def pilha_jornal():
+    """Pilha alta e torta, 0,62 x 0,5 x 1,2 m."""
+    _mats_banca()
+    r = empty("pilha_jornal")
+    _pilha_banca(r, 0.6, 0.46, 1.2, 8, 22, 0.035)
+    return r
+
+
+def pilha_jornal_baixa():
+    """Pilha média, 0,62 x 0,5 x 0,6 m."""
+    _mats_banca()
+    r = empty("pilha_jornal_baixa")
+    _pilha_banca(r, 0.6, 0.46, 0.6, 5, 11, 0.03)
+    return r
+
+
+def jornal_dobrado():
+    """Um jornal dobrado, 0,44 x 0,035 x 0,56 m, de pé. Capa em jornal_capa, frente para -Y."""
+    _mats_banca()
+    r = empty("jornal_dobrado")
+    box((0.44, 0.034, 0.56), (0, 0, 0.28), PAPEL_BA, bevel=0.014, parent=r)
+    cyl(0.021, 0.56, (-0.212, 0, 0.28), PAPEL3_BA, verts=16, bevel=0.004, parent=r)
+    screen((0.4, 0.004, 0.52), (0.008, -0.02, 0.28), PAPEL2_BA, r, "jornal_capa")
+    return r
+
+
+def boina_jornaleiro():
+    """Boina de jornaleiro do Claude, 0,86 x 1,0 x 0,28 m. Aba para -Y."""
+    _mats_banca()
+    r = empty("boina_jornaleiro")
+    cyl(0.37, 0.09, (0, 0.05, 0.045), LA2_BA, verts=48, bevel=0.02, parent=r)
+    n = 8
+    for k in range(n):  # os gomos
+        a = 2 * PI * (k + 0.5) / n
+        sphere(0.25, (0.2 * math.cos(a), 0.03 + 0.2 * math.sin(a), 0.155), LA_BA if k % 2 else LA2_BA, scale=(1, 1, 0.46), sub=4, parent=r)
+    sphere(0.33, (0, 0.03, 0.17), LA_BA, scale=(1, 1, 0.36), sub=4, parent=r)
+    sphere(0.045, (0, 0.03, 0.295), LA2_BA, scale=(1, 1, 0.6), sub=3, parent=r)
+    p = [(0.33 * math.cos(PI + PI * k / 20), 0.0 + 0.24 * math.sin(PI + PI * k / 20)) for k in range(21)]
+    o = extrude(p, -0.022, 0.022, LA2_BA, bevel=0.012, parent=r, name="boina_aba")
+    o.rotation_euler = (-PI / 2 - 0.0, 0, 0); o.location = (0, -0.24, 0.045)
+    E.active(o); E.bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
+    return r
+
+
+def peixe_embrulhado():
+    """Peixe embrulhado em jornal, 1,0 x 0,3 x 0,32 m, deitado, cabeça para -X. O embrulho tem a face peixe_papel."""
+    _mats_banca()
+    r = empty("peixe_embrulhado")
+    sphere(0.17, (-0.33, 0, 0.16), PEIXE_BA, scale=(1.25, 0.62, 0.88), sub=4, parent=r)
+    sphere(0.13, (-0.34, 0, 0.1), PEIXE2_BA, scale=(1.2, 0.66, 0.6), sub=4, parent=r)
+    for s in (-1, 1):
+        sphere(0.042, (-0.42, s * 0.09, 0.2), PEIXE2_BA, sub=3, parent=r)
+        sphere(0.024, (-0.43, s * 0.122, 0.203), PRETO_BA, sub=3, parent=r)
+    torus(0.034, 0.012, (-0.545, 0, 0.145), PEIXE2_BA, rot=(0, PI / 2, 0), parent=r)
+    c = [(0.0, 0.0), (0.2, 0.16), (0.15, 0.0), (0.2, -0.16)]
+    extrude([(0.36 + x, 0.16 + z) for x, z in c], -0.022, 0.022, PEIXE_BA, bevel=0.012, parent=r, name="peixe_rabo")
+    cyl(0.155, 0.5, (0.04, 0, 0.16), PAPEL2_BA, rot=(0, PI / 2, 0), verts=10, r2=0.085, bevel=0.014, parent=r)
+    cyl(0.178, 0.14, (-0.2, 0, 0.16), PAPEL_BA, rot=(0, PI / 2, 0), verts=9, r2=0.155, bevel=0.012, parent=r)
+    for col, x0 in enumerate((-0.05, 0.17)):  # as linhas impressas do jornal
+        for k in range(-3, 4):
+            a = k * 0.42 + 0.05; rr = 0.155 - 0.07 * (x0 + 0.21) / 0.5 + 0.002
+            box((0.15 if (k + col) % 3 else 0.1, 0.006, 0.02), (x0, -rr * math.cos(a), 0.16 + rr * math.sin(a)), PRETO_BA if k == 2 else TIPO_BA, bevel=0.002, parent=r, rot=(-a, 0, 0.139 * math.cos(a)))
+    torus(0.128, 0.014, (0.06, 0, 0.16), BARB_BA, rot=(0, PI / 2, 0), parent=r)
+    return r
+
+
 # ---------------- a obra no fim da tarde (2026-12-23) ----------------
 def _mats_obra():
     globals().update(
@@ -3657,6 +3785,7 @@ PECAS = {
     "bolo_casamento": bolo_casamento, "arco_flores": arco_flores, "cadeira_festa": cadeira_festa, "centro_flores": centro_flores, "lustre_festa": lustre_festa, "gravata_borboleta": gravata_borboleta, "prato_bolo": prato_bolo,
     "arvore_natal": arvore_natal, "sofa_natal": sofa_natal, "embrulho_a": embrulho_a, "embrulho_b": embrulho_b, "embrulho_c": embrulho_c, "guirlanda_natal": guirlanda_natal, "mesa_natal": mesa_natal,
     "bomba_posto": bomba_posto, "bico_mangueira": bico_mangueira, "bone_frentista": bone_frentista, "pinheiro_posto": pinheiro_posto, "coluna_posto": coluna_posto, "totem_posto": totem_posto,
+    "banca_jornal": banca_jornal, "fardo_jornal": fardo_jornal, "pilha_jornal": pilha_jornal, "pilha_jornal_baixa": pilha_jornal_baixa, "jornal_dobrado": jornal_dobrado, "boina_jornaleiro": boina_jornaleiro, "peixe_embrulhado": peixe_embrulhado,
     "tijolo_baiano": tijolo_baiano, "tijolos_pilha": tijolos_pilha, "palete_tijolos": palete_tijolos, "capacete_obra": capacete_obra, "colher_pedreiro": colher_pedreiro, "betoneira": betoneira, "carrinho_mao": carrinho_mao, "monte_areia": monte_areia, "sacos_cimento": sacos_cimento, "andaime": andaime, "pilar_obra": pilar_obra, "mandacaru": mandacaru, "refletor_obra": refletor_obra,
     "agente": agente, "chip_gigante": chip_gigante, "martelo": martelo, "lapis_agente": lapis_agente, "cartola_agente": cartola_agente, "veu_agente": veu_agente, "laco_agente": laco_agente, "envelope_convite": envelope_convite, "ampulheta": ampulheta, "caixa_presente": caixa_presente, "mao_funcionario": mao_funcionario,
     "balcao_cartorio": balcao_cartorio, "carimbo": carimbo, "almofada_carimbo": almofada_carimbo, "pilha_processos": pilha_processos, "pilha_processos_alta": pilha_processos_alta, "estante_livros_registro": estante_livros_registro,

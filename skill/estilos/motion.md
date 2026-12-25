@@ -28,6 +28,7 @@ Vídeo feito só de animação, sem a pessoa em cena: só a voz, gravada por ela
 - **Não repita a fala na tela:** a legenda já diz. O que se escreve na estação é nome, número ou rótulo.
 - **Legenda do estilo** (`legenda()`): de duas a quatro palavras, em y 1330, cada uma subindo na fala, com o marca-texto na palavra-chave (umas 20 num vídeo de 50 s).
 - **Pedido final:** a câmera abre (`abre()`), a legenda sobe para o vão entre as fileiras e a caixa de comentário (`mn-coment`) recebe a palavra digitada e o clique.
+- **O fim responde ao gancho:** quando o vídeo abre com um problema na tela, a mesma peça volta corrigida antes do pedido final (o post com o produto errado volta com o certo).
 - **Movimento com peso:** o que bate achata (`impacto()`), o que muda de lugar recua antes e vai em arco (`vai()`), as partes chegam depois do recipiente (`conjunto()`). A tabela de tempos está no [guia de animação](../referencias/animacoes.md).
 - **Área segura de cada estação:** conteúdo entre y 230 e 1240 e entre x 90 e 990.
 
@@ -54,4 +55,5 @@ Os sons são os da mesa: `writing-marker-tick` no marca-texto, `writing-pen-tick
 
    As marcas, a troca e os sons saem do `corte/palavras.json`: escreva um script pequeno ao lado do roteiro que gera o `roteiro.json`, com os sons presos ao índice da palavra.
 3. No `<style>` do palco, `<!--#inclui mn-base.css-->`; no `<script>`, `<!--#inclui mo-base.js-->` e, depois, `<!--#inclui mn-base.js-->`. Dentro do `<div class="mn" id="$IDc">` vão o mundo (`$IDw`), com a folha e as estações, e, fora dele, a caixa de comentário, a legenda e o cursor. O [mn-exemplo.html](../referencias/animacoes/mn-exemplo.html) mostra tudo junto num vídeo de 10 s. **Ele não é molde:** as estações e os desenhos são novos em cada vídeo.
+   Atenção ao `digita()`: ele parte o texto em um `span` por letra. Uma regra de CSS que pega todo `span` do cartão empilha as letras umas nas outras; dê uma classe ao texto.
 4. `montar`, olhar os quadros (a chegada de cada estação, o meio e a abertura final), `renderizar`, `escutar`, `finalizar`. O aviso `canvas_overflow` é normal: a folha é maior que a tela de propósito.

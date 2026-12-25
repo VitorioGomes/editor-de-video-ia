@@ -35,6 +35,8 @@
 //                     postas e pista clara. As luzes apagam pelo posar(f, forca). Use com LOOKS.festa.
 //   posto(kit)           posto de gasolina à noite, no Natal: cobertura acesa, bomba no centro, colunas com luzinhas, pinheiro,
 //                     totem, loja acesa e cidade. O visor da bomba dispara pelo posar(f, forca, bombeia). Use com LOOKS.posto.
+//   banca(kit)           banca de jornal na calçada, de manhã cedo: a banca acesa no centro com as revistas e o toldo listrado,
+//                     pilhas de jornal, postes ainda acesos, a rua e o céu amanhecendo. Use com LOOKS.banca.
 //   obra(kit)            obra no sertão, no pôr do sol: a parede de tijolo que sobe torta, andaime, betoneira, areia, mandacaru,
 //                     lâmpadas e o rio. A parede cresce e o tijolo cai pelo posar(f, fiadas, cai). Use com LOOKS.obra.
 // As partes também servem soltas: pisoTextura(), pisoMadeira(), paisagem(), cartaz(), telaCodigo(), telaGrafico(),
@@ -1732,6 +1734,91 @@ export const posto = (kit: Kit) => {
     pontos.forEach(([l, i]) => { l.intensity = i * forca; }); mp.color.setScalar(0.12 + 0.88 * forca);
     const n = Math.round(Math.max(0, f - bombeia) * 0.83 * 100) / 100; tela.redesenhar(String(n), visor(n));
   } };
+};
+
+// ---------------- a banca de jornal de manhã cedo (2026-12-23) ----------------
+/**
+ * Uma banca de jornal na calçada, no comecinho da manhã: a banca acesa por dentro no centro, com quatro prateleiras de revistas e o
+ * toldo listrado; pilhas de jornal em volta; os postes ainda acesos; a rua, os prédios e o céu amanhecendo no fundo.
+ * Use com LOOKS.banca e `aoRaio: 0.6`. Devolve { grupo, posar(f) }: chame posar(f) a cada quadro (a poeira).
+ */
+export const banca = (kit: Kit) => {
+  const g = new THREE.Group(), R = rng(57), ZB = -2.75;
+  const plano = (w: number, h: number, mat: THREE.Material, p: V3, rot: V3 = [0, 0, 0]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(...p); m.rotation.set(...rot); m.layers.set(NOINK); g.add(m); return m; };
+  const bloco = (l: number, a: number, p: number, cor: string, pos: V3) => { const m = new THREE.Mesh(new THREE.BoxGeometry(l, a, p), new THREE.MeshStandardMaterial({ color: cor, roughness: 0.8 })); m.position.set(...pos); m.layers.set(NOINK); m.receiveShadow = true; g.add(m); return m; };
+  // a calçada de pedra portuguesa, com as ondas
+  const chao = tex(1024, 1024, (c) => {
+    c.fillStyle = "#85807a"; c.fillRect(0, 0, 1024, 1024);
+    const n = 40, q = 1024 / n;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const onda = Math.sin((i / n) * Math.PI * 2) * 3.4, esc = (((j + onda) % 20) + 20) % 20 < 8, v = R() * 16 - 8;
+      c.fillStyle = `rgb(${(esc ? [62, 64, 72] : [150, 143, 133]).map((x) => x + v).join(",")})`;
+      c.beginPath(); const a = () => (R() - 0.5) * 5; c.moveTo(i * q + 2 + a() * 0.3, j * q + 2); c.lineTo(i * q + q - 2, j * q + 2 + a() * 0.4); c.lineTo(i * q + q - 2 + a() * 0.3, j * q + q - 2); c.lineTo(i * q + 2, j * q + q - 2 + a() * 0.4); c.fill();
+    }
+    for (let i = 0; i < 6000; i++) { c.fillStyle = `rgba(${R() > 0.5 ? "255,250,240" : "0,0,0"},${0.02 + R() * 0.04})`; c.fillRect(R() * 1024, R() * 1024, 3, 3); }
+  });
+  chao.wrapS = chao.wrapT = THREE.RepeatWrapping; chao.repeat.set(7, 5);
+  plano(17.5, 12.5, new THREE.MeshStandardMaterial({ map: chao, roughness: 0.75 }), [0, 0, 2.25], [-Math.PI / 2, 0, 0]).receiveShadow = true;
+  bloco(17.5, 0.16, 0.22, "#8d8a86", [0, -0.05, -4.08]);
+  plano(60, 12, new THREE.MeshStandardMaterial({ color: "#2f3442", roughness: 0.7 }), [0, -0.1, -10], [-Math.PI / 2, 0, 0]);
+  for (let i = -4; i < 5; i++) plano(1.1, 0.12, new THREE.MeshStandardMaterial({ color: "#9b978c", roughness: 0.8 }), [i * 2.3, -0.09, -6.4], [-Math.PI / 2, 0, 0]);
+  // os prédios do outro lado da rua, com o comércio fechado, e o céu amanhecendo
+  const rua = tex(2048, 1024, (c) => {
+    const W = 2048, H = 1024, l = c.createLinearGradient(0, 0, 0, H); l.addColorStop(0, "#4f74ad"); l.addColorStop(0.3, "#8d93bd"); l.addColorStop(0.5, "#d9a5a0"); l.addColorStop(0.7, "#f3bd8c"); l.addColorStop(1, "#f6c890"); c.fillStyle = l; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 20; i++) { const x = R() * W, y = 150 + R() * 330, w = 130 + R() * 260; for (let k = 0; k < 7; k++) { c.fillStyle = "rgba(255,222,205,0.13)"; c.beginPath(); c.ellipse(x + (R() - 0.5) * w, y + (R() - 0.5) * 22, w * (0.25 + R() * 0.3), 9 + R() * 13, 0, 0, 7); c.fill(); } }
+    for (let i = 0; i < 26; i++) { const h = 300 + R() * 270, w = 60 + R() * 70; c.fillStyle = "rgba(112,108,146,0.8)"; c.fillRect((i / 26) * W, H - h, w, h); }
+    const cores = ["#66688a", "#7d6573", "#5a7486", "#84707a", "#5f7f86"];
+    for (let i = 0, x = -30; x < W; i++) {
+      const w = 210 + R() * 90, h = 410 + R() * 170, y0 = H - h; c.fillStyle = cores[i % 5]; c.fillRect(x, y0, w, h); c.fillStyle = "rgba(255,225,190,0.16)"; c.fillRect(x, y0, w, 12); c.fillStyle = "rgba(10,14,30,0.28)"; c.fillRect(x + w - 12, y0, 12, h);
+      for (let y = y0 + 44; y < H - 260; y += 92) for (let k = 0; k < 3; k++) { const jx = x + 26 + k * (w - 52) / 3, jw = (w - 52) / 3 - 18; const on = R() < 0.22; c.fillStyle = on ? "#ffca7c" : "#2b3450"; c.fillRect(jx, y, jw, 58); c.fillStyle = "rgba(255,240,220,0.25)"; c.fillRect(jx - 4, y + 58, jw + 8, 6); }
+      c.fillStyle = ["#7a3f3a", "#3a6660", "#7a6238"][i % 3]; c.fillRect(x + 12, H - 226, w - 24, 44); // a marquise
+      c.fillStyle = "#6b6f7c"; c.fillRect(x + 22, H - 182, w - 44, 182); for (let y = H - 176; y < H; y += 13) { c.fillStyle = "rgba(20,24,38,0.35)"; c.fillRect(x + 22, y, w - 44, 4); }
+      x += w;
+    }
+  });
+  const mr = new THREE.MeshBasicMaterial({ map: rua, fog: false }); mr.color.setScalar(0.8);
+  plano(24, 12, mr, [0, 5.0, -11.5]); plano(24, 12, mr, [-10.5, 5.0, 0.5], [0, Math.PI / 2, 0]); plano(24, 12, mr, [10.5, 5.0, 0.5], [0, -Math.PI / 2, 0]);
+
+  const mancha = tex(128, 128, (c) => { const r = c.createRadialGradient(64, 64, 8, 64, 64, 64); r.addColorStop(0, "rgba(0,0,0,0.7)"); r.addColorStop(0.6, "rgba(0,0,0,0.4)"); r.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = r; c.fillRect(0, 0, 128, 128); });
+  const pe = (n: string, x: number, z: number, ry = 0, sombra?: [number, number], esc = 1) => {
+    const p = peca(kit, n, esc !== 1 ? { escala: esc } : {}); p.position.set(x, 0, z); p.rotation.y = ry; p.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = false; m.layers.set(NOINK); } }); g.add(p);
+    if (sombra) plano(...sombra, new THREE.MeshBasicMaterial({ map: mancha, transparent: true, depthWrite: false }), [x, 0.012, z], [-Math.PI / 2, 0, ry]);
+    return p;
+  };
+  // a banca e as revistas: doze capas desenhadas, sem marca de verdade
+  pe("banca_jornal", 0, ZB, 0, [5.6, 2.4]);
+  const PAR = [["#c8503f", "#f3dfb6"], ["#2f6f8f", "#f4e6cf"], ["#e0a53c", "#3a2a2a"], ["#5a4a86", "#f2d9e4"], ["#3f7f5c", "#f6ecd2"], ["#d9768a", "#fff1e2"], ["#274060", "#f0b75a"], ["#a8433a", "#ffe4b0"], ["#7fae9e", "#26384a"], ["#e6dcc6", "#b23a30"], ["#364152", "#9ed0c4"], ["#d98a48", "#fff0d6"]];
+  const NOMES = ["BOLO", "CASA", "GOL", "MODA", "PLANTA", "FESTA", "CARRO", "RECEITA", "SAÚDE", "TRICÔ", "VIAGEM", "PRAIA"];
+  const capas = PAR.map(([a, b], i) => new THREE.MeshStandardMaterial({ roughness: 0.55, map: tex(256, 340, (c) => {
+    c.fillStyle = a; c.fillRect(0, 0, 256, 340); c.fillStyle = b; c.textAlign = "center"; c.textBaseline = "middle"; c.font = '900 62px "Inter", sans-serif'; c.fillText(NOMES[i], 128, 44, 232);
+    c.globalAlpha = 0.9; c.beginPath(); if (i % 3 === 0) c.arc(128, 186, 74, 0, 7); else if (i % 3 === 1) c.rect(48, 106, 160, 150); else { c.moveTo(128, 100); c.lineTo(218, 262); c.lineTo(38, 262); } c.fill(); c.globalAlpha = 1;
+    c.fillStyle = a; c.beginPath(); c.arc(128, 196, 30, 0, 7); c.fill(); c.fillStyle = b; c.fillRect(30, 286, 196, 11); c.fillRect(30, 308, 130, 11);
+  }) }));
+  const folha = new THREE.MeshStandardMaterial({ roughness: 0.8, map: tex(256, 340, (c) => {
+    c.fillStyle = "#d8d1bf"; c.fillRect(0, 0, 256, 340); c.fillStyle = "#2a2a2e"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = '900 50px "Inter", sans-serif'; c.fillText("JORNAL", 128, 40); c.fillRect(18, 74, 220, 6); c.fillStyle = "#8b8577"; c.fillRect(18, 96, 126, 96); for (let y = 100; y < 190; y += 17) c.fillRect(156, y, 82, 8); for (let y = 212; y < 326; y += 17) { c.fillRect(18, y, 102, 8); c.fillRect(134, y, 104, 8); }
+  }) });
+  const lado = new THREE.MeshStandardMaterial({ color: "#cfc6b2", roughness: 0.9 });
+  for (let k = 0; k < 4; k++) { const n = 13; for (let i = 0; i < n; i++) {
+    const frente = k === 0 ? folha : capas[(i * 5 + k * 7) % 12], w = 0.29, h = 0.38;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.03), [lado, lado, lado, lado, frente, lado]);
+    m.position.set(-2.05 + (i * 4.1) / (n - 1), 0.445 + 0.5 * k + h / 2 + 0.005, ZB - (0.07 + 0.13 * k)); m.rotation.set(-0.16, (R() - 0.5) * 0.05, (R() - 0.5) * 0.035); m.layers.set(NOINK); g.add(m);
+  } }
+  const placa = cartaz(3.0, 0.52, (c, W, H) => { c.fillStyle = "#1f5345"; c.fillRect(0, 0, W, H); c.strokeStyle = "#e6c98a"; c.lineWidth = 6; c.strokeRect(9, 9, W - 18, H - 18); c.fillStyle = "#ffefcf"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `900 ${H * 0.56}px "Inter", sans-serif`; c.fillText("BANCA DO BAIRRO", W / 2, H * 0.53, W * 0.88); }, "#143a31");
+  placa.position.set(0, 3.2, ZB + 0.5); placa.traverse((x) => { const m = x as THREE.Mesh, mt = m.material as THREE.MeshStandardMaterial; if (m.isMesh) { m.castShadow = false; m.layers.set(NOINK); if (mt.map) { mt.emissive = new THREE.Color("#ffffff"); mt.emissiveMap = mt.map; mt.emissiveIntensity = 0.45; } } }); g.add(placa);
+  // as pilhas de jornal em volta
+  for (const [n, x, z, r] of [["pilha_jornal", -2.05, -1.15, 0.2], ["pilha_jornal_baixa", -1.5, -1.45, -0.25], ["pilha_jornal", 1.95, -1.05, -0.3], ["pilha_jornal_baixa", 2.3, -0.3, 0.35], ["pilha_jornal_baixa", 0.05, -1.35, 0.1], ["pilha_jornal", -2.75, -0.35, 0.5], ["pilha_jornal", 2.9, -1.2, 0.15], ["pilha_jornal_baixa", -3.2, 0.7, 0.2], ["pilha_jornal", 3.3, 0.6, -0.4]] as [string, number, number, number][]) pe(n, x, z, r, [1.05, 0.95]);
+  // os postes, ainda acesos
+  const ferro = new THREE.MeshStandardMaterial({ color: "#20252f", roughness: 0.5, metalness: 0.3 }), vidro = new THREE.MeshBasicMaterial({ color: "#ffe2ad", fog: false });
+  const halo = tex(128, 128, (c) => { const r = c.createRadialGradient(64, 64, 2, 64, 64, 64); r.addColorStop(0, "rgba(255,214,150,0.8)"); r.addColorStop(0.35, "rgba(255,200,130,0.24)"); r.addColorStop(1, "rgba(255,200,130,0)"); c.fillStyle = r; c.fillRect(0, 0, 128, 128); });
+  for (const [x, z] of [[-3.5, -3.7], [3.5, -3.7], [-6.2, 1.6], [6.2, 1.6]]) {
+    for (const [r0, r1, h, y] of [[0.045, 0.06, 3.2, 1.6], [0.11, 0.15, 0.36, 0.18], [0.1, 0.07, 0.1, 3.22]]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, 20), ferro); m.position.set(x, y, z); m.layers.set(NOINK); g.add(m); }
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.19, 28, 20), vidro); b.position.set(x, 3.43, z); b.layers.set(NOINK); g.add(b);
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); s.position.set(x, 3.43, z); s.scale.setScalar(1.7); s.layers.set(NOINK); g.add(s);
+  }
+  const pl = (cor: string, i: number, d: number, p: V3) => { const l = new THREE.PointLight(cor, i, d, 1.4); l.position.set(...p); g.add(l); };
+  pl("#ffd49a", 5, 3.4, [-1.2, 2.25, ZB + 0.75]); pl("#ffd49a", 5, 3.4, [1.2, 2.25, ZB + 0.75]); pl("#ffc98e", 3, 4, [-3.2, 2.6, -1.6]); pl("#ffc98e", 3, 4, [3.2, 2.6, -1.6]);
+  const poeira = new PoeiraNoAr([[-2.4, 0, -1.6], [1.9, 0, -1.6]], { porCentro: 14, raio: 1.2, altura: 2.4, cor: "#ffe6c4" }); g.add(poeira.grupo);
+  return { grupo: g, posar: (f: number) => poeira.posar(f) };
 };
 
 // ---------------- a obra no fim da tarde (2026-12-23) ----------------
