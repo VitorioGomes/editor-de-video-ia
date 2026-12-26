@@ -71,6 +71,59 @@ const mural = (alvo, W, H, colunas, linhas, { clara = false, de = null } = {}) =
   pinta();
   return (t, d, props, ease = "none") => { const a = {}, b = {}; Object.entries(props).forEach(([p, [x, y]]) => { a[p] = x; b[p] = y; if (!vistos.has(p)) { vistos.add(p); st[p] = p === "leitura" ? -1 : x; } }); pinta(); tl.fromTo(st, a, { ...b, duration: d, ease, immediateRender: false, onUpdate: pinta }, t); };
 };
+// ---- procurar, organizar e agendar
+// varredura: um feixe gira em volta de um centro e acende um ponto cada vez que passa por ele. No tempo "ate", todos estão acesos, e o feixe some.
+// alvo: um <div class="mn-var" style="position:absolute;left;top"> vazio, no centro; R: o raio; n: quantos pontos (o número de verdade).
+// ja: quantos já começam acesos; volta: segundos por giro; miolo: o raio livre no meio, para um símbolo; onde: (x, y) => true onde pode haver ponto
+// (um mapa, um desenho), contados do centro. conta: o id de um texto que mostra quantos estão acesos naquele instante, sem inventar número.
+// Devolve os pontos ({ x, y, t, el }), na ordem em que acendem, para pendurar etiquetas neles
+const varredura = (alvo, R, n, t, ate, { volta = 1.5, de = 250, ja = 0, miolo = 74, onde = null, conta = null } = {}) => {
+  const a = pega(alvo), P = [], caixa = (r) => `left:${-r}px;top:${-r}px;width:${2 * r}px;height:${2 * r}px`; let s = 20261, vao = R * 1.25 / Math.sqrt(n); const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  for (let g = 1; P.length < n && g < 90000; g++) { if (g % 6000 === 0) vao *= .8; const w = r() * 6.2832, d = miolo + Math.sqrt(r()) * (R - 16 - miolo), x = Math.cos(w) * d, y = Math.sin(w) * d; if ((onde && !onde(x, y)) || P.some((q) => Math.hypot(q.x - x, q.y - y) < vao)) continue; P.push({ x, y, g: (Math.atan2(x, -y) * 180 / Math.PI - de + 720) % 360 / 360 * volta }); }
+  if (P.length < n) throw new Error(`varredura: só couberam ${P.length} de ${n} pontos; aumente o raio ou a área do "onde"`);
+  P.forEach((q, i) => { q.t = i < ja ? t - 1 : Math.min(ate, t + q.g + volta * Math.floor(r() * (Math.floor(Math.max(0, ate - t - q.g) / volta) + 1))); }); P.sort((x, y) => x.t - y.t); if (n > ja) P[n - 1].t = ate;
+  a.innerHTML = [1, .675, .35].map((k) => `<div class="an" style="${caixa(R * k)}"></div>`).join("") + `<div class="fx" style="${caixa(R)}"></div>` + P.map((q) => `<div class="pt" style="left:${q.x.toFixed(1)}px;top:${q.y.toFixed(1)}px"><u></u><i></i></div>`).join("");
+  const fx = a.querySelector(".fx"); tl.fromTo(fx, { rotation: de }, { rotation: de + 360 * (ate + .6 - t) / volta, duration: ate + .6 - t, ease: "none" }, t); tl.to(fx, { opacity: 0, duration: .5 }, ate + .1);
+  todos(".pt", a).forEach((e, i) => { const q = P[i], [u, d] = e.children; q.el = e; if (q.t < t) return; tl.fromTo(d, { scale: 0 }, { scale: 1, duration: .34, ease: "back.out(2.6)" }, q.t); tl.fromTo(u, { scale: 1, opacity: .95 }, { scale: 3.4, opacity: 0, duration: .7, ease: "power2.out", immediateRender: false }, q.t); });
+  if (conta) { const c = pega(conta), o = { v: t }; c.textContent = ja; tl.fromTo(o, { v: t }, { v: ate, duration: ate - t, ease: "none", onUpdate: () => { c.textContent = P.filter((q) => q.t <= o.v + .001).length; } }, t); tl.to(c, { keyframes: [{ scale: 1.18, duration: .08 }, { scale: 1, duration: .24, ease: "back.out(3)" }], transformOrigin: "50% 60%" }, ate); }
+  return P;
+};
+// colunas: um quadro de colunas com fichas (um funil, uma fila de pedidos, a fazer e feito). alvo: um <div style="position:absolute;left;top"> vazio.
+// q.ficha(c, l, html) põe uma ficha na coluna c, linha l, e devolve o elemento; q.passa(ficha, c, l, t) leva a ficha até lá, em arco, e ela achata ao chegar.
+// levada: true é a ficha arrastada por alguém: levanta e inclina (ponha o cursor junto, no mesmo tempo). Sem isso, ela anda sozinha.
+// Contraste que ensina: o que o sistema faz anda sozinho; o que é da pessoa, o cursor leva. Suba as de baixo com outro q.passa(), para não sobrar buraco.
+// q.nome(c, t, some): o marca-texto no nome da coluna, na hora da fala; em "some" ele sai
+const colunas = (alvo, nomes, { W = 892, H = 640, vao = 14, alto = 122, letra = 35 } = {}) => {
+  const a = pega(alvo), w = (W - vao * (nomes.length - 1)) / nomes.length, X = (c) => c * (w + vao) + 12, Y = (l) => 100 + l * (alto + 12);
+  a.innerHTML = nomes.map((n, c) => `<div class="mn-col" style="left:${c * (w + vao)}px;width:${w}px;height:${H}px"><p style="font-size:${Math.min(letra, (w - 16) / (n.length * .56)).toFixed(1)}px"><span class="mn-m"><i></i>${n}</span></p></div>`).join("");
+  return {
+    ficha: (c, l, html = "") => { const f = document.createElement("div"); f.className = "mn-ficha"; f.style.cssText = `left:${X(c)}px;top:${Y(l)}px;width:${w - 24}px;height:${alto}px`; f.innerHTML = html; f.lugar = [X(c), Y(l)]; a.appendChild(f); return f; },
+    passa: (f, c, l, t, d = .7, { levada = false } = {}) => { const x = X(c) - f.lugar[0], y = Y(l) - f.lugar[1], muda = x !== (f.x ?? 0); f.x = x; if (!muda) return tl.to(f, { y, duration: d, ease: "back.out(1.3)" }, t);
+      tl.set(f, { zIndex: 9 }, t); tl.to(f, { scale: 1.08, rotation: levada ? 4 : 0, duration: .12, ease: "sine.out" }, t); tl.to(f, { x, duration: d - .12, ease: "power2.inOut" }, t + .12); tl.to(f, { y: y + 54, duration: (d - .12) / 2, ease: "sine.out" }, t + .12); tl.to(f, { y, duration: (d - .12) / 2, ease: "power2.inOut" }, t + .12 + (d - .12) / 2);
+      tl.to(f, { keyframes: [{ scaleX: 1.14, scaleY: .9, rotation: 0, duration: .07 }, { scaleX: 1, scaleY: 1, duration: .22, ease: "back.out(2.4)" }] }, t + d); tl.set(f, { zIndex: 1 }, t + d + .3); },
+    nome: (c, t, some = null) => { const m = a.children[c].querySelector("i"); marca(m, t); if (some !== null) tl.to(m, { opacity: 0, duration: .16 }, some); },
+  };
+};
+// regua: uma régua de tempo, com marcos que pousam e mudam de lugar (mensagens agendadas, posts do dia, etapas de uma obra).
+// alvo: um <div style="position:absolute;left;top"> vazio; W: a largura; max: o último valor; passo: de quanto em quanto há número.
+// g.marco(v, html, t) faz um marco pousar no valor v; g.muda(marcos, valores, t) leva todos para os valores novos, com um pulinho: o intervalo se abre ou se fecha à vista
+const regua = (alvo, W, max, { passo = 5, unidade = "min" } = {}) => {
+  const a = pega(alvo), X = (v) => 26 + v * (W - 74) / max; a.style.height = "104px"; a.innerHTML = `<div class="mn-regua" style="width:${W}px;height:104px">${Array.from({ length: max + 1 }, (_, v) => `<i style="left:${X(v) - 2}px;height:${v % passo ? 24 : 42}px"></i>${v % passo ? "" : `<p style="left:${X(v) - (v ? 22 : 8)}px">${v}${v ? "" : " " + unidade}</p>`}`).join("")}</div>`;
+  return {
+    marco: (v, html, t, larg = 60) => { const e = document.createElement("div"); e.className = "mn-marco"; e.v = v; e.style.cssText = `left:${X(v) - larg / 2}px;bottom:110px;width:${larg}px;opacity:0`; e.innerHTML = html; a.appendChild(e); tl.set(e, { opacity: 1 }, t); tl.fromTo(e, { x: -50 }, { x: 0, duration: .3, ease: "power2.out" }, t); tl.fromTo(e, { y: -130 }, { y: 0, duration: .3, ease: "power2.in" }, t); tl.to(e, { keyframes: [{ scaleX: 1.2, scaleY: .78, duration: .06 }, { scaleX: 1, scaleY: 1, duration: .18, ease: "back.out(2.5)" }] }, t + .3); return e; },
+    muda: (marcos, valores, t, d = .62) => marcos.forEach((e, k) => { const i = t + (marcos.length - 1 - k) * .035, x = X(valores[k]) - X(e.v); if (!x && !k) return; tl.to(e, { x, duration: d, ease: "back.inOut(1.2)" }, i); tl.to(e, { y: -46, duration: d / 2, ease: "sine.out", yoyo: true, repeat: 1 }, i); }),
+  };
+};
+// chave: o desenho de uma chave deitada, com a ponta para cima, para juntar o que está embaixo sob um nome só: <path d="..."> e risca().
+// Num conjunto montado no script: svg.innerHTML = `<path id="$IDa" d="${chave(98, 524, 446)}" stroke="var(--caneta)" stroke-width="11"/>`
+const chave = (x0, x1, y, h = 64) => { const m = (x0 + x1) / 2, k = Math.min(80, (x1 - x0) / 5), t = y - h * .53; return `M${x0} ${y} C${x0} ${y - h * .78} ${x0 + k * .5} ${t} ${x0 + k * 1.5} ${t} C${m - k * .3} ${t} ${m} ${t - 4} ${m} ${y - h} C${m} ${t - 4} ${m + k * .3} ${t} ${x1 - k * 1.5} ${t} C${x1 - k * .5} ${t} ${x1} ${y - h * .78} ${x1} ${y}`; };
+// rascunha: escreve um texto, com o cursor andando junto, apaga letra por letra e deixa o cursor piscando (quem não sabe o que dizer); com "novo", escreve outro no lugar.
+// id: o <span> do texto, com <i class="mn-caret" id="$IDidc"> logo depois. t: quando escreve; apaga: quando começa a apagar; some: quando o cursor para e some
+const rascunha = (id, t, apaga, { novo = "", some = null, cada = .026 } = {}) => {
+  const e = pega(id), c = pega(id + "c"), poe = (tx) => { const s = document.createElement("span"); s.innerHTML = [...tx].map((l) => `<span style="display:none;white-space:pre">${l}</span>`).join(""); return s; }, a = poe(e.textContent), b = poe(novo); e.textContent = ""; e.append(a, b);
+  tl.set([...a.children], { display: "inline", stagger: cada }, t); const fim = apaga + a.children.length * .018; tl.set([...a.children].reverse(), { display: "none", stagger: .018 }, apaga); if (novo) tl.set([...b.children], { display: "inline", stagger: cada }, fim + .3);
+  const p = novo ? fim + .4 + novo.length * cada : fim + .1, ate = some ?? t0 + D; for (let k = p; k < ate - .11; k += .44) { tl.set(c, { opacity: 0 }, k); tl.set(c, { opacity: 1 }, k + .22); } if (some !== null) tl.set(c, { opacity: 0 }, some);
+};
 // marca: o marca-texto corre da esquerda para a direita, na hora em que a palavra é falada
 const marca = (id, t, d = .28) => tl.fromTo(pega(id), { scaleX: 0 }, { scaleX: 1, duration: d, ease: "power2.inOut" }, t);
 const moldura = (id, t, d = .4) => { tl.set(pega(id), { opacity: 1 }, t); tl.fromTo(pega(id), { scaleX: .04, scaleY: .04 }, { scaleX: 1, scaleY: 1, duration: d, ease: "power3.out" }, t); };
@@ -96,6 +149,9 @@ const clipe = (alvo, nome, W, H, n, t, { col = 5, plano = null } = {}) => {
 };
 // legendaViaja: a legenda some enquanto a câmera viaja, para não passar por cima das peças. trocas: [[tempo da palavra que abre a parte, atraso da volta]]
 const legendaViaja = (id, trocas) => trocas.forEach(([t, volta = .1, antes = .28]) => { tl.set(pega(id), { opacity: 0 }, t - antes); tl.set(pega(id), { opacity: 1 }, t + volta); });
+// seguraPedido: o "Comenta PALAVRA" fica na tela até o último quadro, e o resto da frase entra menor embaixo, palavra por palavra. Quem pausa no fim ainda lê o que fazer.
+// Chame depois da legenda(). linha: um <div class="mn-fim2" id="$IDx"></div>, fora do mundo; corte: o índice da primeira palavra que vai para baixo (o grupo de cima termina nela)
+const seguraPedido = (id, linha, palavrasDaFala, corte) => { const g = todos(".mn-leg.fim", id); g.slice(1).forEach((e) => { tl.killTweensOf(e); e.remove(); }); tl.set(g[0], { opacity: 1 }, T(corte) - .04); const b = pega(linha); b.innerHTML = palavrasDaFala.slice(corte).map((w) => `<span>${w.replace(/[.]$/, "")}</span>`).join(""); [...b.children].forEach((e, k) => tl.fromTo(e, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .16, ease: "power3.out" }, T(corte + k) - .04)); };
 // legenda: poucas palavras por vez, cada uma sobe na fala; as de "chaves" (índices) levam o marca-texto.
 // clara: [[t0, t1]] em que o fundo é a folha azul. fim: índice da palavra em que o pedido começa (a legenda sobe para o vão da folha)
 const legenda = (id, palavrasDaFala, { chaves = [], clara = [], fim = 1e9, letras = 17 } = {}) => {

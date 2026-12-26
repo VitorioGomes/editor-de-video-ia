@@ -4,7 +4,7 @@ Vídeo feito só de animação, sem a pessoa em cena: só a voz, gravada por ela
 
 **A ideia: uma mesa de projeto.** O vídeo inteiro acontece numa folha só, de papel claro, com caneta e marca-texto. Cada parte do roteiro é uma estação da folha, e a câmera viaja de uma para a outra. No fim, ela abre e mostra a folha inteira, com tudo o que foi dito.
 
-![Gancho com o número gigante e a moldura](imagens/motion-1.jpg) ![Números com barra e marca-texto](imagens/motion-2.jpg) ![A folha azul](imagens/motion-3.jpg) ![A folha inteira no pedido final](imagens/motion-4.jpg) ![A pasta que abre e o caminho até uma nota](imagens/motion-5.jpg)
+![Gancho com o número gigante e a moldura](imagens/motion-1.jpg) ![Números com barra e marca-texto](imagens/motion-2.jpg) ![A folha azul](imagens/motion-3.jpg) ![A folha inteira no pedido final](imagens/motion-4.jpg) ![A pasta que abre e o caminho até uma nota](imagens/motion-5.jpg) ![A varredura que acende e conta os pontos](imagens/motion-6.jpg)
 
 ## A voz
 
@@ -21,6 +21,11 @@ Vídeo feito só de animação, sem a pessoa em cena: só a voz, gravada por ela
 - **A mão trabalha na folha, na hora da fala:** o marca-texto corre atrás da palavra (`marca()`), a caneta risca, circula e liga (`risca()`), a moldura de seleção mostra o que está em jogo (`moldura()`). Vermelho só para erro.
 - **Um caminho que se percorre:** quando a fala explica um passo a passo, uma rota ou uma decisão, desenhe o caminho e ponha alguém nele. `percorre()` leva um desenho por cima de um traço, deslizando ou aos passinhos; `ferrovia()` desenha um trilho pronto. Dá para contrastar os dois: quem segue um trilho que já estava lá e quem risca o próprio caminho enquanto anda. Cada parada pula quando ele chega.
 - **Pastas, arquivos e busca:** quando a fala é sobre organizar, guardar ou achar alguma coisa, a pasta grande abre e solta as de dentro (`pastinha()`, `destampa()`), e as notas enchem um mural com a quantidade de verdade (`mural()`). Para mostrar a busca, um símbolo num disco (`mn-disco`) leva o traço até a pasta (`percorre()` com `centro: true`), as outras saem do foco (`esmaece()`), a certa ganha o marca-texto (`realca()`) e a nota sobe de dentro dela. O [mn-pastas.html](../referencias/animacoes/mn-pastas.html) mostra tudo junto. Pasta de verdade na tela só com o aval da pessoa, e nome de cliente e valor vão cobertos por uma tarja.
+- **Procurar e achar muita coisa:** `varredura()` gira um feixe em volta de um centro e acende um ponto por vez, e o número ao lado conta os que estão mesmo acesos. Use a quantidade de verdade, e pare o feixe quando a conta fecha: girando depois, parece que a busca não acabou. Serve para mapa, lista, estoque, arquivo.
+- **Quem faz cada parte:** num quadro de colunas (`colunas()`), a ficha que o sistema move anda sozinha, e a que é da pessoa vai levada pelo cursor (`levada: true`). A `chave()` a caneta junta as colunas de cada um sob um nome. Cada item fica numa coluna só, e as fichas de baixo sobem quando uma sai.
+- **Intervalo e agenda:** na `regua()`, os marcos pousam na hora de cada coisa e se espalham à vista quando o ritmo muda. O que ainda não aconteceu entra como agendado, e só ganha o visto depois: um "enviado" que muda de hora não faz sentido.
+- **Não saber o que escrever:** `rascunha()` escreve, apaga e deixa o cursor piscando. Também troca uma palavra por outra (`novo`).
+- **Botão que depende de uma ação:** se a fala diz que a pessoa confere antes, o botão fica apagado até a leitura terminar, e só então acende.
 - **Pedido para a pessoa copiar:** ele se digita inteiro no começo da frase, é enviado, e só então o resultado acontece. O marca-texto acompanha a fala, a legenda sai nesse trecho e o texto completo fica uns 4 s na tela. Digitado no ritmo da voz, ele só termina quando a câmera já está saindo.
 - **Contador de "mais de 900":** suba de 100 em 100 (`Math.round`), para não passar por um número errado.
 - **Contraste de tamanho:** em cada estação, uma coisa manda (um número de 200 px, um objeto grande) e o resto fica pequeno em volta.
@@ -32,6 +37,7 @@ Vídeo feito só de animação, sem a pessoa em cena: só a voz, gravada por ela
 - **Não repita a fala na tela:** a legenda já diz. O que se escreve na estação é nome, número ou rótulo.
 - **Legenda do estilo** (`legenda()`): de duas a quatro palavras, em y 1330, cada uma subindo na fala, com o marca-texto na palavra-chave (umas 20 num vídeo de 50 s).
 - **Pedido final:** a câmera abre (`abre()`), a legenda sobe para o vão entre as fileiras e a caixa de comentário (`mn-coment`) recebe a palavra digitada e o clique.
+- **O pedido fica até o último quadro:** `seguraPedido()` mantém "Comenta PALAVRA" parado e escreve o resto da frase menor, embaixo. Quem pausa no fim ainda lê o que fazer. Se a folha aberta disputar com o pedido, apague um pouco as estações (`opacity` .4) e deixe forte só a que importa, como o preço.
 - **O fim responde ao gancho:** quando o vídeo abre com um problema na tela, a mesma peça volta corrigida antes do pedido final (o post com o produto errado volta com o certo).
 - **Movimento com peso:** o que bate achata (`impacto()`), o que muda de lugar recua antes e vai em arco (`vai()`), as partes chegam depois do recipiente (`conjunto()`). A tabela de tempos está no [guia de animação](../referencias/animacoes.md).
 - **Área segura de cada estação:** conteúdo entre y 230 e 1240 e entre x 90 e 990.

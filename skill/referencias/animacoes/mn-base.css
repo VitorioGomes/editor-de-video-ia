@@ -44,6 +44,20 @@
 .mn-pasta .fo { position: absolute; background: #fff; color: var(--tinta); border-radius: 12px; box-shadow: 0 6px 18px rgba(22,27,51,.2); }
 /* quem percorre o caminho: um símbolo (svg) num disco branco. <div style="position:absolute;z-index:9" id="$IDd"><div class="mn-disco"><svg .../></div></div>, com percorre(..., { centro: true }) */
 .mn-disco { width: 92px; height: 92px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(22,27,51,.08), 0 12px 28px rgba(22,27,51,.24); display: flex; align-items: center; justify-content: center; } .mn-disco svg { display: block; width: 58px; height: 58px; }
+/* a varredura, escrita por varredura(): os anéis, o feixe que gira e os pontos que ele acende. A cor é a de --v (padrão: a caneta) */
+.mn-var { --v: var(--caneta); } .mn-var .an { position: absolute; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--v) 26%, transparent); }
+.mn-var .fx { position: absolute; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0deg 270deg, color-mix(in srgb, var(--v) 9%, transparent) 320deg, color-mix(in srgb, var(--v) 38%, transparent) 359deg, transparent 360deg); } .mn-var .fx::after { content: ""; position: absolute; left: 50%; top: 0; width: 4px; height: 50%; margin-left: -2px; background: var(--v); }
+.mn-var .pt { position: absolute; width: 0; height: 0; } .mn-var .pt i, .mn-var .pt u { position: absolute; left: -12px; top: -12px; width: 24px; height: 24px; border-radius: 50%; } .mn-var .pt i { background: var(--v); border: 3px solid #fff; box-shadow: 0 3px 8px rgba(22,27,51,.25); } .mn-var .pt u { border: 3px solid var(--v); opacity: 0; }
+/* as colunas e as fichas, escritas por colunas() */
+.mn-col { position: absolute; top: 0; border-radius: 22px; background: color-mix(in srgb, var(--caneta) 9%, #fff); } .mn-col > p { position: absolute; left: 0; right: 0; top: 30px; text-align: center; line-height: 1.15; white-space: nowrap; }
+.mn-ficha { position: absolute; border-radius: 16px; background: #fff; box-shadow: 0 0 0 2px rgba(22,27,51,.08), 0 6px 16px rgba(22,27,51,.1); }
+/* a régua de tempo, escrita por regua() */
+.mn-regua { position: absolute; left: 0; top: 0; border-radius: 14px; background: var(--marca); overflow: hidden; } .mn-regua i { position: absolute; top: 0; width: 4px; background: var(--tinta); } .mn-regua p { position: absolute; top: 52px; font-size: 36px; line-height: 1.15; white-space: nowrap; }
+.mn-marco { position: absolute; transform-origin: 50% 100%; }
+/* o cursor de texto do rascunha(): <span id="$IDt">texto</span><i class="mn-caret" id="$IDtc"></i> */
+.mn-caret { display: inline-block; width: .09em; height: 1em; margin-left: .1em; background: var(--caneta); vertical-align: -.14em; }
+/* a segunda linha do pedido, escrita por seguraPedido() */
+.mn-fim2 { position: absolute; left: 90px; width: 900px; top: 612px; text-align: center; font-size: 54px; line-height: 1; z-index: 30; } .mn-fim2 span { display: inline-block; opacity: 0; margin: 0 .1em; }
 /* moldura de seleção com alças: <div class="mn-sel" id="$IDs" style="..."><u></u><u></u><u></u><u></u></div>, com moldura("s", t) */
 .mn-sel { position: absolute; border: 5px solid var(--caneta); opacity: 0; transform-origin: 0 0; z-index: 6; }
 .mn-sel u { position: absolute; width: 24px; height: 24px; background: #fff; border: 5px solid var(--caneta); }
