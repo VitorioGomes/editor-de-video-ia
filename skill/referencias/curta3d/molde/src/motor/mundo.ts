@@ -144,6 +144,11 @@ export const LOOKS: Record<string, Look> = {
     skyTop: "#10202a", skyMid: "#173039", horizon: "#1f3f48", sunGlow: "#000000", fog: "#1b343c", fogNear: 14, fogFar: 70,
     sun: "#ffe8cc", sunI: 1.75, sunDir: [0.4, 0.5, 0.75], hemiSky: "#8fb0b6", hemiGround: "#54382a", hemiI: 0.55, env: 0.22, rim: 1.25, ladoCor: "#ffcf9c", claudeProprio: 0.13,
   },
+  /** a feira livre, de manhã: principal morna, céu azul claro de recorte e o fundo colorido mais escuro que os dois */
+  feira: {
+    skyTop: "#3f86c9", skyMid: "#7db8e0", horizon: "#f3dcae", sunGlow: "#000000", fog: "#b9b6b4", fogNear: 16, fogFar: 110,
+    sun: "#ffeccb", sunI: 1.85, sunDir: [0.4, 0.5, 0.75], hemiSky: "#b4cdec", hemiGround: "#6a5648", hemiI: 0.62, env: 0.24, rim: 1.25, ladoCor: "#ffdcae", claudeProprio: 0.1,
+  },
   /** estúdio: fundo infinito escuro em degradê, luz principal de estúdio e recorte forte (uma coisa no centro) */
   estudio: {
     skyTop: "#0b0e15", skyMid: "#121722", horizon: "#1d2433", sunGlow: "#000000", fog: "#141925", fogNear: 25, fogFar: 120,

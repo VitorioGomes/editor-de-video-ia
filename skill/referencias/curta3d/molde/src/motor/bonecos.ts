@@ -33,7 +33,17 @@ export type Gesto = {
  * pendurado no corpo (filhos do `claude_corpo` cujo nome não começa com "claude_"). Fica de pé de novo sozinho.
  */
 const balancarPresas = (corpo: THREE.Object3D, f: number, eventos: number[], semente = 0) => {
-  if (!eventos.length) return;
+  if (!eventos.length) {
+    // o impacto acabou: a peça volta ao lugar. Sem isso, ela ficava no último ângulo que aquele processo do render tinha desenhado; com dois
+    // processos se revezando, cada quadro saía num ângulo, e a peça tremia até o fim. Só volta a que a mola deixou torta: a que a cena girou, não
+    for (const ch of corpo.children) {
+      const u = ch.userData, r = u?.rotMola as number[] | undefined;
+      if (!r) continue;
+      if (ch.rotation.x === r[0] && ch.rotation.y === r[1] && ch.rotation.z === r[2]) ch.rotation.set(...(u.rot0 as [number, number, number]));
+      delete u.rotMola; delete u.rot0;
+    }
+    return;
+  }
   const m = mola(f, eventos, 0.065, 0.085), m2 = mola(f, eventos.map((e) => e + 2), 0.05, 0.08);
   for (const ch of corpo.children) {
     if (ch.name.startsWith("claude_") || !ch.userData) continue;
@@ -41,6 +51,7 @@ const balancarPresas = (corpo: THREE.Object3D, f: number, eventos: number[], sem
     const [x0, y0, z0] = ch.userData.rot0 as number[];
     const forte = ch.name.startsWith("cracha") ? 0.35 : 0.12;
     ch.rotation.set(x0 + m2 * forte * 0.6, y0, z0 + m * forte * (semente % 2 ? -1 : 1));
+    ch.userData.rotMola = [ch.rotation.x, ch.rotation.y, ch.rotation.z];
   }
 };
 

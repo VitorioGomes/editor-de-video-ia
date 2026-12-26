@@ -4134,7 +4134,134 @@ def despertador():
     return r
 
 
+# ---------------- a feira livre (2026-12-26) ----------------
+def _mats_feira():
+    globals().update(
+        FE_TAB=E.mat("feira_tabua", "#c08a52", 0.8),
+        FE_TAB2=E.mat("feira_tabua_clara", "#d19d63", 0.8),
+        FE_TABE=E.mat("feira_tabua_escura", "#8a5a34", 0.85),
+        FE_FUNDO=E.mat("feira_fundo", "#2c5a46", 0.8),
+        FE_TA=E.mat("toldo_a", "#2f8f5b", 0.7),
+        FE_TB=E.mat("toldo_b", "#efe6d0", 0.7),
+        FE_FERRO=E.mat("feira_ferro", "#59616b", 0.4, 0.5),
+        FE_VERM=E.mat("balanca_vermelho", "#c8382f", 0.35, coat=0.7),
+        FE_PRATO=E.mat("balanca_prato", "#d9b25a", 0.3, 0.6, coat=0.4),
+        FE_PRATOE=E.mat("balanca_prato_dentro", "#a9843c", 0.4, 0.4),
+        FE_VISOR=E.mat("balanca_visor", "#101418", 0.4),
+        FE_LONA=E.mat("sacola_lona", "#efe2c2", 0.9),
+        FE_LONAE=E.mat("sacola_dentro", "#8d7a58", 0.95),
+        FE_FV=E.mat("tinta_sacola_verde", "#2f8f5b", 0.85),
+        FE_FL=E.mat("tinta_sacola_laranja", "#e2762c", 0.85),
+        FE_LAMINA=E.mat("facao_lamina", "#cfd6dc", 0.22, 0.75, coat=0.5),
+        FE_CABO=E.mat("facao_cabo", "#6b3f22", 0.6, coat=0.3),
+    )
+
+
+def caixote_feira():
+    """Caixote de feira OCO, 0,58 x 0,38 x 0,25 m: fundo, quatro lados de duas tábuas com vão de 5 cm e cantoneiras por dentro."""
+    _mats_feira()
+    r = empty("caixote_feira")
+    W, D, H, t = 0.58, 0.38, 0.25, 0.02
+    box((W, D, 0.02), (0, 0, 0.01), FE_TABE, bevel=0.005, parent=r)
+    for k, z in enumerate((0.07, 0.2)):
+        m = FE_TAB if k else FE_TAB2
+        for s in (-1, 1):
+            box((W, t, 0.1), (0, s * (D / 2 - t / 2), z), m, bevel=0.006, parent=r)
+            box((t, D - 2 * t, 0.1), (s * (W / 2 - t / 2), 0, z), m, bevel=0.006, parent=r)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            box((0.035, 0.035, H - 0.02), (sx * (W / 2 - t - 0.0175), sy * (D / 2 - t - 0.0175), 0.02 + (H - 0.02) / 2), FE_TABE, bevel=0.005, parent=r)
+    return r
+
+
+def balanca_feira():
+    """Balança de dois pratos, 1,12 x 0,3 x 0,5 m. A viga gira em balanca_viga (z); os pratos, em balanca_pratoE/D, ficam na horizontal com o giro contrário.
+    Pratos ocos, com fundo. O mostrador é balanca_visor_tela."""
+    _mats_feira()
+    r = empty("balanca_feira")
+    box((0.42, 0.26, 0.06), (0, 0, 0.03), FE_VERM, bevel=0.025, parent=r)
+    box((0.3, 0.17, 0.2), (0, 0, 0.15), FE_VERM, bevel=0.04, parent=r)
+    cyl(0.035, 0.2, (0, 0, 0.33), FE_FERRO, verts=32, bevel=0.008, parent=r)
+    screen((0.25, 0.012, 0.13), (0, -0.088, 0.155), FE_VISOR, r, "balanca_visor_tela")
+    v = empty("balanca_viga", (0, 0, 0.42), r)
+    box((0.76, 0.05, 0.05), (0, 0, 0), FE_VERM, bevel=0.018, parent=v)
+    cyl(0.055, 0.085, (0, 0, 0), FE_PRATO, rot=(PI / 2, 0, 0), verts=36, bevel=0.012, parent=v)
+    for s, n in ((-1, "E"), (1, "D")):
+        p = empty("balanca_prato" + n, (s * 0.36, 0, 0), v)
+        cyl(0.02, 0.06, (0, 0, 0.045), FE_FERRO, verts=20, bevel=0.004, parent=p)
+        cuba(0.4, 0.3, 0.065, 0.149, 0.014, FE_PRATO, FE_PRATOE, p, "prato" + n, z0=0.07, afina=0.045)
+    return r
+
+
+def _faixa_pintada(w, d, r, z0, z1, m, parent):
+    """Pintura em volta da sacola: um anel sem tampa, 1,5 mm para fora."""
+    import bmesh
+    bm = bmesh.new()
+    a, b = [[bm.verts.new(p) for p in E.anel_redondo(w + 0.003, d + 0.003, r, z, 7)] for z in (z0, z1)]
+    n = len(a)
+    for i in range(n):
+        bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]))
+    me = bpy.data.meshes.new("faixa"); bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new("faixa", me); bpy.context.scene.collection.objects.link(o)
+    E.finish(o, m, 0, smooth_angle=40, parent=parent, name="faixa")
+
+
+def sacola_feira():
+    """Sacola de feira listrada, OCA, 0,5 x 0,28 x 0,46 m, mais as alças (a de trás vai até 0,58). O fundo fica em z 0,012."""
+    _mats_feira()
+    r = empty("sacola_feira")
+    W, D, H, R = 0.5, 0.28, 0.46, 0.06
+    cuba(W, D, H, R, 0.012, FE_LONA, FE_LONAE, r, "sacola")
+    for k, (z0, z1) in enumerate(((0.045, 0.115), (0.15, 0.185), (0.22, 0.29), (0.325, 0.36))):
+        _faixa_pintada(W, D, R, z0, z1, FE_FL if k % 2 else FE_FV, r)
+    # a alça da frente caída por fora, para não tapar o que está dentro; a de trás, de pé
+    P = [PI * k / 20 for k in range(21)]
+    tube([(0.13 * math.cos(a), -(D / 2 + 0.013 + 0.008 * math.sin(a)), 0.435 - 0.13 * math.sin(a)) for a in P], 0.012, FE_FV, parent=r)
+    tube([(0.13 * math.cos(a), D / 2 + 0.013, 0.42 + 0.15 * math.sin(a)) for a in P], 0.012, FE_FV, parent=r)
+    return r
+
+
+def facao_feira():
+    """Facão, 0,62 m, em pé com a ponta para baixo: lâmina em z 0 a 0,42 e o cabo em cima. O fio olha para -X."""
+    _mats_feira()
+    r = empty("facao_feira")
+    extrude([(0.07, 0.42), (-0.07, 0.42), (-0.085, 0.1), (-0.05, 0.02), (0.02, 0.0), (0.07, 0.06)], -0.009, 0.009, FE_LAMINA, bevel=0.007, parent=r, name="facao_lamina")
+    box((0.17, 0.05, 0.035), (0, 0, 0.43), FE_FERRO, bevel=0.012, parent=r)
+    box((0.075, 0.05, 0.18), (0.015, 0, 0.53), FE_CABO, bevel=0.022, parent=r)
+    for z in (0.49, 0.57):
+        cyl(0.011, 0.056, (0.015, 0, z), FE_PRATO, rot=(PI / 2, 0, 0), verts=16, bevel=0.003, parent=r)
+    return r
+
+
+def barraca_feira():
+    """Um lado da barraca, 4,2 x 1,25 x 2,75 m, aberto para -Y, com o fundo em y 0. Três degraus de caixote: o piso de cada um em
+    z 0,42 / 0,95 / 1,48 e y -0,66 / -0,44 / -0,22. As cores do toldo são toldo_a e toldo_b; o fundo é feira_fundo."""
+    _mats_feira()
+    r = empty("barraca_feira")
+    box((4.0, 0.06, 2.45), (0, -0.03, 1.225), FE_FUNDO, bevel=0.02, parent=r)
+    for s in (-1, 1):
+        cyl(0.04, 2.5, (s * 1.98, -0.92, 1.25), FE_TABE, verts=24, bevel=0.008, parent=r)
+        box((0.08, 0.9, 0.08), (s * 1.98, -0.47, 2.46), FE_TABE, bevel=0.02, parent=r)
+    n = 5
+    for k in range(3):
+        z = 0.42 + 0.53 * k; y = -0.66 + 0.22 * k
+        box((3.86, 0.44, 0.04), (0, y, z - 0.02), FE_TABE, bevel=0.012, parent=r)
+        box((3.86, 0.03, 0.105), (0, y - 0.21, z + 0.052), FE_TAB2, bevel=0.01, parent=r)
+        box((3.86, 0.03, 0.08), (0, y - 0.21, z + 0.2), FE_TAB, bevel=0.01, parent=r)
+        for i in range(n + 1):
+            box((0.06, 0.4, 0.25), (-1.9 + 3.8 * i / n, y - 0.02, z + 0.125), FE_TABE, bevel=0.012, parent=r)
+    box((3.9, 0.06, 0.4), (0, -0.84, 0.2), FE_TABE, bevel=0.02, parent=r)
+    n = 14
+    for k in range(n):  # o toldo: gomos listrados que descem para a frente
+        w = 4.2 / n; x = -2.1 + w * (k + 0.5); m = FE_TA if k % 2 == 0 else FE_TB
+        box((w, 1.16, 0.045), (x, -0.56, 2.56), m, bevel=0.012, parent=r, rot=(0.34, 0, 0))
+        box((w, 0.035, 0.14), (x, -1.105, 2.31), m, bevel=0.01, parent=r)
+        cyl(w / 2 - 0.002, 0.034, (x, -1.105, 2.24), m, rot=(PI / 2, 0, 0), verts=24, bevel=0.01, parent=r)
+    return r
+
+
 PECAS = {
+    "caixote_feira": caixote_feira, "balanca_feira": balanca_feira, "sacola_feira": sacola_feira, "facao_feira": facao_feira, "barraca_feira": barraca_feira,
     "geladeira": geladeira, "pote_comida": pote_comida, "lixeira": lixeira, "panela": panela, "ilha_cozinha": ilha_cozinha, "bancada_cozinha": bancada_cozinha, "marmita": marmita, "avental_claude": avental_claude, "chapeu_chef": chapeu_chef, "pasta_aberta": pasta_aberta, "despertador": despertador,
     "claude": claude, "pessoa": pessoa, "pessoa_b": pessoa_b,
     "computador": computador, "notebook": notebook, "celular": celular, "mesa": mesa,
