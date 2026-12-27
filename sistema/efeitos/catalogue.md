@@ -295,7 +295,7 @@ Every sound in SFX Kit 1.0.0, one line each: its id (also its file name), length
 
 ## Everyday props
 
-<a id="everyday-props"></a>Pages, books, scissors, tape, boxes, zips, bells and water. 10 sounds in `sounds/everyday-props/`.
+<a id="everyday-props"></a>Pages, books, scissors, tape, boxes, zips, bells, water and a delivery motorbike (the `props-moto-*` sounds, added by Editor IA). 15 sounds in `sounds/everyday-props/`.
 
 - `props-book-close` 0.20 s, sync 0.052 s (meets the moment it happens): A book closing: a puff of air and a thud of its cover. For: closing a chapter or a case.
 - `props-box-open` 0.69 s, sync 0.000 s (meets the start of the action): A cardboard box opening: two flaps scraping and thumping open. For: unboxing a product.
@@ -307,6 +307,11 @@ Every sound in SFX Kit 1.0.0, one line each: its id (also its file name), length
 - `props-splash` 0.67 s, sync 0.013 s (meets the moment it happens): Something dropping into water: a plop, a splash and drops falling back. For: something dropping into water.
 - `props-tape` 0.61 s, sync 0.000 s (meets the start of the action): Sticky tape peeled off its roll in a quick, rising rip. For: packing and sealing a parcel.
 - `props-zip` 0.61 s, sync 0.000 s (meets the start of the action): A zip pulled: its teeth clicking by, faster and faster. For: packing a bag, zipping up.
+- `props-moto-arrive` 0.90 s, sync 0.000 s (meets the start of the action): A small motorbike arriving: its engine slowing down to a stop. For: a delivery arriving.
+- `props-moto-leave` 0.85 s, sync 0.000 s (meets the start of the action): A small motorbike pulling away: its engine picking up speed and fading. For: a delivery leaving.
+- `props-moto-pass` 0.60 s, sync 0.265 s (meets the move's fastest point): A small motorbike passing by: its engine rising and falling away. For: a motorbike crossing the frame.
+- `props-moto-brake` 0.30 s, sync 0.000 s (meets the start of the action): A motorbike's brake: a short, light squeal on the tyre. For: a motorbike, car or bike stopping.
+- `props-moto-horn` 0.34 s, sync 0.000 s (meets the moment it happens): A motorbike's horn: two quick beeps. For: a delivery at the door.
 
 ## Notifications
 

@@ -2,7 +2,7 @@
   "$schema": "./sounds.schema.json",
   "name": "SFX Kit",
   "version": "1.0.0",
-  "description": "320 original sound effects for videos, animations and interfaces, with the data an AI tool needs to choose, place and mix each one.",
+  "description": "320 original sound effects for videos, animations and interfaces, with the data an AI tool needs to choose, place and mix each one. The five props-moto-* sounds were added by Editor IA and are not part of SFX Kit.",
   "homepage": "https://github.com/wyzowl/sfx-kit",
   "license": "CC0-1.0",
   "credit": "Not required. If you'd like to: \"SFX Kit by Wyzowl\" (https://github.com/wyzowl/sfx-kit).",
@@ -454,9 +454,9 @@
     {
       "id": "everyday-props",
       "title": "Everyday props",
-      "description": "Pages, books, scissors, tape, boxes, zips, bells and water",
+      "description": "Pages, books, scissors, tape, boxes, zips, bells, water and a delivery motorbike",
       "folder": "sounds/everyday-props",
-      "count": 10,
+      "count": 15,
       "dimensions": {
         "item": [
           "page-turn",
@@ -468,7 +468,12 @@
           "shop-bell",
           "doorbell",
           "splash",
-          "drip"
+          "drip",
+          "moto-arrive",
+          "moto-leave",
+          "moto-pass",
+          "moto-brake",
+          "moto-horn"
         ]
       },
       "labels": {
@@ -479,7 +484,12 @@
         "zip": "Zip",
         "shop-bell": "Shop door bell",
         "splash": "Splash",
-        "drip": "Drips"
+        "drip": "Drips",
+          "moto-arrive": "Motorbike arriving",
+          "moto-leave": "Motorbike leaving",
+          "moto-pass": "Motorbike passing",
+          "moto-brake": "Motorbike brake",
+          "moto-horn": "Motorbike horn"
       }
     },
     {
@@ -15257,6 +15267,305 @@
       ],
       "character": "clicking teeth",
       "sha256": "8ccc0786a0556bd80c897de10abf528d75c2d6f6851a012e7afa214863340d9f"
+    },
+    {
+      "id": "props-moto-arrive",
+      "name": "Motorbike arriving",
+      "category": "everyday-props",
+      "file": "sounds/everyday-props/props-moto-arrive.wav",
+      "variant": {
+        "item": "moto-arrive"
+      },
+      "description": "A small motorbike arriving: its engine slowing down to a stop.",
+      "use_for": [
+        "A delivery arriving",
+        "A motorbike or scooter pulling up",
+        "Food delivery and couriers"
+      ],
+      "avoid_for": [
+        "Abstract ideas better shown with a UI or motion sound"
+      ],
+      "tags": [
+        "props",
+        "objects",
+        "motorbike",
+        "delivery",
+        "vehicle"
+      ],
+      "duration": 0.9,
+      "channels": 1,
+      "sync": {
+        "at": 0,
+        "meets": "action-start",
+        "how": "Start it with the move."
+      },
+      "timing": {
+        "audible_start": 0.004,
+        "onset": 0.026,
+        "peak": 0.35,
+        "body_end": 0.804,
+        "audible_end": 0.888
+      },
+      "level": {
+        "lufs": -22.0,
+        "true_peak_dbtp": -10.6,
+        "tier": "moto-arrive"
+      },
+      "under_voiceover_db": -3,
+      "adapt": {
+        "rate": [
+          0.85,
+          1.2
+        ],
+        "notes": "Small rate changes only: a bigger one changes the size of the motorbike."
+      },
+      "pairs_with": [
+        {
+          "category": "everyday-props",
+          "how": "An arrival: moto-arrive, then moto-brake as it slows and moto-horn once it stops."
+        }
+      ],
+      "character": "slowing engine",
+      "sha256": "860d4a7ec7fb8f41a1ae3243ca1499c381b2c6908e12efae8c4a756bc12b3f16"
+    },
+    {
+      "id": "props-moto-leave",
+      "name": "Motorbike leaving",
+      "category": "everyday-props",
+      "file": "sounds/everyday-props/props-moto-leave.wav",
+      "variant": {
+        "item": "moto-leave"
+      },
+      "description": "A small motorbike pulling away: its engine picking up speed and fading.",
+      "use_for": [
+        "A delivery leaving",
+        "A motorbike or scooter setting off",
+        "An order on its way"
+      ],
+      "avoid_for": [
+        "Abstract ideas better shown with a UI or motion sound"
+      ],
+      "tags": [
+        "props",
+        "objects",
+        "motorbike",
+        "delivery",
+        "vehicle"
+      ],
+      "duration": 0.85,
+      "channels": 1,
+      "sync": {
+        "at": 0,
+        "meets": "action-start",
+        "how": "Start it with the move."
+      },
+      "timing": {
+        "audible_start": 0.001,
+        "onset": 0.025,
+        "peak": 0.078,
+        "body_end": 0.721,
+        "audible_end": 0.833
+      },
+      "level": {
+        "lufs": -22.0,
+        "true_peak_dbtp": -10.6,
+        "tier": "moto-leave"
+      },
+      "under_voiceover_db": -3,
+      "adapt": {
+        "rate": [
+          0.85,
+          1.2
+        ],
+        "notes": "Small rate changes only: a bigger one changes the size of the motorbike."
+      },
+      "pairs_with": [
+        {
+          "category": "everyday-props",
+          "how": "An arrival: moto-arrive, then moto-brake as it slows and moto-horn once it stops."
+        }
+      ],
+      "character": "revving engine",
+      "sha256": "2a9e136192c50554f0714fe0885e14380c630017d2f2cbe360aa0a8d3d93c8df"
+    },
+    {
+      "id": "props-moto-pass",
+      "name": "Motorbike passing",
+      "category": "everyday-props",
+      "file": "sounds/everyday-props/props-moto-pass.wav",
+      "variant": {
+        "item": "moto-pass"
+      },
+      "description": "A small motorbike passing by: its engine rising and falling away.",
+      "use_for": [
+        "A motorbike crossing the frame",
+        "Several deliveries, one after another",
+        "Traffic and streets"
+      ],
+      "avoid_for": [
+        "Abstract ideas better shown with a UI or motion sound"
+      ],
+      "tags": [
+        "props",
+        "objects",
+        "motorbike",
+        "delivery",
+        "vehicle"
+      ],
+      "duration": 0.6,
+      "channels": 1,
+      "sync": {
+        "at": 0.265,
+        "meets": "move-peak",
+        "how": "Sync point on the frame the motorbike crosses the middle of the move."
+      },
+      "timing": {
+        "audible_start": 0.007,
+        "onset": 0.06,
+        "peak": 0.265,
+        "body_end": 0.51,
+        "audible_end": 0.587
+      },
+      "level": {
+        "lufs": -23.0,
+        "true_peak_dbtp": -11.5,
+        "tier": "moto-pass"
+      },
+      "under_voiceover_db": -3,
+      "adapt": {
+        "rate": [
+          0.85,
+          1.2
+        ],
+        "notes": "Small rate changes only: a bigger one changes the size of the motorbike."
+      },
+      "pairs_with": [
+        {
+          "category": "everyday-props",
+          "how": "An arrival: moto-arrive, then moto-brake as it slows and moto-horn once it stops."
+        }
+      ],
+      "character": "passing engine",
+      "sha256": "097fe31be06c9b3c063f36b8e26108db8cc3cb6f01b5620cb62dda5823c8bf42"
+    },
+    {
+      "id": "props-moto-brake",
+      "name": "Motorbike brake",
+      "category": "everyday-props",
+      "file": "sounds/everyday-props/props-moto-brake.wav",
+      "variant": {
+        "item": "moto-brake"
+      },
+      "description": "A motorbike's brake: a short, light squeal on the tyre.",
+      "use_for": [
+        "A motorbike, car or bike stopping",
+        "A sudden stop, a change of mind"
+      ],
+      "avoid_for": [
+        "Abstract ideas better shown with a UI or motion sound"
+      ],
+      "tags": [
+        "props",
+        "objects",
+        "motorbike",
+        "delivery",
+        "vehicle"
+      ],
+      "duration": 0.3,
+      "channels": 1,
+      "sync": {
+        "at": 0,
+        "meets": "action-start",
+        "how": "Start it with the move."
+      },
+      "timing": {
+        "audible_start": 0.0,
+        "onset": 0.004,
+        "peak": 0.09,
+        "body_end": 0.251,
+        "audible_end": 0.293
+      },
+      "level": {
+        "lufs": -25.0,
+        "true_peak_dbtp": -18.7,
+        "tier": "moto-brake"
+      },
+      "under_voiceover_db": -3,
+      "adapt": {
+        "rate": [
+          0.85,
+          1.2
+        ],
+        "notes": "Small rate changes only: a bigger one changes the size of the motorbike."
+      },
+      "pairs_with": [
+        {
+          "category": "everyday-props",
+          "how": "An arrival: moto-arrive, then moto-brake as it slows and moto-horn once it stops."
+        }
+      ],
+      "character": "short squeal",
+      "sha256": "9828e08358ac09c44f3310dc171b36c9dcb40be2af499ba3858234c26e14e064"
+    },
+    {
+      "id": "props-moto-horn",
+      "name": "Motorbike horn",
+      "category": "everyday-props",
+      "file": "sounds/everyday-props/props-moto-horn.wav",
+      "variant": {
+        "item": "moto-horn"
+      },
+      "description": "A motorbike's horn: two quick beeps.",
+      "use_for": [
+        "A delivery at the door",
+        "Calling someone's attention in the street",
+        "Traffic"
+      ],
+      "avoid_for": [
+        "Abstract ideas better shown with a UI or motion sound"
+      ],
+      "tags": [
+        "props",
+        "objects",
+        "motorbike",
+        "delivery",
+        "vehicle"
+      ],
+      "duration": 0.34,
+      "channels": 1,
+      "sync": {
+        "at": 0,
+        "meets": "instant",
+        "how": "Sync point on the frame it happens."
+      },
+      "timing": {
+        "audible_start": 0.0,
+        "onset": 0.0,
+        "peak": 0.251,
+        "body_end": 0.333,
+        "audible_end": 0.336
+      },
+      "level": {
+        "lufs": -23.0,
+        "true_peak_dbtp": -16.5,
+        "tier": "moto-horn"
+      },
+      "under_voiceover_db": -3,
+      "adapt": {
+        "rate": [
+          0.85,
+          1.2
+        ],
+        "notes": "Small rate changes only: a bigger one changes the size of the motorbike."
+      },
+      "pairs_with": [
+        {
+          "category": "everyday-props",
+          "how": "An arrival: moto-arrive, then moto-brake as it slows and moto-horn once it stops."
+        }
+      ],
+      "character": "double beep",
+      "sha256": "41904a279e70e2d86b6970723a704d82838811b1ae3ce0fdced156a000ca7ef4"
     },
     {
       "id": "notification-alert-clear",

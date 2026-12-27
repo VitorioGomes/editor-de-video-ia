@@ -6,7 +6,7 @@ use the sounds, how many and how loud, is up to you.
 
 ## What you have
 
-- `sounds/<category>/<id>.wav`: 320 sounds in 28 categories. WAV, 48 kHz, 24-bit; mono, or stereo
+- `sounds/<category>/<id>.wav`: 325 sounds in 28 categories (320 from SFX Kit and five of a motorbike, `props-moto-*`, added by Editor IA). WAV, 48 kHz, 24-bit; mono, or stereo
   that's centred (never panned).
 - [`sounds.json`](sounds.json): every sound's data (described at the end). Load it to search and place sounds in code.
 - [`catalogue.md`](catalogue.md): one line per sound, by category. Short enough to read whole.
@@ -57,6 +57,7 @@ siblings in the catalogue (other intensities, lengths and variants), and each so
 | Errors, hacks, security | `digital-glitch-clear`, `digital-static`, `digital-denied`, `digital-breach` | `digital-decrypt` for access granted |
 | A device switching on or off | `digital-power-up`, `digital-power-down` | |
 | Paper, books, boxes, tools | `props-page-turn`, `props-box-open`, `props-scissors` | `foley-paper-touch` and the other materials |
+| A delivery, a motorbike | `props-moto-arrive`, `props-moto-brake`, `props-moto-horn` | `props-moto-leave` as it sets off, `props-moto-pass` for one crossing the frame |
 | Locks, latches and machines | `mechanical-lock-light`, `mechanical-switch-heavy` | |
 | An opening: the logo or title at the start | a long sting, such as `sting-bright-long` or `sting-airy-long`: its lead-in builds to the logo | `riser-1s-soft` into `shimmer-medium-bright` for a title |
 | The logo at the end | `sting-warm-short` | seven characters (warm, bright, bold, minimal, playful, tech, airy) in two lengths; `shimmer-short-bright` for a logo less than a second before the end |
