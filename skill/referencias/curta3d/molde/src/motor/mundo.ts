@@ -149,6 +149,11 @@ export const LOOKS: Record<string, Look> = {
     skyTop: "#3f86c9", skyMid: "#7db8e0", horizon: "#f3dcae", sunGlow: "#000000", fog: "#b9b6b4", fogNear: 16, fogFar: 110,
     sun: "#ffeccb", sunI: 1.85, sunDir: [0.4, 0.5, 0.75], hemiSky: "#b4cdec", hemiGround: "#6a5648", hemiI: 0.62, env: 0.24, rim: 1.25, ladoCor: "#ffdcae", claudeProprio: 0.1,
   },
+  /** o palco de investidores, à noite: principal quente dos refletores, parede índigo mais escura que os dois e recorte frio */
+  palco: {
+    skyTop: "#0c0e26", skyMid: "#14173a", horizon: "#1f2350", sunGlow: "#000000", fog: "#1c2048", fogNear: 14, fogFar: 60,
+    sun: "#fff0da", sunI: 1.75, sunDir: [0.4, 0.5, 0.75], hemiSky: "#a3abe6", hemiGround: "#3c3346", hemiI: 0.55, env: 0.22, rim: 1.4, ladoCor: "#ffd9a8", claudeProprio: 0.12,
+  },
   /** estúdio: fundo infinito escuro em degradê, luz principal de estúdio e recorte forte (uma coisa no centro) */
   estudio: {
     skyTop: "#0b0e15", skyMid: "#121722", horizon: "#1d2433", sunGlow: "#000000", fog: "#141925", fogNear: 25, fogFar: 120,

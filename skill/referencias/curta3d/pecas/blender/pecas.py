@@ -4260,7 +4260,191 @@ def barraca_feira():
     return r
 
 
+# ---------------- o palco de investidores (2026-12-27) ----------------
+def _mats_palco():
+    globals().update(
+        PI_COURO=E.mat("inv_couro", "#1f6a58", 0.42, coat=0.35), PI_COUROE=E.mat("inv_couro_escuro", "#17503f", 0.5, coat=0.25),
+        PI_OURO=E.mat("inv_ouro", "#d9a846", 0.28, 0.75), PI_MOGNO=E.mat("inv_mogno", "#5a2f22", 0.5, coat=0.4),
+        PI_MOTO=E.mat("moto_vermelho", "#d23b34", 0.32, coat=0.8), PI_MOTOE=E.mat("moto_escuro", "#23252d", 0.6), PI_CROMO=E.mat("moto_cromo", "#b9c0c8", 0.25, 0.8),
+        PI_PNEU=E.mat("moto_pneu", "#1b1c21", 0.9), PI_BAU=E.mat("moto_bau", "#f2b631", 0.45, coat=0.5), PI_BAUD=E.mat("moto_bau_dentro", "#7d5a16", 0.8),
+        PI_JAQ=E.mat("piloto_jaqueta", "#2f5fae", 0.75, sheen=0.3), PI_JEANS=E.mat("piloto_calca", "#2a3346", 0.85, sheen=0.3), PI_CASCO=E.mat("piloto_casco", "#f2efe6", 0.3, coat=0.9),
+        PI_VIS=E.mat("piloto_visor", "#14161d", 0.12, coat=1.0), PI_LUVA=E.mat("piloto_luva", "#1d1f26", 0.8), PI_FAROL=E.mat("moto_farol", "#fff2c9", 0.3, emit="#ffe6a0", emit_k=2.2),
+        PI_POTE=E.mat("mf_pote", "#2b2e36", 0.5, coat=0.4), PI_POTED=E.mat("mf_pote_dentro", "#15161b", 0.8), PI_TAMPA=E.mat("mf_tampa", "#7fc05a", 0.4, coat=0.5),
+        PI_ARROZ=E.mat("mf_arroz", "#e6dcc0", 0.9), PI_FRANGO=E.mat("mf_frango", "#d08a3e", 0.7), PI_BROC=E.mat("mf_brocolis", "#3f8f3c", 0.9), PI_TALO=E.mat("mf_talo", "#9cc46a", 0.8), PI_CENOURA=E.mat("mf_cenoura", "#ec7a24", 0.6),
+        PI_FREEZ=E.mat("frz_branco", "#dfe3e6", 0.35, coat=0.6), PI_FREEZE=E.mat("frz_cinza", "#8b949d", 0.5), PI_FITA=E.mat("frz_fita", "#d8343a", 0.4, coat=0.5),
+        PI_PORTA=E.mat("pc_porta", "#c65a2e", 0.55, coat=0.3), PI_BATENTE=E.mat("pc_batente", "#efe4cf", 0.7), PI_CAPACHO=E.mat("pc_capacho", "#6b4a33", 0.95), PI_MURO=E.mat("pc_muro", "#4c6f8f", 0.85),
+        PI_CAM=E.mat("tv_corpo", "#3a3d49", 0.5, 0.2), PI_CAME=E.mat("tv_escuro", "#1c1d25", 0.6), PI_LENTE=E.mat("tv_lente", "#0e1522", 0.1, coat=1.0), PI_TALLY=E.mat("tv_luz", "#ff3b30", 0.4, emit="#ff2a1f", emit_k=3.0),
+        PI_ACO2=E.mat("palco_aco", "#565b6b", 0.5, 0.5), PI_BOCAL=E.mat("palco_lampada", "#fff0cc", 0.3, emit="#ffe2a0", emit_k=4.0),
+        PI_SEDA=E.mat("grav_seda", "#2c4f9e", 0.45, sheen=0.4), PI_SEDAL=E.mat("tinta_grav_listra", "#f0c34a", 0.5),
+    )
+
+
+def poltrona_investidor():
+    """A poltrona grande, 1,98 x 1,2 x 2,02 m: encosto alto com botões, braços redondos, assento a 0,5 m e pés dourados. Vão de dentro: 1,48 m."""
+    _mats_palco(); r = empty("poltrona_investidor")
+    # o encosto: contorno com o alto em arco
+    n = 24; top = [(0.93 * math.cos(PI * k / n), 1.5 + 0.5 * math.sin(PI * k / n)) for k in range(n + 1)]
+    extrude([(-0.93, 0.16)] + [(0.93, 0.16)] + top[:-1] + [(-0.93, 1.5)], 0.43, 0.68, PI_COUROE, bevel=0.07, parent=r, name="encosto")
+    top2 = [(0.8 * math.cos(PI * k / n), 1.47 + 0.42 * math.sin(PI * k / n)) for k in range(n + 1)]
+    extrude([(-0.8, 0.45)] + [(0.8, 0.45)] + top2[:-1] + [(-0.8, 1.47)], 0.31, 0.5, PI_COURO, bevel=0.09, parent=r, name="almofada")
+    for i, z in enumerate((1.0, 1.28, 1.56)):
+        for k in range(-2 + (i % 2), 3):
+            x = (k - (0.5 if i % 2 else 0)) * 0.34
+            sphere(0.032, (x, 0.312, z), PI_OURO, scale=(1, 0.5, 1), sub=3, parent=r)
+    tube([(0.955 * math.cos(PI * k / 40), 0.44, 1.5 + 0.525 * math.sin(PI * k / 40)) for k in range(41)], 0.022, PI_OURO, parent=r)
+    # os braços: caixa com o rolo em cima
+    for s in (-1, 1):
+        box((0.24, 1.0, 0.56), (s * 0.86, -0.02, 0.44), PI_COURO, bevel=0.07, parent=r)
+        cyl(0.135, 1.04, (s * 0.86, -0.03, 0.75), PI_COURO, rot=(PI / 2, 0, 0), verts=40, bevel=0.045, parent=r)
+        cyl(0.075, 0.03, (s * 0.86, -0.556, 0.75), PI_OURO, rot=(PI / 2, 0, 0), verts=32, bevel=0.012, parent=r)
+        for y in (-0.42, 0.5):
+            cyl(0.05, 0.16, (s * 0.84, y, 0.08), PI_OURO, verts=24, bevel=0.012, r2=0.07, parent=r)
+    box((1.52, 0.96, 0.22), (0, -0.02, 0.27), PI_COUROE, bevel=0.05, parent=r)
+    box((1.47, 0.9, 0.17), (0, -0.09, 0.425), PI_COURO, bevel=0.075, seg=6, parent=r)
+    return r
+
+
+def moto_entrega():
+    """Moto de entrega com o piloto, 1,95 x 0,66 x 1,86 m, de frente para +X. Rodas em moto_rodaF/T (giram em y do Blender). O baú é OCO, com fundo:
+    a tampa é moto_bau_tampa (rotação x negativa abre), o fundo dele é moto_bau_dentro, e o letreiro, moto_bau_face. O piloto é moto_piloto."""
+    _mats_palco(); r = empty("moto_entrega")
+    for x, n in ((0.68, "F"), (-0.62, "T")):
+        p = pivot("moto_roda" + n, (x, 0, 0.27), r)
+        for o in (torus(0.2, 0.072, (x, 0, 0.27), PI_PNEU, rot=(PI / 2, 0, 0)), cyl(0.145, 0.07, (x, 0, 0.27), PI_CROMO, rot=(PI / 2, 0, 0), verts=36, bevel=0.015), cyl(0.05, 0.13, (x, 0, 0.27), PI_MOTOE, rot=(PI / 2, 0, 0), verts=24, bevel=0.01)):
+            adopt(o, p)
+        for k in range(3):
+            adopt(box((0.27, 0.085, 0.035), (x, 0, 0.27), PI_MOTOE, bevel=0.012, rot=(0, k * PI / 3, 0)), p)
+    # a carenagem: a frente, o assoalho e a traseira
+    extrude([(0.36, 0.3), (0.5, 0.3), (0.58, 0.62), (0.5, 1.02), (0.38, 1.02), (0.4, 0.62)], -0.19, 0.19, PI_MOTO, bevel=0.05, parent=r)
+    box((0.62, 0.34, 0.1), (0.14, 0, 0.33), PI_MOTOE, bevel=0.035, parent=r)
+    extrude([(-0.16, 0.3), (-0.1, 0.72), (-0.3, 0.78), (-0.84, 0.8), (-0.9, 0.62), (-0.62, 0.56), (-0.36, 0.42), (-0.3, 0.3)], -0.17, 0.17, PI_MOTO, bevel=0.05, parent=r)
+    box((0.62, 0.32, 0.12), (-0.38, 0, 0.83), PI_MOTOE, bevel=0.05, parent=r)
+    n = 14; a = [(0.68 + 0.33 * math.cos(math.radians(20 + 130 * k / n)), 0.27 + 0.33 * math.sin(math.radians(20 + 130 * k / n))) for k in range(n + 1)]
+    b = [(0.68 + 0.29 * math.cos(math.radians(150 - 130 * k / n)), 0.27 + 0.29 * math.sin(math.radians(150 - 130 * k / n))) for k in range(n + 1)]
+    extrude(a + b, -0.09, 0.09, PI_MOTO, bevel=0.012, parent=r)
+    tube([(0.52, 0, 0.72), (0.68, 0, 0.27)], 0.035, PI_CROMO, parent=r)
+    sphere(0.1, (0.55, 0, 0.88), PI_FAROL, scale=(0.75, 1, 1), parent=r)
+    tube([(0.4, -0.33, 1.1), (0.43, -0.14, 1.06), (0.43, 0.14, 1.06), (0.4, 0.33, 1.1)], 0.024, PI_MOTOE, parent=r)
+    cyl(0.045, 0.5, (-0.5, -0.17, 0.36), PI_CROMO, rot=(0, PI / 2 + 0.12, 0), verts=28, bevel=0.012, parent=r)
+    # o baú, oco
+    cuba(0.6, 0.58, 0.46, 0.05, 0.026, PI_BAU, PI_BAUD, r, "bau", z0=0.9, reta=True)
+    box((0.42, 0.3, 0.05), (-0.7, 0, 0.885), PI_MOTOE, bevel=0.015, parent=r)
+    for o in list(bpy.data.objects):
+        if o.name.startswith("bau_"): o.location.x = -0.7
+    t = pivot("moto_bau_tampa", (-0.7, 0.29, 1.36), r)
+    o = tampa_rente(0.6, 0.58, 0.05, 0.075, 1.36, PI_BAU); o.location.x = -0.7; bpy.context.view_layer.update(); adopt(o, t)
+    empty("moto_bau_dentro", (-0.7, 0, 0.93), r)
+    screen((0.5, 0.004, 0.36), (-0.7, -0.292, 1.13), PI_BAU, r, "moto_bau_face")
+    # o piloto: pernas no assoalho, mãos no guidão, capacete fechado
+    p = empty("moto_piloto", (-0.12, 0, 0.88), r); q = lambda x, y, z: (x + 0.12, y, z - 0.88)
+    for s in (-1, 1):
+        tube([q(-0.12, s * 0.11, 0.96), q(0.1, s * 0.15, 0.98), q(0.24, s * 0.17, 0.92), q(0.27, s * 0.17, 0.74), q(0.2, s * 0.16, 0.46)], 0.088, PI_JEANS, parent=p)
+        box((0.26, 0.13, 0.11), q(0.24, s * 0.16, 0.43), PI_LUVA, bevel=0.045, parent=p)
+        tube([q(-0.03, s * 0.23, 1.42), q(0.1, s * 0.3, 1.24), q(0.24, s * 0.3, 1.14), q(0.35, s * 0.27, 1.12)], 0.068, PI_JAQ, parent=p)
+        sphere(0.075, q(0.4, s * 0.27, 1.11), PI_LUVA, parent=p)
+    extrude([(0.12 - 0.27, 0.04), (0.12 + 0.05, 0.04), (0.12 + 0.13, 0.5), (0.12 + 0.02, 0.62), (0.12 - 0.12, 0.6), (0.12 - 0.24, 0.3)], -0.22, 0.22, PI_JAQ, bevel=0.1, parent=p)
+    c = empty("moto_cabeca", q(0.0, 0, 1.6), p)
+    sphere(0.245, (0, 0, 0), PI_CASCO, scale=(1.06, 0.98, 1.02), sub=4, parent=c)
+    sphere(0.236, (0.045, 0, 0.02), PI_VIS, scale=(1.0, 0.93, 0.62), sub=4, parent=c)
+    torus(0.243, 0.018, (0, 0, 0.0), PI_MOTO, rot=(PI / 2, 0, 0), parent=c)
+    box((0.12, 0.26, 0.09), (0.19, 0, -0.14), PI_CASCO, bevel=0.04, parent=c)
+    return r
+
+
+def marmita_fit():
+    """Marmita fitness OCA, 0,46 x 0,32 x 0,14 m, com a comida dentro (marmita_fit_comida). A tampa é marmita_fit_tampa (rotação x negativa abre); etiqueta em marmita_fit_face."""
+    _mats_palco(); r = empty("marmita_fit")
+    cuba(0.46, 0.32, 0.13, 0.05, 0.014, PI_POTE, PI_POTED, r, "mf", afina=0.012, reta=True)
+    p = pivot("marmita_fit_tampa", (0, 0.16, 0.13), r); adopt(tampa_rente(0.46, 0.32, 0.05, 0.03, 0.13, PI_TAMPA), p)
+    screen((0.3, 0.004, 0.085), (0, -0.1605, 0.07), E.PAPEL, r, "marmita_fit_face")
+    c = empty("marmita_fit_comida", (0, 0, 0), r)
+    sphere(0.1, (-0.12, 0.0, 0.07), PI_ARROZ, scale=(0.9, 1.15, 0.55), sub=3, jitter=0.03, parent=c)
+    for k in range(4):
+        box((0.052, 0.17, 0.05), (0.0 + k * 0.012, -0.055 + 0.0 * k, 0.05 + 0.0 * k), PI_FRANGO, bevel=0.02, parent=c, rot=(0, 0.35, 0)) if k == 0 else box((0.05, 0.15, 0.05), (0.0 + k * 0.045, -0.05, 0.07), PI_FRANGO, bevel=0.022, parent=c, rot=(0, 0.45, 0.06 * k))
+    for x, y in ((0.03, 0.09), (0.1, 0.095), (0.165, 0.085)):
+        cyl(0.014, 0.05, (x, y, 0.06), PI_TALO, verts=16, bevel=0.004, parent=c)
+        for dx, dy, dz in ((0, 0, 0.03), (0.022, 0.01, 0.018), (-0.022, 0.008, 0.018), (0, -0.022, 0.016)):
+            sphere(0.026, (x + dx, y + dy, 0.085 + dz), PI_BROC, sub=2, jitter=0.08, parent=c)
+    for k in range(4):
+        cyl(0.026, 0.014, (0.185, -0.1 + k * 0.035, 0.085 + 0.004 * k), PI_CENOURA, rot=(0.5, 0.3, 0), verts=20, bevel=0.004, parent=c)
+    return r
+
+
+def freezer_novo():
+    """Freezer horizontal fechado, com laço de presente, 1,08 x 0,66 x 1,06 m."""
+    _mats_palco(); r = empty("freezer_novo")
+    box((1.06, 0.62, 0.68), (0, 0, 0.42), PI_FREEZ, bevel=0.05, parent=r)
+    box((1.08, 0.66, 0.13), (0, 0, 0.82), PI_FREEZ, bevel=0.05, parent=r)
+    box((0.26, 0.05, 0.05), (0, -0.345, 0.8), PI_FREEZE, bevel=0.018, parent=r)
+    for x in (-0.44, 0.44):
+        for y in (-0.22, 0.22):
+            cyl(0.045, 0.06, (x, y, 0.045), PI_FREEZE, rot=(PI / 2, 0, 0), verts=24, bevel=0.01, parent=r)
+    for k in range(4):
+        box((0.02, 0.004, 0.14), (-0.42 + k * 0.045, -0.311, 0.22), E.mat("tinta_frz_grade", "#5a626b", 0.8), bevel=0.001, parent=r)
+    # a fita: em volta e o laço no alto
+    box((0.12, 0.7, 0.012), (0.12, 0, 0.889), E.mat("tinta_frz_fita", "#d8343a", 0.45), bevel=0.003, parent=r)
+    box((0.12, 0.006, 0.86), (0.12, -0.334, 0.45), E.mat("tinta_frz_fita", "#d8343a", 0.45), bevel=0.002, parent=r)
+    for s in (-1, 1):
+        o = torus(0.12, 0.04, (0.12 + s * 0.13, 0, 0.99), PI_FITA, rot=(PI / 2, 0, 0)); o.scale = (1.15, 1.6, 0.8); o.rotation_euler = (0, s * -0.35, 0); o.parent = r
+    sphere(0.062, (0.12, 0, 0.965), PI_FITA, scale=(1, 1.1, 0.9), parent=r)
+    return r
+
+
+def porta_cliente():
+    """Uma porta de casa com batente, um pedaço de parede, degrau e capacho, 1,9 x 0,9 x 2,5 m. A porta é pc_folha (gira em y no three.js; negativo abre para dentro). Número em pc_numero_face."""
+    _mats_palco(); r = empty("porta_cliente")
+    ESC = E.mat("pc_dentro", "#f0b45a", 0.8, emit="#e79a3c", emit_k=0.5)
+    for s in (-1, 1):
+        box((0.42, 0.16, 2.44), (s * 0.72, 0.12, 1.3), PI_MURO, bevel=0.02, parent=r)
+        box((0.09, 0.26, 2.12), (s * 0.505, 0.09, 1.14), PI_BATENTE, bevel=0.02, parent=r)
+    box((1.86, 0.16, 0.32), (0, 0.12, 2.36), PI_MURO, bevel=0.02, parent=r)
+    box((1.1, 0.26, 0.1), (0, 0.09, 2.2), PI_BATENTE, bevel=0.02, parent=r)
+    box((1.9, 0.9, 0.08), (0, -0.05, 0.04), E.mat("pc_degrau", "#8d8f98", 0.85), bevel=0.02, parent=r)
+    box((0.92, 0.03, 2.08), (0, 0.42, 1.12), ESC, bevel=0.004, parent=r)
+    box((0.7, 0.34, 0.03), (0, -0.28, 0.095), PI_CAPACHO, bevel=0.012, parent=r)
+    p = pivot("pc_folha", (-0.46, 0.09, 0.08), r)
+    for o in (box((0.92, 0.07, 2.06), (0, 0.09, 1.12), PI_PORTA, bevel=0.015),
+              box((0.62, 0.075, 0.62), (0, 0.09, 1.72), E.mat("tinta_pc_almofada", "#a94a24", 0.6), bevel=0.002),
+              box((0.62, 0.075, 0.78), (0, 0.09, 0.78), E.mat("tinta_pc_almofada", "#a94a24", 0.6), bevel=0.002),
+              sphere(0.05, (0.37, 0.0, 1.12), PI_OURO), ):
+        adopt(o, p)
+    screen((0.26, 0.006, 0.2), (-0.72, 0.037, 1.75), PI_BATENTE, r, "pc_numero_face")
+    return r
+
+
+def camera_tv():
+    """Câmera de estúdio num pedestal, 0,62 x 1,1 x 1,75 m; a lente olha para -Y. A luz vermelha é tv_luz."""
+    _mats_palco(); r = empty("camera_tv")
+    cyl(0.32, 0.1, (0, 0.1, 0.06), PI_CAME, verts=36, bevel=0.03, parent=r); cyl(0.09, 1.0, (0, 0.1, 0.6), PI_ACO2, verts=28, bevel=0.01, parent=r)
+    box((0.3, 0.3, 0.09), (0, 0.1, 1.14), PI_CAME, bevel=0.03, parent=r)
+    box((0.4, 0.62, 0.4), (0, 0.1, 1.4), PI_CAM, bevel=0.05, parent=r); cyl(0.13, 0.36, (0, -0.36, 1.4), PI_CAME, rot=(PI / 2, 0, 0), verts=36, bevel=0.02, parent=r)
+    cyl(0.165, 0.1, (0, -0.53, 1.4), PI_CAME, rot=(PI / 2, 0, 0), verts=36, bevel=0.02, parent=r); sphere(0.125, (0, -0.55, 1.4), PI_LENTE, scale=(1, 0.35, 1), parent=r)
+    box((0.3, 0.16, 0.2), (0, 0.18, 1.7), PI_CAME, bevel=0.03, parent=r); sphere(0.045, (0, -0.16, 1.63), PI_TALLY, parent=r)
+    for s in (-1, 1): tube([(s * 0.16, 0.36, 1.2), (s * 0.26, 0.6, 1.12)], 0.022, PI_ACO2, parent=r)
+    return r
+
+
+def refletor_palco():
+    """Refletor de teto, 0,34 x 0,34 x 0,6 m, com a boca para baixo (o pivô é a boca) e o garfo em cima."""
+    _mats_palco(); r = empty("refletor_palco")
+    cyl(0.16, 0.34, (0, 0, 0.18), PI_CAME, verts=36, bevel=0.02, r2=0.12, parent=r); cyl(0.13, 0.02, (0, 0, 0.012), PI_BOCAL, verts=36, bevel=0.004, parent=r)
+    tube([(-0.17, 0, 0.2), (-0.17, 0, 0.46), (0, 0, 0.52), (0.17, 0, 0.46), (0.17, 0, 0.2)], 0.016, PI_ACO2, parent=r); cyl(0.03, 0.12, (0, 0, 0.56), PI_ACO2, verts=20, bevel=0.005, parent=r)
+    return r
+
+
+def gravata_claude():
+    """Gravata para o Claude, 0,17 x 0,07 x 0,3 m, com o nó no alto. As listras são pintura."""
+    _mats_palco(); r = empty("gravata_claude")
+    extrude([(0.0, 0.0), (0.082, 0.07), (0.044, 0.235), (-0.044, 0.235), (-0.082, 0.07)], -0.028, 0.02, PI_SEDA, bevel=0.012, parent=r)
+    extrude([(0.036, 0.225), (0.058, 0.3), (-0.058, 0.3), (-0.036, 0.225)], -0.042, 0.02, PI_SEDA, bevel=0.014, parent=r)
+    for z in (0.075, 0.13, 0.185):
+        w = 0.078 - (z - 0.07) * 0.2
+        extrude([(-w, z - 0.012), (w, z + 0.012), (w - 0.003, z + 0.03), (-w + 0.003, z + 0.006)], -0.0295, -0.02, PI_SEDAL, bevel=0, parent=r)
+    return r
+
+
 PECAS = {
+    "poltrona_investidor": poltrona_investidor, "moto_entrega": moto_entrega, "marmita_fit": marmita_fit, "freezer_novo": freezer_novo, "porta_cliente": porta_cliente, "camera_tv": camera_tv, "refletor_palco": refletor_palco, "gravata_claude": gravata_claude,
     "caixote_feira": caixote_feira, "balanca_feira": balanca_feira, "sacola_feira": sacola_feira, "facao_feira": facao_feira, "barraca_feira": barraca_feira,
     "geladeira": geladeira, "pote_comida": pote_comida, "lixeira": lixeira, "panela": panela, "ilha_cozinha": ilha_cozinha, "bancada_cozinha": bancada_cozinha, "marmita": marmita, "avental_claude": avental_claude, "chapeu_chef": chapeu_chef, "pasta_aberta": pasta_aberta, "despertador": despertador,
     "claude": claude, "pessoa": pessoa, "pessoa_b": pessoa_b,
