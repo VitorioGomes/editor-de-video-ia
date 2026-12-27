@@ -4,7 +4,7 @@ Vídeo feito só de animação, sem a pessoa em cena: só a voz, gravada por ela
 
 **A ideia: uma mesa de projeto.** O vídeo inteiro acontece numa folha só, de papel claro, com caneta e marca-texto. Cada parte do roteiro é uma estação da folha, e a câmera viaja de uma para a outra. No fim, ela abre e mostra a folha inteira, com tudo o que foi dito.
 
-![Gancho com o número gigante e a moldura](imagens/motion-1.jpg) ![Números com barra e marca-texto](imagens/motion-2.jpg) ![A folha azul](imagens/motion-3.jpg) ![A folha inteira no pedido final](imagens/motion-4.jpg) ![A pasta que abre e o caminho até uma nota](imagens/motion-5.jpg) ![A varredura que acende e conta os pontos](imagens/motion-6.jpg)
+![Gancho com o número gigante e a moldura](imagens/motion-1.jpg) ![Números com barra e marca-texto](imagens/motion-2.jpg) ![A folha azul](imagens/motion-3.jpg) ![A folha inteira no pedido final](imagens/motion-4.jpg) ![A pasta que abre e o caminho até uma nota](imagens/motion-5.jpg) ![A varredura que acende e conta os pontos](imagens/motion-6.jpg) ![O dia escolhido e o horário que cai na semana](imagens/motion-7.jpg)
 
 ## A voz
 
@@ -25,6 +25,11 @@ Vídeo feito só de animação, sem a pessoa em cena: só a voz, gravada por ela
 - **Quem faz cada parte:** num quadro de colunas (`colunas()`), a ficha que o sistema move anda sozinha, e a que é da pessoa vai levada pelo cursor (`levada: true`). A `chave()` a caneta junta as colunas de cada um sob um nome. Cada item fica numa coluna só, e as fichas de baixo sobem quando uma sai.
 - **Intervalo e agenda:** na `regua()`, os marcos pousam na hora de cada coisa e se espalham à vista quando o ritmo muda. O que ainda não aconteceu entra como agendado, e só ganha o visto depois: um "enviado" que muda de hora não faz sentido.
 - **Não saber o que escrever:** `rascunha()` escreve, apaga e deixa o cursor piscando. Também troca uma palavra por outra (`novo`).
+- **Montar por partes:** quando a fala enumera o que algo tem ("página, tabela e quadro"), o lugar de cada parte aparece antes, vazio e tracejado (`vaga()`), e a peça cai nele na palavra que a nomeia (`encaixa()`). Com "uma parte por vez", as vagas também aparecem uma por vez: três caixas vazias juntas dizem o contrário da fala.
+- **Trocar uma coisa por outra:** a conta, em papel de recibo (`mn-recibo`), é riscada com o marca-texto (`rabisco()` com `risca()`) e vira de costas (`verso()`): atrás dela está o que ficou no lugar. Os mesmos cartões podem voltar no pedido final. Valor em conta, só o de verdade.
+- **Marcar horário:** `mes()` desenha um mês com os dias da semana certos e marca o escolhido; `semana()` mostra o que já estava ocupado e solta o compromisso novo, que cai no lugar e cresce para ser lido. O cursor chega ao dia pelo `lugar()`. Entre os dois, `vira()` leva o dia até um cartão com o horário.
+- **Muita coisa, e pouco uso:** `botoes()` enche uma grade, apaga em onda o que não se usa, acende o resto e deixa só ele em fila, grande. Ao lado, a conta que está mesmo na tela, com o nome do que se conta ("3 de 42 funções").
+- **Botão que não é para clicar:** se a fala é "antes de renovar", o cursor chega perto, freia e recua, e o botão fica como estava. Parado em cima, ou com o botão cinza, parece que a pessoa clicou.
 - **Botão que depende de uma ação:** se a fala diz que a pessoa confere antes, o botão fica apagado até a leitura terminar, e só então acende.
 - **Pedido para a pessoa copiar:** ele se digita inteiro no começo da frase, é enviado, e só então o resultado acontece. O marca-texto acompanha a fala, a legenda sai nesse trecho e o texto completo fica uns 4 s na tela. Digitado no ritmo da voz, ele só termina quando a câmera já está saindo.
 - **Contador de "mais de 900":** suba de 100 em 100 (`Math.round`), para não passar por um número errado.
@@ -35,7 +40,7 @@ Vídeo feito só de animação, sem a pessoa em cena: só a voz, gravada por ela
 - **A legenda some na viagem da câmera** (`legendaViaja()`), senão ela passa por cima das peças.
 - **Cartão com texto fica parado** depois de entrar: o que se mexe é o conteúdo.
 - **Não repita a fala na tela:** a legenda já diz. O que se escreve na estação é nome, número ou rótulo.
-- **Legenda do estilo** (`legenda()`): de duas a quatro palavras, em y 1330, cada uma subindo na fala, com o marca-texto na palavra-chave (umas 20 num vídeo de 50 s).
+- **Legenda do estilo** (`legenda()`): de duas a quatro palavras, em y 1330, cada uma subindo na fala, com o marca-texto na palavra-chave (umas 20 num vídeo de 50 s). O "não" desce junto com a palavra seguinte: sozinho no fim de um grupo, quem vê no mudo lê "funciona" onde a fala diz "não funciona". Para começar um grupo numa palavra certa, `quebras`.
 - **Pedido final:** a câmera abre (`abre()`), a legenda sobe para o vão entre as fileiras e a caixa de comentário (`mn-coment`) recebe a palavra digitada e o clique.
 - **O pedido fica até o último quadro:** `seguraPedido()` mantém "Comenta PALAVRA" parado e escreve o resto da frase menor, embaixo. Quem pausa no fim ainda lê o que fazer. Se a folha aberta disputar com o pedido, apague um pouco as estações (`opacity` .4) e deixe forte só a que importa, como o preço.
 - **O fim responde ao gancho:** quando o vídeo abre com um problema na tela, a mesma peça volta corrigida antes do pedido final (o post com o produto errado volta com o certo).

@@ -54,6 +54,16 @@
 /* a régua de tempo, escrita por regua() */
 .mn-regua { position: absolute; left: 0; top: 0; border-radius: 14px; background: var(--marca); overflow: hidden; } .mn-regua i { position: absolute; top: 0; width: 4px; background: var(--tinta); } .mn-regua p { position: absolute; top: 52px; font-size: 36px; line-height: 1.15; white-space: nowrap; }
 .mn-marco { position: absolute; transform-origin: 50% 100%; }
+/* montar: o lugar vazio (vaga), o cartão de duas faces (verso) e o papel de recibo, com a borda de baixo picotada: <div class="mn-recibo"><i></i>conteúdo</div> */
+.mn-vaga { position: absolute; border: 5px dashed color-mix(in srgb, var(--caneta) 48%, var(--papel)); border-radius: 22px; opacity: 0; } .clara .mn-vaga { border-color: rgba(255,255,255,.75); }
+.mn-faces { position: absolute; } .mn-faces > div { position: absolute; inset: 0; } .mn-faces > div:last-child { opacity: 0; }
+.mn-recibo { filter: drop-shadow(0 18px 26px rgba(22,27,51,.2)); } .mn-recibo > i:first-child { position: absolute; inset: 0; background: #fff; clip-path: polygon(0 0, 100% 0, 100% 96.5%, 95% 100%, 90% 96.5%, 85% 100%, 80% 96.5%, 75% 100%, 70% 96.5%, 65% 100%, 60% 96.5%, 55% 100%, 50% 96.5%, 45% 100%, 40% 96.5%, 35% 100%, 30% 96.5%, 25% 100%, 20% 96.5%, 15% 100%, 10% 96.5%, 5% 100%, 0 96.5%); }
+/* a grade de botões, escrita por botoes() */
+.mn-botao { position: absolute; border-radius: 20px; background: color-mix(in srgb, var(--caneta) 12%, #fff); color: var(--caneta); display: flex; align-items: center; justify-content: center; } .mn-botao svg { display: block; width: 50%; height: 56%; }
+/* o mês e a semana, escritos por mes() e semana() */
+.mn-mes p, .mn-mes b, .mn-semana p, .mn-semana i { position: absolute; white-space: nowrap; line-height: 1.15; } .mn-mes .ds { text-align: center; color: var(--apagado); font-size: .86em; } .mn-mes b { border-radius: 50%; text-align: center; color: #7a7f95; background: #fff; } .mn-mes b.livre { color: var(--caneta); background: color-mix(in srgb, var(--caneta) 11%, #fff); }
+.mn-semana { position: relative; border-radius: 26px; background: #fff; box-shadow: 0 0 0 2px rgba(22,27,51,.07), 0 20px 48px rgba(22,27,51,.15); overflow: hidden; font-size: 34px; } .mn-semana i { background: #e6e8f2; } .mn-semana .ho { font-size: 28px; color: var(--apagado); }
+.mn-ocupado, .mn-marcado { position: absolute; border-radius: 12px; } .mn-ocupado { background: #dfe3ee; } .mn-marcado { background: var(--caneta); color: #fff; z-index: 2; box-shadow: 0 10px 24px rgba(22,27,51,.24); } .mn-marcado p { left: 12px; right: 8px; top: 10px; font-size: 28px; white-space: normal; line-height: 1.12; }
 /* o cursor de texto do rascunha(): <span id="$IDt">texto</span><i class="mn-caret" id="$IDtc"></i> */
 .mn-caret { display: inline-block; width: .09em; height: 1em; margin-left: .1em; background: var(--caneta); vertical-align: -.14em; }
 /* a segunda linha do pedido, escrita por seguraPedido() */
