@@ -154,6 +154,11 @@ export const LOOKS: Record<string, Look> = {
     skyTop: "#0c0e26", skyMid: "#14173a", horizon: "#1f2350", sunGlow: "#000000", fog: "#1c2048", fogNear: 14, fogFar: 60,
     sun: "#fff0da", sunI: 1.75, sunDir: [0.4, 0.5, 0.75], hemiSky: "#a3abe6", hemiGround: "#3c3346", hemiI: 0.55, env: 0.22, rim: 1.4, ladoCor: "#ffd9a8", claudeProprio: 0.12,
   },
+  /** a sala do gato, à noite: principal quente do abajur, parede petróleo mais escura que os personagens e recorte frio da janela */
+  salaDoGato: {
+    skyTop: "#10202a", skyMid: "#173039", horizon: "#1f3f48", sunGlow: "#000000", fog: "#1b343c", fogNear: 14, fogFar: 70,
+    sun: "#ffe8cc", sunI: 1.85, sunDir: [0.4, 0.5, 0.75], hemiSky: "#8fb0b6", hemiGround: "#54382a", hemiI: 0.62, env: 0.22, rim: 1.25, ladoCor: "#ffcf9c", claudeProprio: 0.13,
+  },
   /** estúdio: fundo infinito escuro em degradê, luz principal de estúdio e recorte forte (uma coisa no centro) */
   estudio: {
     skyTop: "#0b0e15", skyMid: "#121722", horizon: "#1d2433", sunGlow: "#000000", fog: "#141925", fogNear: 25, fogFar: 120,

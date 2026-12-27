@@ -50,14 +50,18 @@
 //   feira(kit, o)        feira livre de manhã: a banca de dois lados, que gira num tablado e troca os vídeos dos caixotes (bancaEm), o balcão
 //                     do feirante, as bancas de fruta e a rua. Use com LOOKS.feira. Os objetos servem em qualquer cena: videoFruta,
 //                     frutaAberta, balancaFeira (vigaEm), embrulho, plaquinha e aventalFeirante.
+//   salaDoGato(kit, o)  o apartamento de um gato, à noite: a mesa no centro, o sofá, o arranhador, a janela com a cidade, o abajur e, com `cama`,
+//                     a cama com os pés para fora. Use com LOOKS.salaDoGato. Servem em qualquer cena: CopoQueQuebra, estanteDaSemana,
+//                     caixaPapelao, maoCarimbo, cartaoDesenhado e blocoRedondo. O gato é o motor/gato.ts.
 // As partes também servem soltas: pisoTextura(), pisoMadeira(), paisagem(), cartaz(), telaCodigo(), telaGrafico(),
 // cidade(), lua(), cordaoDeLuzes(), PoeiraNoAr, volumeDeLuz().
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { NOINK } from "./fx/ink";
 import { Kit, peca, escrever, no, texto, materiais } from "./kit";
-import { clamp01, lerp, rng, smooth, V3, spring, achata } from "./tempo";
+import { clamp01, lerp, rng, smooth, V3, spring, achata, easeOut } from "./tempo";
 import { animarClaude } from "./bonecos";
+import { caraDeGato, CoresGato } from "./gato";
 
 const tex = (w: number, h: number, desenho: (g: CanvasRenderingContext2D) => void) => {
   const c = document.createElement("canvas"); c.width = w; c.height = h;
@@ -2872,3 +2876,121 @@ export const folhaQueDobra = (titulo: string[]) => {
   const baixo = metade(false), dob = new THREE.Group(), cima = metade(true); baixo.position.y = -H / 4; cima.position.y = H / 4; dob.add(cima); g.add(baixo, dob);
   return { grupo: g, dobrar: (k: number) => { dob.rotation.x = Math.PI * 0.985 * k; dob.position.z = 0.006 * k; } };
 };
+
+// ---------------- a sala do gato, à noite (2026-12-27) ----------------
+const verniz = (cor: string, o: Partial<THREE.MeshPhysicalMaterialParameters> = {}) => new THREE.MeshPhysicalMaterial({ color: cor, roughness: 0.75, ...o });
+/** bloco de quinas redondas, com a base em y = 0 */
+export const blocoRedondo = (w: number, h: number, d: number, cor: string | THREE.Material, r = 0.03) => { const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 4, Math.min(r, w / 2.1, h / 2.1, d / 2.1)).translate(0, h / 2, 0), typeof cor === "string" ? verniz(cor) : cor); m.castShadow = m.receiveShadow = true; return m; };
+export type CartaoDesenhado = THREE.Group & { redesenhar: (chave: string, d: (c: CanvasRenderingContext2D, W: number, H: number) => void) => void };
+/** cartão com o desenho na própria face da frente. Pivô na base (`centro`: no meio). `redesenhar(chave, d)` troca o desenho */
+export const cartaoDesenhado = (w: number, h: number, e: number, cor: string, d: (c: CanvasRenderingContext2D, W: number, H: number) => void, o: { px?: number; centro?: boolean; brilho?: number; r?: number } = {}): CartaoDesenhado => {
+  const g = new THREE.Group() as CartaoDesenhado, px = Math.min(o.px ?? 1000, 1800 / Math.max(w, h)), c = document.createElement("canvas"); c.width = Math.round(w * px); c.height = Math.round(h * px);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; const lado = verniz(cor), k = o.brilho ?? 0.22, fr = new THREE.MeshStandardMaterial({ map: t, roughness: 0.75, emissive: new THREE.Color(k, k, k), emissiveMap: t });
+  const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, e, 3, Math.min(o.r ?? 0.02, e / 2.1)), [lado, lado, lado, lado, fr, lado]); m.position.y = o.centro ? 0 : h / 2; m.castShadow = m.receiveShadow = true; g.add(m);
+  let ch = ""; g.redesenhar = (q, dd) => { if (q === ch) return; ch = q; const x = c.getContext("2d")!; x.clearRect(0, 0, c.width, c.height); dd(x, c.width, c.height); t.needsUpdate = true; }; g.redesenhar("ini", d); return g;
+};
+/**
+ * O apartamento de um gato, à noite: parede petróleo com lambri, a janela com a cidade, o sofá, o arranhador, a estante de livros, o abajur aceso e a mesa no
+ * centro (2,6 x 1,2 m, tampo a 0,72 m, borda esquerda em x -1,3). `cama: true`: à esquerda, em x -5,4, a cama com os pés de quem dorme para fora da coberta.
+ * `quadros`: as cores dos dois pôsteres. Use com LOOKS.salaDoGato e `aoRaio: 0.6`. Devolve { grupo, posar(f), pes, mesa }: `pes` são os dois pés, para mexer.
+ */
+export const salaDoGato = (kit: Kit, o: { cama?: boolean; quadros?: [string, string]; gato?: CoresGato } = {}) => {
+  const Z0 = -2.7, T = 0.72, BX = -5.4, SX = 5.4, pares = o.quadros ?? ["#f0c25a", "#c4693f"];
+  const g = new THREE.Group(), L = 16, F = 9, A = 3.6, zc = Z0 + F / 2; const piso = pisoMadeira(L, F, "#8a5a3c"); piso.position.set(0, 0, zc); g.add(piso);
+  for (const [p, ry, w] of [[[0, 0, Z0], 0, L], [[-L / 2, 0, zc], Math.PI / 2, F], [[L / 2, 0, zc], -Math.PI / 2, F]] as [V3, number, number][]) for (const [y, h, cor, dz] of [[0.55, 1.1, "#1f454c", 0], [2.35, 2.5, "#2f6a70", 0], [1.1, 0.07, "#c99a5a", 0.004]] as [number, number, string, number][]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), verniz(cor, { roughness: 0.92 })); m.position.set(p[0], y, p[2]); m.rotation.y = ry; m.translateZ(dz); m.receiveShadow = true; m.layers.set(NOINK); g.add(m); }
+  const teto = new THREE.Mesh(new THREE.PlaneGeometry(L, F), verniz("#1d3a40")); teto.rotation.x = Math.PI / 2; teto.position.set(0, A, zc); teto.layers.set(NOINK); g.add(teto);
+  const por = (n: string, p: V3, ry = 0, e = 1) => { const o = peca(kit, n, { escala: e }); o.position.set(...p); o.rotation.y = ry; g.add(o); return o; };
+  for (const x of [1.15, -4.1]) { por("janela", [x, 1.25, Z0 + 0.08], 0, 1.2); const v = paisagem(1.7, 1.7, "noite", x > 0 ? 5 : 8); v.position.set(x, 2.13, Z0 + 0.012); g.add(v); const l = new THREE.PointLight("#7fa6ff", 3, 4.5, 1.6); l.position.set(x, 2, Z0 + 0.5); g.add(l); }
+  por("sofa_natal", [-1.25, 0, Z0 + 0.75]); por("estante_livros", [3.0, 0, Z0 + 0.3]); por("vaso_planta", [2.05, 0, Z0 + 0.5], 0, 1.35); por("vaso_planta", [-7.2, 0, Z0 + 0.6], 0, 1.5);
+  // o arranhador: três plataformas, a corda e a casinha
+  const ar = new THREE.Group(), corda = verniz("#d2b184", { roughness: 0.95 }), pel = verniz("#c4693f", { roughness: 0.95 }); for (const [x, h] of [[-0.24, 1.5], [0.26, 0.95]]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, h, 24), corda); c.position.set(x, h / 2, 0); c.castShadow = true; ar.add(c); } for (const [x, y, w] of [[0, 0, 0.95], [0.26, 0.95, 0.5], [-0.24, 1.5, 0.55]]) { const b = blocoRedondo(w, 0.1, w * 0.85, pel, 0.045); b.position.set(x, y, 0); ar.add(b); } ar.position.set(-3.05, 0, Z0 + 0.6); g.add(ar);
+  const q = cartaz(0.62, 0.78, (c, W, H) => { c.fillStyle = pares[0]; c.fillRect(0, 0, W, H); caraDeGato(c, W / 2, H * 0.55, W * 0.3, { olho: "deboche", cores: o.gato }); }, "#3a2a20"); q.position.set(2.45, 2.5, Z0 + 0.04); g.add(q);
+  const q2 = cartaz(0.5, 0.62, (c, W, H) => { c.fillStyle = pares[1]; c.fillRect(0, 0, W, H); caraDeGato(c, W / 2, H * 0.55, W * 0.3, { olho: "dorme", cores: o.gato }); }, "#3a2a20"); q2.position.set(SX - 0.72, 2.5, Z0 + 0.04); g.add(q2);
+  // o abajur de pé, com luz de verdade
+  for (const [x, z] of [[-2.35, Z0 + 0.45], [-6.6, Z0 + 0.5], [7.0, Z0 + 0.5]]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.6, 12), verniz("#c99a5a", { metalness: 0.5, roughness: 0.4 })); p.position.set(x, 0.8, z); g.add(p); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.19, 0.04, 28), p.material); b.position.set(x, 0.02, z); g.add(b); const c = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.27, 0.34, 36, 1, true), new THREE.MeshStandardMaterial({ color: "#ffcf8a", emissive: new THREE.Color("#ffb45e"), emissiveIntensity: 0.95, side: THREE.DoubleSide })); c.position.set(x, 1.72, z); g.add(c); const l = new THREE.PointLight("#ffb870", 6, 6, 1.5); l.position.set(x, 1.65, z + 0.25); g.add(l); }
+  const l2 = new THREE.PointLight("#ffc890", 4, 7, 1.5); l2.position.set(0.3, 2.9, -1); g.add(l2); const l3 = new THREE.PointLight("#ffc890", 5, 7, 1.5); l3.position.set(SX, 3.0, 0); g.add(l3); if (o.cama) { const l4 = new THREE.PointLight("#ffb870", 3, 6, 1.5); l4.position.set(BX + 0.5, 2.6, -0.6); g.add(l4); }
+  const tap = new THREE.Mesh(new THREE.CircleGeometry(2.1, 64), verniz("#7a3b3f", { roughness: 1 })); tap.rotation.x = -Math.PI / 2; tap.position.set(0, 0.006, 0.4); tap.receiveShadow = true; tap.layers.set(NOINK); g.add(tap); const tap2 = new THREE.Mesh(new THREE.RingGeometry(1.75, 1.88, 64), verniz("#e0b070", { roughness: 1 })); tap2.rotation.x = -Math.PI / 2; tap2.position.set(0, 0.01, 0.4); tap2.layers.set(NOINK); tap2.receiveShadow = true; g.add(tap2);
+  // a mesa
+  const mesa = new THREE.Group(), mad = "#b9763f"; const tp = blocoRedondo(2.6, 0.11, 1.2, mad, 0.045); tp.position.y = T - 0.11; mesa.add(tp); for (const x of [-1.12, 1.12]) for (const z of [-0.42, 0.42]) { const p = blocoRedondo(0.13, T - 0.1, 0.13, "#8a5230", 0.03); p.position.set(x, 0, z); mesa.add(p); } g.add(mesa);
+  const pes: THREE.Group[] = [];
+  if (o.cama) {
+  // a cama, com o pé de quem dorme para fora da coberta
+  const cama = new THREE.Group(); cama.position.set(BX, 0, -0.95); const est = blocoRedondo(1.75, 0.34, 2.5, "#8a5230", 0.05), col = blocoRedondo(1.66, 0.24, 2.44, "#ece3d4", 0.1), cab = blocoRedondo(1.85, 1.25, 0.14, "#7a4529", 0.06), tra = blocoRedondo(0.95, 0.2, 0.5, "#f2ebdf", 0.095); col.position.y = 0.3; cab.position.z = -1.3; tra.position.set(0, 0.52, -0.9); cama.add(est, col, cab, tra);
+  const geo = new THREE.PlaneGeometry(1.82, 1.75, 90, 90); geo.rotateX(-Math.PI / 2); const gp = geo.getAttribute("position"); for (let i = 0; i < gp.count; i++) { const x = gp.getX(i), z = gp.getZ(i), b = (c: number, l: number) => Math.exp(-(((x - c) / l) ** 2)), bord = Math.max(0, Math.abs(x) - 0.8) / 0.11; gp.setY(i, 0.575 + 0.15 * Math.max(b(-0.2, 0.17), b(0.2, 0.17)) * (0.85 + 0.15 * Math.cos(z * 3)) + 0.008 * Math.sin(x * 13 + z * 7) - 0.2 * bord * bord); } geo.computeVertexNormals(); const cob = new THREE.Mesh(geo, verniz("#c4693f", { side: THREE.DoubleSide, roughness: 0.95, sheen: 0.4 })); cob.position.z = 0.22; cob.castShadow = cob.receiveShadow = true; cama.add(cob);
+  const barra = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 41 }, (_, i) => { const x = -0.88 + i * 0.044, b = (c: number) => Math.exp(-(((x - c) / 0.17) ** 2)); return new THREE.Vector3(x, 0.565 + 0.15 * Math.max(b(-0.2), b(0.2)) - (Math.abs(x) > 0.8 ? 0.1 : 0), 1.095); })), 90, 0.045, 14), verniz("#e8c9a0", { roughness: 0.95 })); barra.castShadow = true; cama.add(barra);
+  pes.push(...[-0.2, 0.2].map((x) => { const p = new THREE.Group(), m = verniz("#e0a27c", { roughness: 0.7, sheen: 0.3 }), b = (r: V3, q: V3) => { const o = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 20), m); o.scale.set(...r); o.position.set(...q); o.castShadow = true; p.add(o); }, sg = x < 0 ? 1 : -1; b([0.078, 0.085, 0.075], [0, 0.07, 0]); b([0.07, 0.15, 0.052], [0, 0.17, -0.005]); b([0.1, 0.075, 0.06], [0, 0.255, 0.004]); b([0.043, 0.05, 0.042], [sg * 0.062, 0.355, 0.01]); [[0.008, 0.36, 0.031], [-0.034, 0.348, 0.028], [-0.069, 0.328, 0.026], [-0.098, 0.3, 0.024]].forEach(([a, y, r]) => b([r, r * 1.2, r], [sg * a, y, 0.01])); const c = new THREE.Mesh(new THREE.CapsuleGeometry(0.066, 0.24, 8, 18), m); c.rotation.x = Math.PI / 2; c.position.set(0, 0.08, -0.14); p.add(c); p.position.set(x, 0.62, 1.2); cama.add(p); return p; })); g.add(cama);
+  }
+  const poeira = new PoeiraNoAr([[0.75, 0.4, -1.2], [-2, 0.4, -1.2]], { porCentro: 16, raio: 1.2, altura: 1.8 }); g.add(poeira.grupo);
+  return { grupo: g, pes, mesa, posar: (f: number) => poeira.posar(f) };
+};
+const QUEDA_COPO = 11;
+/**
+ * Copo de vidro oco, com água: desliza pelos empurrões, tomba na borda esquerda da mesa, cai e estoura em cacos, gotas e poça. `emp`: [quadro, x] em ordem, e o
+ * último passa da borda (-1,3 na salaDoGato): [[0, -1.0], [12, -1.15], [24, -1.33]]. `toque(f)`: onde a pata encosta. `tomba` e `bate`: os quadros do tombo e do
+ * chão; ponha o som no `bate`. `mesa`: a altura do tampo.
+ */
+export class CopoQueQuebra {
+  readonly grupo = new THREE.Group(); readonly tomba: number; readonly bate: number; private copo = new THREE.Group(); private agua: THREE.Mesh; private cacos: { m: THREE.Mesh; d: V3; g: V3 }[] = []; private gotas: { m: THREE.Mesh; d: V3 }[] = []; private poca: THREE.Mesh;
+  /** `emp`: [quadro, x] em ordem; o último passa da borda (-1,3) */
+  constructor(private emp: [number, number][], private z = 0.28, private mesa = 0.72) {
+    this.tomba = emp[emp.length - 1][0]; this.bate = this.tomba + 6 + QUEDA_COPO;
+    const v = new THREE.MeshPhysicalMaterial({ color: "#d8f1ff", roughness: 0.05, transparent: true, opacity: 0.36, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false });
+    const perfil = [[0, 0], [0.082, 0], [0.088, 0.01], [0.112, 0.3], [0.1, 0.3], [0.078, 0.03], [0, 0.028]].map(([x, y]) => new THREE.Vector2(x, y)); const c = new THREE.Mesh(new THREE.LatheGeometry(perfil, 40), v); this.copo.add(c);
+    this.agua = new THREE.Mesh(new THREE.CylinderGeometry(0.0935, 0.078, 0.18, 36), new THREE.MeshPhysicalMaterial({ color: "#5cc0ea", roughness: 0.1, transparent: true, opacity: 0.78, clearcoat: 1 })); this.agua.position.y = 0.122; this.agua.layers.set(NOINK); this.copo.add(this.agua);
+    const aro = new THREE.Mesh(new THREE.TorusGeometry(0.106, 0.0065, 8, 44), new THREE.MeshBasicMaterial({ color: "#f4fbff" })); aro.rotation.x = Math.PI / 2; aro.position.y = 0.3; aro.layers.set(NOINK); this.copo.add(aro); this.grupo.add(this.copo);
+    const R = rng(emp[0][0] + 31), mc = new THREE.MeshPhysicalMaterial({ color: "#bfe8fb", roughness: 0.08, transparent: true, opacity: 0.8, clearcoat: 1, side: THREE.DoubleSide, flatShading: true }), mg = new THREE.MeshPhysicalMaterial({ color: "#5cc0ea", roughness: 0.1, clearcoat: 1 });
+    for (let i = 0; i < 18; i++) { const s = 0.05 + R() * 0.07, sh = new THREE.Shape([new THREE.Vector2(-s, -s * 0.5), new THREE.Vector2(s * (0.5 + R() * 0.5), -s * 0.6), new THREE.Vector2(s * (R() - 0.3), s)]); const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.01, bevelEnabled: false }), mc); const a = R() * Math.PI * 2, r = 0.25 + R() * 0.6; this.cacos.push({ m, d: [Math.cos(a) * r, 0.35 + R() * 0.75, Math.sin(a) * r * 0.8], g: [R() * 9, R() * 9, R() * 6] }); this.grupo.add(m); }
+    for (let i = 0; i < 22; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.014 + R() * 0.022, 12, 8), mg); m.layers.set(NOINK); const a = R() * Math.PI * 2, r = 0.2 + R() * 0.7; this.gotas.push({ m, d: [Math.cos(a) * r, 0.5 + R() * 0.9, Math.sin(a) * r * 0.8] }); this.grupo.add(m); }
+    const f = new THREE.Shape(); for (let i = 0; i <= 40; i++) { const a = (i / 40) * Math.PI * 2, r = 0.34 * (1 + 0.16 * Math.sin(a * 3 + 1) + 0.08 * Math.sin(a * 5)); if (i) f.lineTo(Math.cos(a) * r, Math.sin(a) * r * 0.75); else f.moveTo(Math.cos(a) * r, Math.sin(a) * r * 0.75); }
+    this.poca = new THREE.Mesh(new THREE.ShapeGeometry(f, 24), new THREE.MeshPhysicalMaterial({ color: "#4f9fc4", roughness: 0.06, clearcoat: 1, transparent: true, opacity: 0.75, depthWrite: false })); this.poca.rotation.x = -Math.PI / 2; this.poca.layers.set(NOINK); this.grupo.add(this.poca);
+  }
+  x(f: number) { const e = this.emp; let x = e[0][1]; for (let i = 1; i < e.length; i++) { const [f1, x1] = e[i], d = i === e.length - 1 ? 5 : 6; if (f >= f1) x = x1; else if (f > f1 - d) x = lerp(e[i - 1][1], x1, easeOut((f - f1 + d) / d, 2)); else break; } return x; }
+  /** o lado de dentro do copo, onde a pata encosta (mundo) */
+  toque(f: number): V3 { return [this.x(Math.min(f, this.tomba)) + 0.155, this.mesa + 0.17, this.z + 0.02]; }
+  posar(f: number) {
+    const t = f - this.tomba, x = this.x(f), xf = this.emp[this.emp.length - 1][1]; this.copo.visible = f < this.bate; this.copo.rotation.set(0, 0, 0); this.copo.position.set(x, this.mesa, this.z);
+    if (t >= 0) { const a = clamp01(t / 6), q = Math.max(0, t - 6) / QUEDA_COPO, ang = 0.75 * a * a + 1.35 * q; this.copo.rotation.z = ang; this.copo.position.set(xf - 0.05 * a - 0.24 * q, this.mesa - 0.02 * a - (this.mesa - 0.14) * q * q, this.z); }
+    const b = f - this.bate, cx = xf - 0.36;
+    this.cacos.forEach(({ m, d, g }) => { m.visible = b >= 0; const vida = (d[1] * 2) / 3.4 * 10, u = Math.min(b, vida) / 30 * 2.6; m.position.set(cx + d[0] * Math.min(1, 0.3 + b / vida) * 0.95, Math.max(0.025, 0.05 + d[1] * u * 1.6 - 2.45 * u * u), this.z + d[2] * Math.min(1, 0.3 + b / vida)); const w = Math.min(b, vida); if (b >= vida) m.rotation.set(-Math.PI / 2, 0, g[2]); else m.rotation.set(g[0] * w * 0.05, g[1] * w * 0.05, g[2]); });
+    this.gotas.forEach(({ m, d }) => { const u = b / 30 * 2.4, y = 0.05 + d[1] * u * 1.8 - 2.6 * u * u; m.visible = b >= 0 && y > 0.01; m.position.set(cx + d[0] * u * 1.3, y, this.z + d[2] * u * 1.3); });
+    this.poca.visible = b >= 0; this.poca.position.set(cx, 0.016, this.z); this.poca.scale.setScalar(0.25 + 0.95 * easeOut(b / 14)); 
+  }
+}
+/** o punho que segura o carimbo, com a manga para a direita. Pivô: a base do carimbo. Desça até a folha no quadro da palavra e troque o desenho dela ali */
+export const maoCarimbo = (o: { pele?: string; manga?: string; punho?: string; tinta?: string } = {}) => {
+  const g = new THREE.Group(), pele = verniz(o.pele ?? "#d99a73", { roughness: 0.7, sheen: 0.3 }), mad = verniz("#7a4529", { roughness: 0.4, clearcoat: 0.5 }), cap = (r: number, l: number, p: V3, rot: V3, m = pele) => { const d = new THREE.Mesh(new THREE.CapsuleGeometry(r, l, 10, 20), m); d.position.set(...p); d.rotation.set(...rot); d.castShadow = true; g.add(d); return d; };
+  const base = blocoRedondo(0.24, 0.07, 0.24, o.tinta ?? "#2f9a62", 0.03); g.add(base); const col = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.05, 0.1, 24), mad); col.position.y = 0.115; g.add(col); const pun = new THREE.Mesh(new THREE.CapsuleGeometry(0.043, 0.3, 10, 24), mad); pun.position.y = 0.32; pun.castShadow = true; g.add(pun);
+  // a palma atrás do cabo, os quatro dedos que dão a volta (com unha) e o polegar por cima
+  const palma = blocoRedondo(0.15, 0.33, 0.2, pele, 0.07); palma.position.set(0.1, 0.165, -0.035); g.add(palma); const unha = verniz("#f3c6ab", { roughness: 0.4, clearcoat: 0.6 });
+  for (let i = 0; i < 4; i++) { const y = 0.2 + i * 0.074, l = [0.1, 0.125, 0.13, 0.12][i]; const junta = new THREE.Mesh(new THREE.SphereGeometry(0.045, 20, 14), pele); junta.position.set(0.09, y, 0.066); junta.castShadow = true; g.add(junta); cap(0.037, l, [0.09 - l / 2, y, 0.079], [0, 0, Math.PI / 2]); const u = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10), unha); u.scale.set(0.02, 0.018, 0.01); u.position.set(0.085 - l, y, 0.112); u.layers.set(NOINK); g.add(u); }
+  cap(0.043, 0.1, [0.035, 0.52, 0.02], [0.15, 0, 1.25]);
+  const punho = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 0.2, 28), pele); punho.position.set(0.2, 0.36, -0.07); punho.rotation.z = -1.25; g.add(punho);
+  const br = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.15, 1.3, 32), verniz(o.manga ?? "#3a4254", { roughness: 0.95, sheen: 0.4 })); br.position.set(0.93, 0.6, -0.1); br.rotation.z = -1.25; br.castShadow = true; g.add(br); const man = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.026, 12, 36), verniz(o.punho ?? "#e6dccb", { roughness: 0.9 })); man.position.set(0.315, 0.395, -0.1); man.rotation.set(0, Math.PI / 2, 0); man.rotation.z = 0.32; g.add(man);
+  g.scale.setScalar(1.1); return g;
+};
+/** caixa de papelão oca: fundo, quatro paredes, o lado de dentro mais escuro e as abas abertas. Pivô no chão. `userData.abas`: as duas de lado, para fechar (rotation.z = s * 2.65) */
+export const caixaPapelao = (w: number, h: number, d: number) => {
+  const g = new THREE.Group(), fora = verniz("#c99a62", { roughness: 0.92 }), dentro = verniz("#8f6a40", { roughness: 0.95 }), e = 0.035; const cx = (a: number, b: number, c: number, p: V3, m: THREE.Material | THREE.Material[]) => { const o = new THREE.Mesh(new THREE.BoxGeometry(a, b, c), m); o.position.set(...p); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
+  cx(w, e, d, [0, e / 2, 0], [fora, fora, dentro, fora, fora, fora]); cx(w, h, e, [0, h / 2, d / 2 - e / 2], [fora, fora, fora, fora, fora, dentro]); cx(w, h, e, [0, h / 2, -d / 2 + e / 2], [fora, fora, fora, fora, dentro, fora]); cx(e, h, d - 2 * e, [-w / 2 + e / 2, h / 2, 0], [dentro, fora, fora, fora, fora, fora]); cx(e, h, d - 2 * e, [w / 2 - e / 2, h / 2, 0], [fora, dentro, fora, fora, fora, fora]);
+  const abas: THREE.Group[] = []; for (const [s, l] of [[-1, d], [1, d]] as [number, number][]) { const a = new THREE.Group(); a.position.set(s * (w / 2 - e / 2), h, 0); const p = new THREE.Mesh(new THREE.BoxGeometry(0.24, e, l - 0.02), s < 0 ? dentro : dentro); p.position.set(s * 0.12, 0, 0); p.castShadow = true; a.add(p); a.rotation.z = s * -0.5; a.userData.s = s; g.add(a); abas.push(a); }
+  const fr = new THREE.Group(); fr.position.set(0, h, d / 2 - e / 2); const pf = new THREE.Mesh(new THREE.BoxGeometry(w - 0.02, e, 0.2), dentro); pf.position.z = 0.1; pf.castShadow = true; fr.add(pf); fr.rotation.x = 0.85; g.add(fr); g.userData.abas = abas; return g;
+};
+/**
+ * A estante da semana: um móvel com oito vagas etiquetadas (`nomes`), quatro em cima e quatro embaixo, e a última em destaque. Pivô no chão, frente para +z, 2 x 1,55 m;
+ * o tampo, a 1,55 m, aguenta um gato deitado. `vaga(i)`: o centro da vaga, no espaço do grupo (um cartão de 0,33 x 0,44 cabe). `fio(i, k)`: o fio colorido que sai da
+ * vaga i (0 a 6) pelo vão entre as colunas e chega embaixo da última, sem cruzar etiqueta (k de 0 a 1).
+ */
+export const estanteDaSemana = (o: { nomes?: string[]; cores?: string[]; madeira?: string; etiqueta?: string; destaque?: string } = {}) => {
+  const W = 1.9, H = 1.5, g = new THREE.Group(), nomes = o.nomes ?? ["SEG", "TER", "QUA", "QUI", "SEX", "SÁB", "DOM", "FIM"], cor = o.etiqueta ?? "#4a3f63";
+  const movel = blocoRedondo(W + 0.12, H + 0.05, 0.75, o.madeira ?? "#8a5230", 0.04); movel.position.z = -0.4; g.add(movel);
+  const f = cartaoDesenhado(W, H, 0.03, "#d8c7a4", (c, L, A) => { c.fillStyle = "#e6d9c0"; c.fillRect(0, 0, L, A); for (let i = 0; i < 8; i++) { const x = L * (0.025 + (i % 4) * 0.2425), y = A * (0.03 + Math.floor(i / 4) * 0.485), w = L * 0.2225, h = A * 0.455, r = (yy: number, hh: number, cc: string) => { c.beginPath(); c.roundRect(x, yy, w, hh, L * 0.012); c.fillStyle = cc; c.fill(); }; r(y, h, i < 7 ? "#c9b794" : o.destaque ?? "#f1c35c"); r(y, h * 0.17, i < 7 ? cor : "#1f2230"); linhasEm(c, [nomes[i] ?? ""], x + w / 2, y + h * 0.09, w * 0.86, h * 0.125, "#ffffff"); } }, { px: 900 }); f.position.y = 0.02; g.add(f);
+  const vaga = (i: number): V3 => [-W / 2 + W * (0.025 + (i % 4) * 0.2425 + 0.11125), H - H * (0.03 + Math.floor(i / 4) * 0.485 + 0.455 * 0.585), 0.05], v8 = vaga(7);
+  const fios = (o.cores ?? ["#e2574c", "#f08a3c", "#f2c84b", "#58b56b", "#4aa3d8", "#7c6fd6", "#e07aa8"]).map((c, i) => {
+    const a = vaga(i), pista = 0.112 - i * 0.0185, vao = W * 0.121 + 0.001, fx = v8[0] + (i - 3) * 0.034, z = 0.034, zb = 0.045, x = i < 3 ? a[0] + vao - (i === 2 ? 0.009 : 0) : a[0] - vao + 0.011;
+    const pts: V3[] = i < 4 ? [[a[0] + (i < 3 ? 0.15 : -0.15), a[1], z + 0.01], [x + (i < 3 ? -0.02 : 0.02), a[1] - 0.01, z], [x, a[1] - 0.09, z], [x, 0.42, z], [x, pista + 0.06, z]] : [[a[0] + (i - 5) * 0.02, a[1] - 0.2, zb], [a[0] + (i - 5) * 0.02, pista + 0.02, zb]], xs = pts[pts.length - 1][0];
+    pts.push([xs + 0.05, pista, zb], [Math.max(xs + 0.07, (xs + fx) / 2), pista, zb], [fx - 0.03, pista, zb + 0.01], [fx, pista + 0.035, zb + 0.05], [fx, v8[1] - 0.17, zb + 0.06]);
+    const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), 90, 0.0088, 10), verniz(c, { roughness: 0.95 })); m.castShadow = true; m.visible = false; g.add(m); return m;
+  });
+  return { grupo: g, topo: H + 0.05, vaga, fio: (i: number, k: number) => { const m = fios[i]; m.visible = k > 0; m.geometry.setDrawRange(0, Math.floor(clamp01(k) * 90) * 60); } };
+};
+// ---------------- fim da sala do gato ----------------

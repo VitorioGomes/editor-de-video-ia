@@ -1,0 +1,58 @@
+<!-- Estilo Colagem: a montanha de papéis que vira pilha, a máquina com a esteira, o relógio e o cofre, o bilhete que cai, a mão que carimba, o cadeado, e a tarefa puxada da torre que ganha rodas.
+     Para falar de organizar, automatizar, guardar, aprovar e começar por uma coisa só. Mostra as peças do mc-pecas.js. NÃO é molde: a confeitaria, os nomes e os números são exemplo; use os do assunto.
+     Fala: "A confeitaria anotava tudo em papel. Agora cada pedido passa por um lugar só. Entra numa ponta e sai pronto na outra, com nome, sabor e data. De hora em hora, a cópia vai pro cofre. Ninguém precisa lembrar. Nada sai da loja sem a dona aprovar. Só não tenta mudar a loja inteira. Pega uma tarefa só e deixa ela andar sozinha."
+     M: os tempos de todas as palavras. Num vídeo de verdade, uma cena por arquivo, como nos outros exemplos do estilo. -->
+<style>
+<!--#inclui mc-base.css-->
+<!--#inclui mc-pecas.css-->
+.mq-c { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+.mq-c > * { position: absolute; }
+.mq-bolo { width: 110px; height: 120px; }
+.mq-ap { font-weight: 900; font-size: 62px; text-transform: uppercase; color: #1c7a37; border: 8px solid #1c7a37; background: rgba(255,255,255,.93); padding: 2px 14px; opacity: 0; z-index: 8; }
+.mq-bt { background: #ee6839; border: 6px solid #161616; border-radius: 26px; box-shadow: 10px 10px 0 #161616; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 60px; opacity: 0; }
+</style>
+<div class="mc" id="$IDc">
+  <div class="mq-c"><div id="$IDmt" style="left:0;top:0;width:1080px;height:1920px"></div><div id="$IDas" style="left:420px;top:380px;width:240px;height:240px;opacity:0;z-index:90" data-layout-allow-occlusion></div></div>
+  <div class="mq-c"><div id="$IDfx"></div><div id="$IDfl" style="left:0;top:0;width:1080px;height:1920px"></div><div class="mp-folha" id="$IDpd" style="left:425px;top:345px;z-index:4"><b>Pedido da Bia</b><i></i><i></i><i style="width:60%"></i></div><div id="$IDmq" style="left:170px;top:610px"></div></div>
+  <div class="mq-c"><div id="$IDrl" style="left:640px;top:380px;opacity:0"></div><div id="$IDcf" style="left:520px;top:790px;opacity:0"></div><div class="mp-folha" id="$IDk0" style="left:200px;top:440px;background:#ffe3d6;transform:scale(1.4)" data-layout-allow-occlusion><b>Pedidos de hoje</b><i></i><i></i></div><div id="$IDcp" style="left:520px;top:790px;opacity:0"></div><div class="mp-folha" id="$IDf0" style="left:200px;top:440px" data-layout-allow-occlusion><b>Pedidos de hoje</b><i></i><i></i><i></i><i style="width:60%"></i></div><div id="$IDbi" style="left:180px;top:850px" data-layout-allow-occlusion></div></div>
+  <div class="mq-c"><div class="mc-cartao" id="$IDbo" style="left:330px;top:350px;width:420px;height:560px;opacity:0;display:flex;align-items:center;justify-content:center"></div><div class="mq-ap" id="$IDap" style="left:372px;top:660px" data-layout-allow-occlusion>Aprovado</div><div class="mq-bt" id="$IDbt" style="left:340px;top:1060px;width:400px;height:130px">Entregar</div><div id="$IDcd" style="left:640px;top:1010px" data-layout-allow-occlusion></div><div id="$IDmo" style="left:405px;top:350px" data-layout-allow-occlusion></div></div>
+  <div class="mq-c"><div id="$IDtr" style="left:200px;top:780px"></div><div id="$IDas2" style="left:420px;top:370px;width:240px;height:240px;opacity:0;z-index:7" data-layout-allow-occlusion></div><div id="$IDch" style="left:150px;top:716px;width:960px;height:10px;background:#161616;opacity:0"></div><div id="$IDca" style="left:280px;top:500px"></div></div>
+</div>
+<script>
+<!--#inclui mo-base.js-->
+<!--#inclui mc-base.js-->
+<!--#inclui mc-pecas.js-->
+const BOLO = (cor, w = 110) => `<svg viewBox="0 0 110 120" width="${w}" height="${w * 120 / 110}"><g stroke="#161616" stroke-width="5" stroke-linejoin="round"><rect x="14" y="58" width="82" height="50" rx="6" fill="${cor}"/><path d="M14 66c0-16 12-22 41-22s41 6 41 22c-8 12-14 0-21 0s-10 14-20 14-12-14-20-14-14 12-21 0z" fill="#fff"/><path d="M55 44V26" stroke-width="7"/><path d="M55 8c7 8 7 16 0 18-7-2-7-10 0-18z" fill="#ee6839"/><path d="M4 110h102"/></g></svg>`;
+const some = (s, t) => tl.to(s, { opacity: 0, duration: .16, ease: "power2.in" }, t);
+// 1. os papéis caem, e passam um a um pelo asterisco até virar pilha
+mpEl("$IDas").innerHTML = ASTER3D("$IDa3");
+const monte = mpMontanha("$IDmt", ["Pedido", "Bolo de sábado", "Recado", "Pedido", "Troco", "Sabor?", "Que dia?", "Pedido", "Vela", "Endereço", "Pedido", "Lista", "Bolo da Bia"]);
+monte.chega(t0, T(5) - t0);
+impacto("#$IDas", T(6), { de: 1.6, giro: -90 }); monte.arruma(T(8), T(13) - T(8), [540, 520]); tl.to("#$IDas", { rotation: 200, duration: T(13) - T(7), ease: "none" }, T(7));
+some(["#$IDmt", "#$IDas"], T(14) - .3);
+// 2. a folha entra na fenda; a máquina acende uma luz por palavra e solta os bolos na esteira
+const L = (d) => `<svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="#161616" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const maq = mpMaquina("$IDmq", [L('<circle cx="12" cy="8" r="4.500"/><path d="M4 21c0-5 3-7 8-7s8 2 8 7"/>'), L('<path d="M4 11h16v9H4zM4 15h16M12 11V6"/>'), L('<rect x="4" y="5" width="16" height="15"/><path d="M4 10h16M8 3v4M16 3v4"/>')]);
+maq.chega(T(14) - .32); mpCai("#$IDpd", T(15) - .1, { dy: -200, giro: [12, -3] }); maq.engole("#$IDpd", T(16) + .1); maq.gira(T(17), T(27));
+const est = mpEsteira("$IDfx", "$IDfl", ["#f4a9b8", "#8fc3a5", "#f7c65b", "#8ab4d8"].map((c) => BOLO(c)), [T(19), T(21) + .1, T(23) + .12, T(25)], { maquina: maq }); est.chega(T(15));
+[23, 24, 26].forEach((i, k) => maq.acende(k, T(i)));
+some(["#$IDfx", "#$IDfl", "#$IDmq"], T(27) - .26);
+// 3. uma volta do relógio, uma cópia no cofre; e o lembrete que ninguém mais precisa
+const rel = mpRelogio("$IDrl"), cof = mpCofre("$IDcf", "$IDcp"); tl.set("#$IDf0", { scale: 1.4 }, t0); tl.set("#$IDk0", { scale: 1.4 }, t0);
+mpFT("#$IDf0", T(27) - .46, { opacity: 0, y: -300, rotation: -12 }, { opacity: 1, y: 0, rotation: -3 }, .26, "power2.in"); impacto("#$IDrl", T(28), { de: 1.5, giro: -20 }); rel.volta(T(28) + .3, .8); rel.volta(T(32));
+["#$IDcf", "#$IDcp"].forEach((s) => mpFT(s, T(30), { opacity: 0, y: 60 }, { opacity: 1, y: 0 }, .34)); cof.abre(T(31) + .1); tl.set("#$IDk0", { opacity: 1 }, T(32) + .3); cof.guarda("#$IDk0", T(33) + .1, 405, 425); cof.fecha(T(35) + .2);
+const bil = mpBilhete("$IDbi", "lembrar de anotar!"); bil.cola(T(36)); bil.despenca(T(38) - .1);
+some(["#$IDf0", "#$IDrl", "#$IDcf", "#$IDcp", "#$IDk0"], T(39) - .2);
+// 4. sem o carimbo dela, o botão fica trancado; com o carimbo, destranca
+mpEl("$IDbo").innerHTML = BOLO("#f4a9b8", 330); quadro("#$IDbo", T(39) - .14); quadro("#$IDbt", T(39)); tl.set("#$IDbt", { backgroundColor: "#dcd6c8" }, t0);
+const cad = mpCadeado("$IDcd", "#$IDbt"), mao = mpMao("$IDmo"); cad.tranca(T(40) - .1); cad.nega(T(42));
+mao.carimba(T(46) + .1, "#$IDap"); some("#$IDcd", T(46) + .3); tl.to("#$IDbt", { backgroundColor: "#ee6839", duration: .1 }, T(46) + .36); mpPulsa("#$IDbt", T(46) + .36);
+some(["#$IDbo", "#$IDbt", "#$IDap"], T(47) - .06);
+// 5. a torre inteira só balança; uma tarefa sai, ganha rodas e anda
+const tor = mpTorre("$IDtr", [["Compras", "Estoque", 330], ["Entregas", "Fotos", 370], ["Lista de pedidos", "Troco", 430], ["Recados", "Vitrine", 320]]); mpEl("$IDas2").innerHTML = ASTER3D("$IDa4");
+tor.chega(T(47) + .1); mpFT("#$IDas2", T(49), { opacity: 0, y: -300, rotation: -90 }, { opacity: 1, y: 0, rotation: 0 }, .3, "back.out(1.6)");
+[50, 53].forEach((i, k) => { tl.to("#$IDas2", { keyframes: [{ y: -40, duration: .1 }, { y: 172, scaleX: 1.12, scaleY: .86, duration: .13, ease: "power3.in" }, { y: 20, scaleX: 1, scaleY: 1, duration: .22 }] }, T(i)); tor.balanca(T(i) + .23, k ? -1 : 1); });
+tl.to("#$IDas2", { opacity: 0, x: 380, duration: .26 }, T(54) - .16); tor.puxa(2, 0, T(55) - .2);
+const car = mpCarro("$IDca", "Lista de pedidos"); mpArco("#$IDca", T(55) + .41, [-120, 496], [0, 0], { dura: .42, alto: 40, esc: [.85, 1], giro: [-6, 0] });
+mpFT("#$IDch", T(58), { opacity: 1, scaleX: 0 }, { opacity: 1, scaleX: 1, transformOrigin: "0% 50%" }, .3); car.rodas(T(58) + .2); car.anda(T(61), 1000, t0 + D - T(61));
+</script>

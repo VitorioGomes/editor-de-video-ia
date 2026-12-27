@@ -4443,7 +4443,72 @@ def gravata_claude():
     return r
 
 
+# ---------------- o gato vivo (2026-12-27): cabeça e três corpos fundidos. As patas, o rabo, os olhos, a boca e a pintura são do motor/gato.ts
+def _gato_bola(c, r):
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=1, location=c, segments=48, ring_count=32)
+    o = bpy.context.active_object; o.scale = r if isinstance(r, tuple) else (r, r, r); return o
+
+
+def _gato_orelha(sx, r1, dep, desl=(0, 0, 0), afina=0.55):
+    # cone de bico redondo, achatado, aberto para fora
+    bpy.ops.mesh.primitive_cone_add(radius1=r1, radius2=r1 * 0.2, depth=dep, vertices=48, location=(sx * 0.178 + desl[0], 0.0 + desl[1], 0.225 + desl[2]), rotation=(0.1, sx * 0.3, sx * -0.25))
+    o = bpy.context.active_object; o.scale = (1, afina, 1); return o
+
+
+def _gato_fundir(objs, nome, m, root, voxel=0.011, suave=14, tira=()):
+    for x in bpy.context.selected_objects: x.select_set(False)
+    for o in objs: o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    bpy.ops.object.join(); o = bpy.context.active_object
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    def mod(t, **k):
+        md = o.modifiers.new("m", t)
+        for a, b in k.items(): setattr(md, a, b)
+        E.active(o); bpy.ops.object.modifier_apply(modifier=md.name)
+    mod('REMESH', mode='VOXEL', voxel_size=voxel)
+    for t in tira:
+        E.active(t); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+        mod('BOOLEAN', operation='DIFFERENCE', object=t, solver='EXACT'); bpy.data.objects.remove(t)
+    if tira: mod('REMESH', mode='VOXEL', voxel_size=voxel)
+    mod('SMOOTH', factor=0.5, iterations=suave)
+    bpy.ops.object.shade_smooth()
+    o.data.materials.clear(); o.data.materials.append(m); o.parent = root; o.name = nome
+    return o
+
+
+def gato_cab():
+    root = empty("gato_cab"); p = E.mat("gato_pelo", "#ffffff", 0.8, sheen=0.4)
+    l = [_gato_bola((0, 0, 0), (0.275, 0.225, 0.222))]
+    for s in (-1, 1):
+        l += [_gato_bola((s * 0.155, -0.055, -0.075), (0.135, 0.13, 0.11)), _gato_bola((s * 0.05, -0.2, -0.08), (0.068, 0.062, 0.052)), _gato_orelha(s, 0.118, 0.25)]
+    l += [_gato_bola((0, -0.175, -0.125), (0.055, 0.06, 0.04)), _gato_bola((0, -0.17, -0.02), (0.06, 0.07, 0.07))]
+    _gato_fundir(l, "gato_cab_malha", p, root, 0.009, 16, [_gato_orelha(s, 0.08, 0.19, (s * 0.012, -0.062, 0.03), 0.42) for s in (-1, 1)])
+    return root
+
+
+def gato_sentado():
+    root = empty("gato_sentado"); p = E.mat("gato_pelo", "#ffffff", 0.8, sheen=0.4)
+    l = [_gato_bola((0, 0.1, 0.27), (0.29, 0.28, 0.27)), _gato_bola((0, -0.02, 0.45), (0.215, 0.2, 0.27)), _gato_bola((0, -0.05, 0.66), (0.165, 0.155, 0.16))]
+    for s in (-1, 1): l += [_gato_bola((s * 0.215, 0.03, 0.18), (0.125, 0.21, 0.18)), _gato_bola((s * 0.235, -0.17, 0.05), (0.07, 0.125, 0.05)), _gato_bola((s * 0.11, -0.1, 0.5), (0.085, 0.09, 0.12))]
+    _gato_fundir(l, "gato_sentado_malha", p, root, 0.012, 22); return root
+
+
+def gato_deitado():
+    root = empty("gato_deitado"); p = E.mat("gato_pelo", "#ffffff", 0.8, sheen=0.4)
+    l = [_gato_bola((0, 0.22, 0.225), (0.29, 0.36, 0.225)), _gato_bola((0, -0.1, 0.22), (0.24, 0.27, 0.215)), _gato_bola((0, -0.24, 0.28), (0.165, 0.15, 0.155))]
+    for s in (-1, 1): l += [_gato_bola((s * 0.235, 0.3, 0.14), (0.11, 0.2, 0.14)), _gato_bola((s * 0.27, 0.12, 0.045), (0.065, 0.12, 0.045)), _gato_bola((s * 0.13, -0.18, 0.13), (0.09, 0.13, 0.11))]
+    _gato_fundir(l, "gato_deitado_malha", p, root, 0.012, 22); return root
+
+
+def gato_em_pe():
+    root = empty("gato_em_pe"); p = E.mat("gato_pelo", "#ffffff", 0.8, sheen=0.4)
+    l = [_gato_bola((0, 0.03, 0.47), (0.205, 0.4, 0.195)), _gato_bola((0, -0.25, 0.5), (0.18, 0.2, 0.2)), _gato_bola((0, 0.29, 0.47), (0.2, 0.2, 0.2)), _gato_bola((0, -0.4, 0.62), (0.145, 0.14, 0.15))]
+    for s in (-1, 1): l += [_gato_bola((s * 0.12, -0.27, 0.42), (0.08, 0.1, 0.14)), _gato_bola((s * 0.13, 0.31, 0.39), (0.09, 0.13, 0.15))]
+    _gato_fundir(l, "gato_em_pe_malha", p, root, 0.012, 22); return root
+
+
 PECAS = {
+    "gato_cab": gato_cab, "gato_sentado": gato_sentado, "gato_deitado": gato_deitado, "gato_em_pe": gato_em_pe,
     "poltrona_investidor": poltrona_investidor, "moto_entrega": moto_entrega, "marmita_fit": marmita_fit, "freezer_novo": freezer_novo, "porta_cliente": porta_cliente, "camera_tv": camera_tv, "refletor_palco": refletor_palco, "gravata_claude": gravata_claude,
     "caixote_feira": caixote_feira, "balanca_feira": balanca_feira, "sacola_feira": sacola_feira, "facao_feira": facao_feira, "barraca_feira": barraca_feira,
     "geladeira": geladeira, "pote_comida": pote_comida, "lixeira": lixeira, "panela": panela, "ilha_cozinha": ilha_cozinha, "bancada_cozinha": bancada_cozinha, "marmita": marmita, "avental_claude": avental_claude, "chapeu_chef": chapeu_chef, "pasta_aberta": pasta_aberta, "despertador": despertador,

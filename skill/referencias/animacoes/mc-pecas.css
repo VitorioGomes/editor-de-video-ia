@@ -1,0 +1,37 @@
+/* Peças do Estilo Colagem que rodam, guardam, empilham e andam: inclua com o comentário "#inclui mc-pecas.css" depois do mc-base.css.
+   Cada peça é desenhada pelo mc-pecas.js dentro de um <div> vazio, com position: absolute e o left e o top da cena. */
+.mp-p { position: absolute; }
+.mp-p svg { display: block; overflow: visible; }
+.mp-nome { position: absolute; left: 0; right: 0; text-align: center; }
+/* cofre (400 x 430) */
+.mp-cofre { width: 400px; height: 430px; }
+.mp-cofre > * { position: absolute; }
+.mp-cofre .cx { left: 0; top: 0; width: 400px; height: 400px; background: var(--mc-bege); border: 6px solid var(--mc-tinta); border-radius: 26px; box-shadow: 12px 12px 0 var(--mc-tinta); }
+.mp-cofre .in { left: 44px; top: 44px; width: 312px; height: 312px; background: var(--mc-tinta); border-radius: 10px; }
+.mp-cofre .pe { top: 400px; width: 70px; height: 30px; background: var(--mc-tinta); }
+.mp-cofre .pt { left: 40px; top: 40px; width: 320px; height: 320px; background: #fff; border: 6px solid var(--mc-tinta); border-radius: 14px; transform-origin: 0 50%; }
+.mp-cofre .vo { position: absolute; left: 70px; top: 70px; width: 168px; height: 168px; }
+/* folha solta: jornal, pedido, recado (230 x 250) */
+.mp-folha { position: absolute; width: 230px; height: 250px; padding: 14px 16px; background: #fff; border: 4px solid var(--mc-tinta); box-shadow: 7px 7px 0 var(--mc-tinta); overflow: hidden; opacity: 0; }
+.mp-folha b { display: block; font-weight: 900; font-size: 32px; line-height: 1.05; letter-spacing: -.02em; }
+.mp-folha i { display: block; height: 10px; border-radius: 5px; background: var(--mc-bege); margin-top: 12px; }
+/* máquina (740 x 310) e esteira */
+.mp-maq { width: 740px; height: 310px; opacity: 0; z-index: 5; }
+.mp-maq > * { position: absolute; }
+.mp-maq .cx { inset: 0; background: var(--mc-laranja); border: 6px solid var(--mc-tinta); border-radius: 30px; box-shadow: 13px 13px 0 var(--mc-tinta); }
+.mp-maq .fe { left: 190px; top: -16px; width: 360px; height: 34px; background: var(--mc-tinta); border-radius: 17px; }
+.mp-maq .bo { left: 30px; top: 296px; width: 210px; height: 44px; background: var(--mc-tinta); border-radius: 0 0 14px 14px; }
+.mp-maq .vi { left: 262px; top: 46px; width: 216px; height: 216px; border-radius: 34px; background: var(--mc-papel); border: 6px solid var(--mc-tinta); display: flex; align-items: center; justify-content: center; }
+.mp-maq .lz { width: 92px; height: 92px; border-radius: 22px; background: #b8481f; border: 5px solid var(--mc-tinta); display: flex; align-items: center; justify-content: center; }
+.mp-est { left: -20px; width: 1120px; height: 44px; background: var(--mc-tinta); border-radius: 22px; opacity: 0; overflow: hidden; }
+.mp-est i { position: absolute; left: -900px; top: 17px; width: 2200px; height: 10px; background: repeating-linear-gradient(90deg, #fcfbf9 0 50px, transparent 50px 100px); }
+.mp-item { position: absolute; width: 184px; height: 326px; background: #fff; border: 5px solid var(--mc-tinta); border-radius: 20px; box-shadow: 9px 9px 0 var(--mc-tinta); overflow: hidden; opacity: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.mp-item img { width: 100%; height: 100%; object-fit: cover; }
+/* bilhete colado com fita */
+.mp-bilhete { position: absolute; width: 330px; height: 290px; background: #f7c65b; border: 4px solid var(--mc-tinta); box-shadow: 8px 8px 0 var(--mc-tinta); opacity: 0; display: flex; align-items: center; justify-content: center; text-align: center; font-family: var(--f-mao), cursive; font-weight: 700; font-size: 54px; line-height: 1.1; }
+.mp-bilhete::before { content: ""; position: absolute; left: 105px; top: -24px; width: 120px; height: 44px; background: rgba(255,255,255,.75); border: 2px solid rgba(22,22,22,.25); }
+/* torre de blocos e o bloco com rodas */
+.mp-bloco { position: absolute; background: #fff; border: 5px solid var(--mc-tinta); box-shadow: 8px 8px 0 var(--mc-tinta); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 38px; letter-spacing: -.015em; white-space: nowrap; opacity: 0; }
+.mp-carro { width: 520px; height: 150px; opacity: 0; z-index: 6; }
+.mp-carro .cx { position: absolute; inset: 0; background: #f7c65b; border: 6px solid var(--mc-tinta); box-shadow: 9px 9px 0 var(--mc-tinta); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 46px; letter-spacing: -.02em; white-space: nowrap; }
+.mp-carro .ro { position: absolute; top: 122px; width: 96px; height: 96px; opacity: 0; }
