@@ -77,6 +77,13 @@ export const animarClaude = (c: THREE.Object3D, f: number, g: Gesto = {}) => {
   // achata a partir da base do corpo (z 0,27), não do meio: a peça continua no chão
   corpo.position.y = 0.27 + 0.4 * h + pulo;
   olhos.position.y = 0.27 + 0.48 * h + pulo;
+  // ao achatar, o corpo alarga também para a frente: o rosto acompanha a face, senão some dentro dele
+  const frente = 0.36 * (w - 1);
+  olhos.position.z = 0.362 + frente;
+  // o Claude que conversa (claude_rosto) tem também boca, olhos felizes e bochechas, soltos do corpo como os olhos
+  for (const [nome, y, z] of [["claude_boca", 0.29, 0.366], ["claude_feliz", 0.49, 0.37], ["claude_bochechas", 0.33, 0.366]] as const) {
+    c.getObjectByName(nome)?.position.set(0, 0.27 + y * h + pulo, z + frente);
+  }
   const extras = [...(g.viradas ?? []), ...(g.pouso !== undefined ? [g.pouso + 1] : [])];
   const pisca = g.susto !== undefined && f >= g.susto && f < g.susto + 20 ? 1 : piscar(f, g.semente ?? 1, extras);
   olhos.scale.set(arregala, pisca * arregala, 1);
