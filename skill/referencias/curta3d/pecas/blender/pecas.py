@@ -4507,7 +4507,121 @@ def gato_em_pe():
     _gato_fundir(l, "gato_em_pe_malha", p, root, 0.012, 22); return root
 
 
+# ---------------- a sala de interrogatório (2026-12-28) ----------------
+def _mats_interrogatorio():
+    globals().update(
+        IT_ESM=E.mat("li_esmalte", "#2f7f6b", 0.32, coat=0.8), IT_ESMD=E.mat("li_dentro", "#fff1cf", 0.5), IT_LATAO=E.mat("li_latao", "#d9a846", 0.28, 0.75),
+        IT_BULBO=E.mat("li_lampada", "#fff3d0", 0.3, emit="#ffe2a0", emit_k=2.0),
+        IT_TAMPO=E.mat("mi_tampo", "#7d8a90", 0.38, 0.35), IT_CORPO=E.mat("mi_corpo", "#46565c", 0.5, 0.15), IT_CORPOE=E.mat("mi_corpo_escuro", "#33424a", 0.55, 0.15), IT_ALUM=E.mat("mi_aluminio", "#b9c3c7", 0.3, 0.7),
+        IT_FELTRO=E.mat("chd_feltro", "#7a5230", 0.92, sheen=0.4), IT_FITA=E.mat("chd_fita", "#2a1b16", 0.7),
+        IT_GAB=E.mat("sbd_gabardine", "#c9a36a", 0.88, sheen=0.3), IT_GABE=E.mat("sbd_gabardine_escura", "#a37f4c", 0.9), IT_BOTAO=E.mat("sbd_botao", "#4a2f1e", 0.4, coat=0.6),
+        IT_PLACA=E.mat("prm_madeira", "#9a6236", 0.6, coat=0.25), IT_PRENDE=E.mat("prm_metal", "#c3cad0", 0.25, 0.8),
+        IT_CABO=E.mat("cn_cabo", "#7c2f22", 0.35, coat=0.8), IT_BLOCO=E.mat("cn_bloco", "#d23b30", 0.4, coat=0.6), IT_BORR=E.mat("cn_borracha", "#5c1712", 0.8),
+        IT_CANO=E.mat("cb_ferro", "#2b2e33", 0.5, 0.5),
+    )
+
+
+def luminaria_interrogatorio():
+    """Luminária de mesa articulada, 0,9 m de altura. A cabeça é li_cabeca (gira em x e y), com a boca para a frente (-Y no Blender); o bulbo é li_bulbo."""
+    _mats_interrogatorio(); r = empty("luminaria_interrogatorio")
+    cyl(0.145, 0.04, (0, 0, 0.02), IT_ESM, verts=48, bevel=0.014, parent=r); cyl(0.05, 0.05, (0, 0, 0.055), IT_LATAO, verts=32, bevel=0.012, parent=r)
+    tube([(0, 0, 0.06), (0, 0.05, 0.2), (0, 0.13, 0.38)], 0.016, IT_LATAO, parent=r); sphere(0.034, (0, 0.13, 0.39), IT_ESM, parent=r)
+    tube([(0, 0.13, 0.39), (0, 0.09, 0.55), (0, 0.0, 0.7)], 0.016, IT_LATAO, parent=r); sphere(0.032, (0, 0, 0.7), IT_LATAO, parent=r)
+    c = pivot("li_cabeca", (0, 0, 0.72), r)
+    n = 40
+    def anel(raio, y): return [(raio * math.cos(2 * PI * k / n), y, 0.72 + raio * math.sin(2 * PI * k / n)) for k in range(n)]
+    fora = [anel(0.03, 0.105), anel(0.06, 0.1), anel(0.068, 0.04), anel(0.085, 0.0), anel(0.13, -0.09), anel(0.158, -0.17), anel(0.163, -0.18)]
+    dentro = [anel(0.152, -0.178), anel(0.12, -0.09), anel(0.075, -0.005), anel(0.02, 0.0)]
+    a = casca(fora + dentro, IT_ESM); adopt(a, c)
+    adopt(cyl(0.118, 0.006, (0, -0.092, 0.72), IT_ESMD, rot=(PI / 2, 0, 0), verts=40, bevel=0.002), c)
+    s = sphere(0.075, (0, -0.125, 0.72), IT_BULBO, sub=4, name="li_bulbo"); adopt(s, c)
+    return r
+
+
+def mesa_interrogatorio():
+    """Escrivaninha de aço, 2,5 x 0,8 x 0,62 m, fechada na frente."""
+    _mats_interrogatorio(); r = empty("mesa_interrogatorio")
+    box((2.5, 0.82, 0.055), (0, 0, 0.5925), IT_TAMPO, bevel=0.02, parent=r)
+    box((2.36, 0.7, 0.5), (0, 0.02, 0.315), IT_CORPO, bevel=0.02, parent=r)
+    for x in (-0.79, 0.0, 0.79):
+        box((0.68, 0.05, 0.36), (x, -0.335, 0.32), IT_CORPOE, bevel=0.02, parent=r)
+    for x in (-1.13, 1.13):
+        for y in (-0.28, 0.32):
+            cyl(0.035, 0.08, (x, y, 0.04), IT_ALUM, verts=20, bevel=0.008, parent=r)
+    return r
+
+
+def chapeu_detetive():
+    """Chapéu de feltro para o Claude, 1,3 x 0,98 x 0,4 m: aba larga, copa com o vinco e a fita."""
+    _mats_interrogatorio(); r = empty("chapeu_detetive"); n = 56
+    def an(a, b, z, onda=0.0, p=2.6):
+        q = []
+        for k in range(n):
+            t = 2 * PI * k / n; c, s = math.cos(t), math.sin(t); m = (abs(c) ** p + abs(s) ** p) ** (-1 / p)
+            q.append((a * m * c, b * m * s, z + onda * abs(c) ** 3 - onda * 0.5 * max(0, -s) ** 3))
+        return q
+    casca([an(0.46, 0.34, 0.01), an(0.63, 0.49, 0.0, 0.07), an(0.65, 0.51, 0.016, 0.075), an(0.63, 0.49, 0.036, 0.075), an(0.44, 0.33, 0.045), an(0.43, 0.32, 0.12), an(0.4, 0.29, 0.29), an(0.36, 0.25, 0.345), an(0.27, 0.17, 0.36), an(0.2, 0.09, 0.325)], IT_FELTRO, parent=r, name="copa", angulo=60)
+    casca([an(0.44, 0.33, 0.045), an(0.452, 0.342, 0.05), an(0.446, 0.336, 0.13), an(0.43, 0.32, 0.135)], IT_FITA, parent=r, name="fita", angulo=60)
+    return r
+
+
+def sobretudo_detetive():
+    """O sobretudo do Claude (só a parte de baixo do corpo), 1,06 x 0,86 x 0,34 m: frente fechada, lapelas em V, gola em pé, botões e cinto. Pivô na base."""
+    _mats_interrogatorio(); r = empty("sobretudo_detetive")
+    box((1.045, 0.765, 0.24), (0, 0, 0.12), IT_GAB, bevel=0.07, seg=6, parent=r)
+    box((1.06, 0.78, 0.05), (0, 0, 0.035), IT_GABE, bevel=0.02, parent=r)
+    for s in (-1, 1):
+        q = [(s * 0.02, 0.07), (s * 0.13, 0.08), (s * 0.4, 0.17), (s * 0.33, 0.2), (s * 0.47, 0.235), (s * 0.44, 0.3), (s * 0.2, 0.3)]
+        extrude(q if s > 0 else q[::-1], -0.435, -0.36, IT_GABE, bevel=0.012, parent=r)
+        for z in (0.075, 0.15):
+            sphere(0.026, (s * (0.2 + (z - 0.075) * 1.6), -0.386, z), IT_BOTAO, scale=(1, 0.5, 1), parent=r)
+    return r
+
+
+def prancheta_mao():
+    """Prancheta de mão, 0,46 x 0,03 x 0,62 m, em pé, com a folha em prancheta_mao_face e o prendedor em cima. A folha solta é feita na cena."""
+    _mats_interrogatorio(); r = empty("prancheta_mao")
+    box((0.46, 0.022, 0.62), (0, 0, 0.31), IT_PLACA, bevel=0.01, parent=r)
+    screen((0.4, 0.004, 0.52), (0, -0.0135, 0.285), E.PAPEL, r, "prancheta_mao_face")
+    box((0.2, 0.04, 0.05), (0, -0.026, 0.575), IT_PRENDE, bevel=0.012, parent=r); cyl(0.024, 0.07, (0, -0.03, 0.6), IT_PRENDE, rot=(0, PI / 2, 0), verts=24, bevel=0.006, parent=r)
+    return r
+
+
+def carimbo_grande():
+    """O carimbo grande, 0,36 x 0,2 x 0,46 m, com a borracha embaixo (pivô nela) e a etiqueta em carimbo_grande_face."""
+    _mats_interrogatorio(); r = empty("carimbo_grande")
+    box((0.33, 0.17, 0.03), (0, 0, 0.015), IT_BORR, bevel=0.006, parent=r); box((0.36, 0.2, 0.15), (0, 0, 0.1), IT_BLOCO, bevel=0.022, parent=r)
+    screen((0.3, 0.004, 0.115), (0, -0.102, 0.1), E.PAPEL, r, "carimbo_grande_face")
+    cyl(0.045, 0.03, (0, 0, 0.185), IT_LATAO, verts=32, bevel=0.008, parent=r); cyl(0.035, 0.18, (0, 0, 0.27), IT_CABO, verts=32, bevel=0.01, r2=0.026, parent=r); sphere(0.066, (0, 0, 0.39), IT_CABO, scale=(1, 1, 0.92), sub=4, parent=r)
+    return r
+
+
+def cadeira_interrogatorio():
+    """Cadeira de aço, 0,62 x 0,55 x 1,1 m: o encosto aparece atrás de quem senta."""
+    _mats_interrogatorio(); r = empty("cadeira_interrogatorio")
+    for s in (-1, 1): tube([(s * 0.27, 0.24, 0.02), (s * 0.27, 0.22, 0.5), (s * 0.27, 0.27, 1.02), (s * 0.22, 0.28, 1.08)], 0.022, IT_ALUM, parent=r)
+    tube([(-0.22, 0.28, 1.08), (0.22, 0.28, 1.08)], 0.022, IT_ALUM, parent=r)
+    box((0.5, 0.04, 0.34), (0, 0.255, 0.87), IT_CORPOE, bevel=0.016, parent=r); box((0.56, 0.5, 0.05), (0, 0, 0.47), IT_CORPOE, bevel=0.02, parent=r)
+    for s in (-1, 1): tube([(s * 0.25, -0.22, 0.46), (s * 0.25, -0.23, 0.02)], 0.022, IT_ALUM, parent=r)
+    return r
+
+
+def cabideiro():
+    """Cabideiro de pé com um sobretudo pendurado, 0,7 x 0,5 x 1,95 m."""
+    _mats_interrogatorio(); r = empty("cabideiro")
+    cyl(0.026, 1.8, (0, 0, 0.95), IT_CANO, verts=20, bevel=0.005, parent=r); sphere(0.05, (0, 0, 1.9), IT_LATAO, parent=r)
+    for k in range(4):
+        a = k * PI / 2 + 0.4; c, s = math.cos(a), math.sin(a)
+        tube([(0, 0, 0.16), (c * 0.18, s * 0.18, 0.1), (c * 0.28, s * 0.28, 0.02)], 0.02, IT_CANO, parent=r); tube([(0, 0, 1.66), (c * 0.13, s * 0.13, 1.66), (c * 0.19, s * 0.19, 1.78)], 0.015, IT_CANO, parent=r)
+    n = 28
+    def an(a, b, z, o=0.0): return [(a * math.cos(2 * PI * k / n) * (1 + o * math.sin(5 * 2 * PI * k / n)), -0.12 + b * math.sin(2 * PI * k / n) * (1 + o * math.sin(5 * 2 * PI * k / n)), z) for k in range(n)]
+    casca([an(0.05, 0.05, 1.72), an(0.1, 0.09, 1.66), an(0.22, 0.12, 1.54), an(0.25, 0.14, 1.2, 0.04), an(0.28, 0.17, 0.8, 0.08), an(0.31, 0.2, 0.52, 0.11), an(0.28, 0.17, 0.52, 0.11)], IT_GAB, parent=r, name="casaco", angulo=60)
+    for s in (-1, 1): tube([(s * 0.21, -0.13, 1.5), (s * 0.29, -0.15, 1.2), (s * 0.29, -0.17, 0.86)], 0.062, IT_GABE, parent=r)
+    return r
+
+
 PECAS = {
+    "luminaria_interrogatorio": luminaria_interrogatorio, "mesa_interrogatorio": mesa_interrogatorio, "chapeu_detetive": chapeu_detetive, "sobretudo_detetive": sobretudo_detetive, "prancheta_mao": prancheta_mao, "carimbo_grande": carimbo_grande, "cadeira_interrogatorio": cadeira_interrogatorio, "cabideiro": cabideiro,
     "gato_cab": gato_cab, "gato_sentado": gato_sentado, "gato_deitado": gato_deitado, "gato_em_pe": gato_em_pe,
     "poltrona_investidor": poltrona_investidor, "moto_entrega": moto_entrega, "marmita_fit": marmita_fit, "freezer_novo": freezer_novo, "porta_cliente": porta_cliente, "camera_tv": camera_tv, "refletor_palco": refletor_palco, "gravata_claude": gravata_claude,
     "caixote_feira": caixote_feira, "balanca_feira": balanca_feira, "sacola_feira": sacola_feira, "facao_feira": facao_feira, "barraca_feira": barraca_feira,

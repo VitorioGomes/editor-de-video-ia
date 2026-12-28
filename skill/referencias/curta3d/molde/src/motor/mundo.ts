@@ -159,6 +159,11 @@ export const LOOKS: Record<string, Look> = {
     skyTop: "#10202a", skyMid: "#173039", horizon: "#1f3f48", sunGlow: "#000000", fog: "#1b343c", fogNear: 14, fogFar: 70,
     sun: "#ffe8cc", sunI: 1.85, sunDir: [0.4, 0.5, 0.75], hemiSky: "#8fb0b6", hemiGround: "#54382a", hemiI: 0.62, env: 0.22, rim: 1.25, ladoCor: "#ffcf9c", claudeProprio: 0.13,
   },
+  /** a sala de interrogatório, à noite: principal quente da luminária, recorte frio da janela e a parede petróleo mais escura que os dois */
+  interrogatorio: {
+    skyTop: "#0b1518", skyMid: "#101e22", horizon: "#172a2f", sunGlow: "#000000", fog: "#15272c", fogNear: 13, fogFar: 60,
+    sun: "#ffe6c0", sunI: 1.7, sunDir: [0.4, 0.5, 0.75], hemiSky: "#7f9ea6", hemiGround: "#3a2f28", hemiI: 0.45, env: 0.2, rim: 1.4, ladoCor: "#ffca8c", claudeProprio: 0.13,
+  },
   /** estúdio: fundo infinito escuro em degradê, luz principal de estúdio e recorte forte (uma coisa no centro) */
   estudio: {
     skyTop: "#0b0e15", skyMid: "#121722", horizon: "#1d2433", sunGlow: "#000000", fog: "#141925", fogNear: 25, fogFar: 120,
