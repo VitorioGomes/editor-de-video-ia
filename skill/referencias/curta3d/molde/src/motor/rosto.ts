@@ -34,7 +34,7 @@ export type Ficha = {
   oculos?: boolean; corOculos?: string; barba?: boolean; bigode?: boolean; bone?: boolean; corBone?: string;
   /** fone de ouvido grande no pescoço (o acessório que muda a silhueta) e a cor dele */
   fone?: boolean; corFone?: string;
-  /** o que vai bordado no peito da roupa ("IA") e a cor do bordado */
+  /** o que vai bordado no peito da roupa (uma palavra curta, até 4 letras; sem ele, a roupa fica lisa) e a cor do bordado */
   peito?: string; corPeito?: string;
   roupa?: string; detalheRoupa?: string; calca?: string; sapato?: string;
 };
@@ -42,7 +42,7 @@ export type Ficha = {
 /** O boneco do Vitório, o personagem fixo do perfil: óculos de armação preta grossa, pele clara,
  *  o cabelo "padrão" (curto, escuro, franja de lado), o fone grande verde-limão no pescoço (a silhueta dele) e o moletom grafite com "IA" bordado em verde-limão. */
 export const FICHA_VITORIO: Ficha = { pele: "#efc4a4", cabelo: "padrao", corCabelo: "#2e211a", oculos: true, corOculos: "#141416", roupa: "#3a3d45", detalheRoupa: "#2e3137", calca: "#2a3346", sapato: "#e8e3da",
-  fone: true, corFone: "#c8f560", peito: "IA", corPeito: "#c8f560" };
+  fone: true, corFone: "#c8f560" };
 
 export const boneco = (kit: Kit, ficha: Ficha = {}) => {
   const f = { pele: "#e8b48f", cabelo: "curto", corCabelo: "#3b2a20", roupa: "#4f7fd1", calca: "#2f3a52", sapato: "#2a2522", ...ficha };
@@ -80,6 +80,22 @@ export const boneco = (kit: Kit, ficha: Ficha = {}) => {
   }
   ver("boneco_saia", baixo === "saia");
   ver("boneco_peito_face", !!f.peito && (cima === "moletom" || cima === "camiseta" || cima === "jaqueta"));
+  if (f.peito && cima === "jaqueta") {
+    // a jaqueta é mais grossa e tem o zíper no meio: o bordado vai menor, no lado esquerdo do peito, assentado no tecido (no gordo, segue a barriga)
+    peitoFace.geometry.computeBoundingBox(); const bb = peitoFace.geometry.boundingBox!, larg = bb.max.x - bb.min.x, tronco = peitoFace.parent!;
+    peitoFace.scale.multiplyScalar(0.55); peitoFace.position.x += larg * 0.42; peitoFace.position.y += larg * 0.1;
+    b.updateMatrixWorld(true);
+    const p0 = tronco.localToWorld(new THREE.Vector3(peitoFace.position.x, peitoFace.position.y, 2)), p1 = tronco.localToWorld(new THREE.Vector3(peitoFace.position.x, peitoFace.position.y, 0));
+    const raio = new THREE.Raycaster(p0, p1.sub(p0).normalize()); raio.layers.enableAll();
+    const toque = raio.intersectObject(no(b, "boneco_cima_jaqueta"), true)[0];
+    if (toque?.face) {
+      const n = toque.face.normal.clone().transformDirection(toque.object.matrixWorld).transformDirection(tronco.matrixWorld.clone().invert());
+      peitoFace.position.copy(tronco.worldToLocal(toque.point.clone())).addScaledVector(n, 0.004);
+      peitoFace.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n);
+    }
+  } else if (f.peito && cima === "moletom" && f.idade === "crianca") {
+    peitoFace.scale.multiplyScalar(0.8); peitoFace.position.y -= 0.012; // na criança, o cordão do capuz desce mais
+  }
   // o corpo (magro, médio, gordo) é a peça (boneco_magro, boneco, boneco_gordo); a altura escala tudo
   const alt = f.altura ?? 1;
   if (alt !== 1) { b.scale.multiplyScalar(alt); b.userData.escala = (b.userData.escala ?? 1) * alt; }

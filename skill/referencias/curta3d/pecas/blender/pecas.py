@@ -841,7 +841,7 @@ def _boneco(nome="boneco", idade="adulto", corpo="medio"):
     for o in g.children:
         if o.type == 'MESH' and o.data.materials and o.data.materials[0] == E.ROUPA and o.location.z < tz0:
             o.scale = (1, td / tw * 1.2, 1)
-    screen((0.3 * tw / 0.52, 0.004, 0.16 * th / 0.5), (0, frente(tz0 + th * 0.58, 0.002), tz0 + th * 0.58), E.ROUPA, tr, "boneco_peito_face")
+    adopt(screen((0.3 * tw / 0.52, 0.004, 0.16 * th / 0.5), (0, frente(tz0 + th * 0.55, 0.002), tz0 + th * 0.55), E.ROUPA, None, "boneco_peito_face"), tr)  # adopt: a altura é contada do chão
 
     # ---- o fone no pescoço
     fone = pivot("boneco_fone", (0, 0, pesc + 0.01), root)
