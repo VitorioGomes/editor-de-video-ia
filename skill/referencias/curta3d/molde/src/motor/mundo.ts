@@ -164,6 +164,11 @@ export const LOOKS: Record<string, Look> = {
     skyTop: "#0b1518", skyMid: "#101e22", horizon: "#172a2f", sunGlow: "#000000", fog: "#15272c", fogNear: 13, fogFar: 60,
     sun: "#ffe6c0", sunI: 1.7, sunDir: [0.4, 0.5, 0.75], hemiSky: "#7f9ea6", hemiGround: "#3a2f28", hemiI: 0.45, env: 0.2, rim: 1.4, ladoCor: "#ffca8c", claudeProprio: 0.13,
   },
+  /** a loja de vestidos, no fim da tarde: principal clara e quente, recorte da porta e a parede sálvia mais escura que os dois */
+  loja: {
+    skyTop: "#1c2822", skyMid: "#25342c", horizon: "#33463c", sunGlow: "#000000", fog: "#33463c", fogNear: 16, fogFar: 80,
+    sun: "#ffeed6", sunI: 1.75, sunDir: [0.4, 0.5, 0.75], hemiSky: "#a9c0b4", hemiGround: "#6a4632", hemiI: 0.6, env: 0.24, rim: 1.3, ladoCor: "#ffd2a0", claudeProprio: 0.12,
+  },
   /** estúdio: fundo infinito escuro em degradê, luz principal de estúdio e recorte forte (uma coisa no centro) */
   estudio: {
     skyTop: "#0b0e15", skyMid: "#121722", horizon: "#1d2433", sunGlow: "#000000", fog: "#141925", fogNear: 25, fogFar: 120,
