@@ -1,0 +1,44 @@
+<!-- A tela que ganha cor e vira modelo das outras: a primeira tela chega crua, em cinza; a cor entra numa varredura; o selo aprova; ela encolhe para o lugar dela, e as outras saem de trás, no mesmo visual. Serve para "acerta uma tela só e o resto segue ela". M: [a tela chega, a cor entra, o selo, a multiplicação]. $R0 a $R5 o nome de cada tela (a primeira é a que aparece grande). Troque COR, TRES e o conteúdo de "corpo" pelo sistema do vídeo. -->
+<style>
+<!--#inclui tc-base.css-->
+<!--#inclui tc-pecas.css-->
+.mu-t { left: 90px; top: 490px; width: 900px; height: 780px; border-radius: 34px; overflow: hidden; background: #fff; box-shadow: var(--tc-sombra); opacity: 0; }
+.mu-t > *, .mu-p > * { position: absolute; }
+.mu-cab { left: 0; right: 0; top: 0; height: 120px; line-height: 120px; padding-left: 44px; font-size: 56px; font-weight: 800; }
+.mu-c { width: 254px; border-radius: 22px; padding: 24px; color: #fff; font-size: 34px; font-weight: 750; }
+.mu-p { position: absolute; left: 90px; top: 490px; width: 438px; height: 248px; border-radius: 26px; overflow: hidden; background: #fff; box-shadow: 0 14px 34px rgba(60,45,30,.16); opacity: 0; }
+.mu-p b { left: 0; right: 0; top: 0; height: 76px; line-height: 76px; padding-left: 28px; font-size: 38px; font-weight: 800; color: #fff; }
+.mu-p i { border-radius: 10px; }
+</style>
+<div class="tc tp" id="$IDc">
+  <div id="$IDps"></div>
+  <div class="mu-t" id="$IDt0"></div><div class="mu-t" id="$IDt1" style="box-shadow:none"></div>
+  <div class="tp-selo" id="$IDs" style="left:912px;top:446px"></div>
+</div>
+<script>
+<!--#inclui mo-base.js-->
+<!--#inclui tc-base.js-->
+<!--#inclui tc-pecas.js-->
+const COR = "#1f5c4a", TRES = ["#1f5c4a", "#d98a3d", "#3d6fa8"], NOMES = ["$R0", "$R1", "$R2", "$R3", "$R4", "$R5"];
+const q = (s) => "#$ID" + s, el = (s) => document.querySelector(q(s));
+// a tela grande: três colunas de cartões. A mesma função desenha a crua (cinza) e a pronta
+const ITENS = [["Costela-de-adão", 0, 0, 250], ["Suculentas", 1, 60, 200], ["Orquídea", 2, 0, 200], ["Samambaia", 0, 280, 250], ["Violeta", 1, 290, 270], ["Jiboia", 2, 230, 260]];
+const corpo = (cru) => `<div class="mu-cab" style="background:${cru ? "#dddad3" : COR};color:${cru ? "#1f1e1c" : "#fff"}">${NOMES[0]}</div>` +
+  ITENS.map(([n, c, y, h]) => `<div class="mu-c" style="left:${44 + c * 279}px;top:${160 + y}px;height:${h}px;background:${cru ? "#8f8c85" : TRES[c]}">${n}</div>`).join("");
+el("t0").innerHTML = corpo(true); el("t1").innerHTML = corpo(false); el("s").innerHTML = tpTraco(TP_VISTO, "#fff", 3.2);
+const b = (x, y, w, h, c, r = 10) => `<i style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${c};border-radius:${r}px"></i>`, CZ = "#d5d2ca";
+const MIOLO = [TRES.map((c, k) => b(28 + k * 134, 100 + k * 12, 120, 120 - k * 24, c)), TRES.map((c, k) => b(28, 102 + k * 44, 34, 34, c, 17) + b(78, 110 + k * 44, 300 - k * 60, 18, CZ)), [52, 84, 40, 70, 104].map((h, k) => b(32 + k * 76, 228 - h, 52, h, TRES[k % 3])),
+  TRES.map((c, k) => b(28, 104 + k * 42, 370 - k * 90, 26, c)), [0, 1].map((l) => [0, 1, 2, 3, 4].map((k) => b(32 + k * 76, 104 + l * 62, 48, 48, k < 4 - l ? TRES[l] : CZ)).join("")), TRES.map((c, k) => b(34 + k * 130, 112, 96, 96, c, 48))];
+el("ps").innerHTML = NOMES.map((n, k) => `<div class="mu-p" id="$IDp${k}" style="left:${90 + (k % 2) * 462}px;top:${490 + Math.floor(k / 2) * 270}px;z-index:${9 - k}"><b style="background:${COR}">${n}</b>${MIOLO[k].join("")}</div>`).join("");
+tl.fromTo(q("t0"), { opacity: 0, y: 110 }, { opacity: 1, y: 0, duration: .4, ease: "back.out(1.3)" }, T(0));
+tl.fromTo(q("t1"), { opacity: 1, clipPath: "inset(0% 100% 0% 0%)" }, { opacity: 1, clipPath: "inset(0% 0% 0% 0%)", duration: .62, ease: "power2.inOut", immediateRender: false }, T(1));
+impacto(q("s"), T(2), { de: 1.9, giro: -14 });
+// a grande encolhe até o retângulo da pequena, e as outras saem de trás: as da direita pela esquerda, as de baixo por cima
+const m = T(3) + .3, ez = { scale: 438 / 900, height: 248 * 900 / 438 };
+tl.set([q("t0"), q("t1")], { transformOrigin: "0 0" }, T(3) - .01);
+tl.to(q("s"), { opacity: 0, scale: .4, duration: .1 }, T(3));
+tl.to([q("t0"), q("t1")], { ...ez, duration: .3, ease: "power3.inOut" }, T(3)); tl.set([q("t0"), q("t1")], { opacity: 0 }, m); tl.set(q("p0"), { opacity: 1 }, m);
+tl.to(q("p0"), { keyframes: [{ scale: 1.05, duration: .1 }, { scale: 1, duration: .22, ease: "back.out(3)" }] }, m);
+for (let k = 1; k < NOMES.length; k++) tl.fromTo(q("p" + k), { opacity: 1, x: k % 2 ? -462 : 0, y: k % 2 ? 0 : -270, scale: .94 }, { opacity: 1, x: 0, y: 0, scale: 1, duration: .32, ease: "back.out(1.1)", immediateRender: false }, m + .06 + k * .12);
+sai(q("c"));
+</script>

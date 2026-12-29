@@ -1,0 +1,48 @@
+<!-- Dois jeitos lado a lado, com o medidor de cada um: o app grande recebe vários pedidos, encolhe e vira o lado direito; o esquerdo chega com um pedido só; os medidores enchem na mesma escala, e o que passa do outro fica marcado. Serve para "testei dos dois jeitos", "este gasta mais", "antes e depois". Os VALORES precisam ser de uma conta de verdade, e a altura sai deles. M: [o app grande chega, encolhe para a direita, o outro chega, os medidores chegam, enche o da esquerda, enche o da direita, o último bloco dele]. $R0 e $R1 os dois lados, $R2 o que se mede (sem valor na tela). Troque PEDIDOS, UM_SO e VALORES. -->
+<style>
+<!--#inclui tc-base.css-->
+<!--#inclui tc-pecas.css-->
+.cp-med { top: 870px; width: 240px; height: 370px; border-radius: 44px; }
+.cp-linha { left: 442px; width: 196px; border-top: 9px dotted #b23c26; transform-origin: left center; opacity: 0; }
+</style>
+<div class="tc tp" id="$IDc">
+  <div id="$IDb"></div><div id="$IDa"></div>
+  <div class="tp-med cp-med" id="$IDm1" style="left:190px"><b>$R2</b></div>
+  <div class="tp-med cp-med" id="$IDm2" style="left:650px"><div class="passa"></div><b>$R2</b></div>
+  <div class="cp-linha" id="$IDl"></div>
+  <div class="tp-rot" id="$IDr1" style="left:95px;width:430px;top:1250px">$R0</div><div class="tp-rot" id="$IDr2" style="left:555px;width:430px;top:1250px">$R1</div>
+</div>
+<script>
+<!--#inclui mo-base.js-->
+<!--#inclui tc-base.js-->
+<!--#inclui tc-pecas.js-->
+const PEDIDOS = ["texto", "fotos", "cores", "menu", "rodapé"], UM_SO = "Faz a página|inteira";
+// o que cada pedido gastou, em qualquer unidade: [o de um pedido só], [um valor por pedido do outro lado]
+const VALORES = [[2.4], [.5, .5, .5, .5, 1.6]];
+const q = (s) => "#$ID" + s, soma = (l) => l.reduce((a, b) => a + b, 0), total = Math.max(...VALORES.map(soma)), A = 370;
+tpApp("$IDa", { x: 110, y: 500, alto: 720, linhas: PEDIDOS.map((p, k) => [p, 92 + k * 92]), letra: 54, altura: 72 });
+tpApp("$IDb", { x: 95, y: 480, alto: 720, linhas: [[UM_SO, 130, 240]], letra: 72, embaixo: 18, resposta: 420 });
+// os pedidos caem um atrás do outro, desde o primeiro quadro, e cabem no tempo até o app encolher
+tl.fromTo(q("a"), { opacity: 1, scale: 1.07, x: -30, y: -20 }, { opacity: 1, scale: 1, x: 0, y: 0, duration: .5, ease: "power3.out" }, T(0));
+const cada = Math.min(.3, (T(1) - T(0) - .5) / PEDIDOS.length);
+PEDIDOS.forEach((p, k) => tpPedido("$IDa", k, T(0) + k * cada));
+// o app grande recua um tiquinho e vira o da direita; só depois o da esquerda entra, para os dois não se tocarem
+tl.to(q("a"), { x: -22, duration: .1, ease: "power2.out" }, T(1) - .1);
+tl.to(q("a"), { x: 445, scale: .5, duration: .5, ease: "power3.inOut" }, T(1)); tl.to(q("a"), { y: -20, duration: .5, ease: "power2.inOut" }, T(1));
+tl.set(q("b"), { scale: .5 }, t0);
+tl.fromTo(q("b"), { opacity: 0, x: -420 }, { opacity: 1, x: 0, duration: .36, ease: "power3.out", immediateRender: false }, Math.max(T(2), T(1) + .3));
+tpPedido("$IDb", 0, Math.max(T(2), T(1) + .3) + .2, .28);
+["m1", "m2", "r1", "r2"].forEach((m, k) => tl.fromTo(q(m), { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: .36, ease: "back.out(1.4)", immediateRender: false }, T(3) + k * .07));
+const n = VALORES[1].length, ate = Math.max(.1, T(6) - T(5));
+tpMede("$IDm1", A, VALORES[0], total, [T(4)]);
+tpMede("$IDm2", A, VALORES[1], total, VALORES[1].map((v, k) => k === n - 1 ? T(6) : T(5) + ate * k / (n - 1)));
+tl.to(q("m1") + " b", { opacity: 1, duration: .15 }, T(4) + .16); tl.to(q("m2") + " b", { opacity: 1, duration: .15 }, T(5) + .2);
+// o que passa do outro lado fica marcado, e uma linha leva o olho de um ao outro
+const um = soma(VALORES[0]) / total, passa = document.querySelector(q("m2") + " .passa"), bate = T(6) + .3;
+Object.assign(passa.style, { bottom: um * A + "px", height: (1 - um) * A + "px" }); document.querySelector(q("l")).style.top = 870 + A - um * A - 4 + "px";
+tl.to(passa, { opacity: 1, duration: .1 }, bate);
+tl.to(q("m2"), { keyframes: [{ x: -14, scaleX: 1.03, scaleY: .92, duration: .06 }, { x: 11, scaleX: 1, scaleY: 1, duration: .09 }, { x: -5, duration: .07 }, { x: 0, duration: .1 }] }, bate);
+tl.fromTo(q("l"), { opacity: 1, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: .28, ease: "power3.out", immediateRender: false }, bate + .16);
+tl.to(passa, { keyframes: [{ opacity: .35, duration: .1 }, { opacity: 1, duration: .16 }], repeat: 1, repeatDelay: .2 }, bate + .6);
+sai(q("c"));
+</script>

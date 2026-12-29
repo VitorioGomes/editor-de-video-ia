@@ -1,0 +1,40 @@
+<!-- A conversa relida e as checagens refeitas a cada pedido novo: chega um balão, as marcas apagam, o asterisco volta ao topo e desce acendendo as mensagens, e as checagens rodam outra vez. A leitura fica mais longa a cada volta. Serve para "a cada mensagem ele lê tudo de novo" e "refaz os testes sempre". M: [a janela chega, o pedido, a leitura, as checagens, e de novo pedido, leitura, checagens para cada volta, e por último o fim da última checagem]. $R0 o nome das checagens. Troque PEDIDOS, JA (quantos já estão na conversa) e CHECAGENS. -->
+<style>
+<!--#inclui tc-base.css-->
+<!--#inclui tc-pecas.css-->
+.re-olho { left: 76px; top: 0; width: 92px; height: 92px; border-radius: 50%; background: #fff; padding: 17px; box-shadow: 0 12px 28px rgba(120,60,30,.28); opacity: 0; }
+.re-chk { left: 130px; top: 1150px; width: 860px; height: 156px; background: #fff; border-radius: 34px; box-shadow: var(--tc-sombra); opacity: 0; }
+.re-chk > * { position: absolute; }
+</style>
+<div class="tc tp" id="$IDc">
+  <div id="$IDe"></div>
+  <div class="re-chk" id="$IDk"><div id="$IDg" style="left:78px;top:18px;width:64px;height:64px"></div><b style="left:0;width:220px;top:90px;text-align:center;font-size:36px">$R0</b><div class="tp-chk" id="$IDt" style="left:236px;top:22px;width:600px;height:116px"></div></div>
+  <div class="re-olho" id="$IDo"></div>
+</div>
+<script>
+<!--#inclui mo-base.js-->
+<!--#inclui tc-base.js-->
+<!--#inclui tc-pecas.js-->
+const PEDIDOS = ["o cabeçalho", "a galeria", "o contato", "o rodapé", "as cores"], JA = 2, CHECAGENS = 45;
+const q = (s) => "#$ID" + s, Y = 478, PASSO = 82, TOPO = 80, H = 66, voltas = PEDIDOS.length - JA;
+tpApp("$IDe", { x: 130, y: Y, alto: 652, linhas: PEDIDOS.map((p, k) => [p, TOPO + k * PASSO]), letra: 50, altura: H });
+tpGrade("$IDt", CHECAGENS, 15, 33, 40);
+document.querySelector(q("o")).innerHTML = ASTER; document.querySelector(q("g")).innerHTML = tpTraco('<path d="M20 12a8 8 0 1 1-2.600-5.900M20 3.500v4.200h-4.200"/>', "#d4704e", 2.6);
+const lin = (k) => q("e" + k), yo = (k) => Y + TOPO + k * PASSO + H / 2 - 46;
+tl.fromTo(q("e"), { opacity: 0, y: 100 }, { opacity: 1, y: 0, duration: .38, ease: "back.out(1.4)" }, T(0));
+tl.fromTo(q("k"), { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: .38, ease: "back.out(1.4)" }, T(0) + .08);
+for (let k = 0; k < JA; k++) tl.set([lin(k) + " .tp-bal", lin(k) + " .tp-rsp"], { opacity: 1 }, t0);
+tl.set(q("o"), { y: yo(0) }, t0); tl.fromTo(q("o"), { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .3, ease: "back.out(2.4)" }, T(1));
+for (let v = 0; v < voltas; v++) {
+  const k = JA + v, chega = T(1 + v * 3), le = T(2 + v * 3), testa = T(3 + v * 3), depois = T(4 + v * 3), dl = Math.max(.18, testa - le - .06), dt = Math.max(.2, (v < voltas - 1 ? depois - testa - .06 : depois - testa));
+  tpZera("$IDt", chega); tpPedido("$IDe", k, chega, .18);
+  tl.to(q("o"), { y: yo(0), duration: .12, ease: "power2.inOut" }, le - .12);
+  tl.to(q("o"), { y: yo(k), rotation: "+=" + 60 * (k + 1), duration: dl, ease: "sine.inOut" }, le);
+  // cada mensagem acende na hora em que o asterisco passa por ela (o inverso da curva sine.inOut)
+  for (let j = 0; j <= k; j++) tl.fromTo(lin(j) + " .tp-luz", { opacity: 0 }, { opacity: 1, duration: .06, immediateRender: false }, le + dl * Math.acos(1 - 2 * j / k) / Math.PI - (j ? .03 : 0));
+  tl.to(PEDIDOS.slice(0, k + 1).map((p, j) => lin(j) + " .tp-luz"), { opacity: 0, duration: .12 }, le + dl + .04);
+  tl.to(q("g"), { rotation: "+=360", duration: dt, ease: "power2.inOut" }, testa); tpRoda("$IDt", testa, dt);
+}
+tl.to(q("k"), { keyframes: [{ scale: 1.05, duration: .1 }, { scale: 1, duration: .22, ease: "back.out(3)" }] }, T(1 + voltas * 3));
+sai(q("c"));
+</script>

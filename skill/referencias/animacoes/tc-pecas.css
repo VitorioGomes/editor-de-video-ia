@@ -1,0 +1,29 @@
+/* Peças do Estilo Tela do Claude para comparar e repetir: o app em tamanho de ilustração (base de 860 px; pela metade, dois lado a
+   lado), o medidor vertical, a grade de checagens e a tela de sistema pequena. Inclua depois do tc-base.css. */
+.tp > * { position: absolute; }
+.tp-app { width: 860px; background: var(--tc-app); border: 3px solid var(--tc-borda); border-radius: 44px; overflow: hidden; box-shadow: 0 50px 110px rgba(60,45,30,.16); transform-origin: 0 0; opacity: 0; }
+.tp-app > *, .tp-caixa > *, .tp-ln > *, .tp-rsp > * { position: absolute; }
+.tp-barra { left: 0; right: 0; top: 0; height: 64px; background: #f6f5f0; border-bottom: 3px solid var(--tc-borda); }
+.tp-barra i { position: absolute; top: 20px; width: 22px; height: 22px; border-radius: 50%; }
+.tp-caixa { left: 28px; right: 28px; bottom: 28px; height: 128px; background: #fff; border: 3px solid var(--tc-borda); border-radius: 36px; }
+.tp-mais { left: 24px; top: 26px; width: 70px; height: 70px; border-radius: 50%; border: 3px solid var(--tc-borda); font-size: 50px; line-height: 60px; text-align: center; color: #6f6c65; }
+.tp-abas { left: 116px; top: 22px; height: 78px; padding: 6px; border-radius: 20px; background: #efeee9; display: flex; font-size: 44px; }
+.tp-abas span { padding: 0 24px; display: flex; align-items: center; border-radius: 15px; color: var(--tc-apagado); }
+.tp-abas span.on { background: #fff; color: var(--tc-texto); font-weight: 600; box-shadow: 0 2px 5px rgba(0,0,0,.1); }
+.tp-env { right: 22px; top: 21px; width: 80px; height: 80px; border-radius: 50%; background: var(--tc-laranja); padding: 18px; }
+.tp-ln { left: 40px; right: 40px; }
+.tp-luz { left: -20px; right: -20px; border-radius: 26px; background: #f8dccf; opacity: 0; }
+.tp-bal { right: 0; top: 0; border-radius: 34px; background: #ebe8df; font-weight: 600; white-space: nowrap; opacity: 0; }
+.tp-rsp { left: 0; opacity: 0; }
+.tp-rsp i { height: 22px; border-radius: 11px; background: #d8d4c9; transform-origin: left center; }
+.tp-med { background: #dcd9d1; overflow: hidden; opacity: 0; }
+.tp-med > * { position: absolute; left: 0; right: 0; }
+.tp-med > div { background: var(--tc-laranja); transform-origin: center bottom; }
+.tp-med > .passa { background: #b23c26; opacity: 0; z-index: 2; }
+.tp-med > b { bottom: 7px; line-height: 50px; text-align: center; color: #fff; font-weight: 800; font-size: 40px; opacity: 0; z-index: 3; }
+.tp-rot { font-weight: 800; font-size: 40px; text-align: center; white-space: nowrap; opacity: 0; }
+.tp-chk i, .tp-chk u { position: absolute; border-radius: 22%; }
+.tp-chk i { background: #d5d2ca; }
+.tp-chk u { background: var(--tc-verde); padding: 5px; }
+.tp-chk u svg { width: 100%; height: 100%; }
+.tp-selo { width: 104px; height: 104px; border-radius: 50%; background: var(--tc-verde); padding: 20px; box-shadow: 0 12px 26px rgba(40,90,60,.25); opacity: 0; }
