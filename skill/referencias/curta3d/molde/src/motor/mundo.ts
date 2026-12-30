@@ -169,6 +169,11 @@ export const LOOKS: Record<string, Look> = {
     skyTop: "#1c2822", skyMid: "#25342c", horizon: "#33463c", sunGlow: "#000000", fog: "#33463c", fogNear: 16, fogFar: 80,
     sun: "#ffeed6", sunI: 1.75, sunDir: [0.4, 0.5, 0.75], hemiSky: "#a9c0b4", hemiGround: "#6a4632", hemiI: 0.6, env: 0.24, rim: 1.3, ladoCor: "#ffd2a0", claudeProprio: 0.12,
   },
+  /** a praia, na noite da virada: principal quente das tochas, recorte azul da lua e o mar mais escuro que os dois */
+  praia: {
+    skyTop: "#060a20", skyMid: "#142252", horizon: "#46467c", sunGlow: "#000000", fog: "#232c5a", fogNear: 26, fogFar: 260,
+    sun: "#ffe8cc", sunI: 1.42, sunDir: [0.4, 0.5, 0.75], hemiSky: "#8fa3e0", hemiGround: "#5c4738", hemiI: 0.5, env: 0.2, rim: 1.3, estrelas: 1, ladoCor: "#ffd2a0", claudeProprio: 0.13,
+  },
   /** estúdio: fundo infinito escuro em degradê, luz principal de estúdio e recorte forte (uma coisa no centro) */
   estudio: {
     skyTop: "#0b0e15", skyMid: "#121722", horizon: "#1d2433", sunGlow: "#000000", fog: "#141925", fogNear: 25, fogFar: 120,

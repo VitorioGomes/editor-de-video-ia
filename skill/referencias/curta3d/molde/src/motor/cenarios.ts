@@ -58,6 +58,7 @@
 //   lojaVestidos(kit, o) loja de vestidos de festa, no fim da tarde: araras, manequins, espelho de lâmpadas, provador, letreiro e a porta com sino que abre
 //                     para a rua. Use com LOOKS.loja. Servem em qualquer cena: vestidoFesta, vestidoQueAnda, manequim, arara, etiquetaValor, carimboPalavra,
 //                     tabletBotao, maoAponta e fitaMetrica.
+//   praiaNoite(o)        a praia na noite da virada, em motor/praia.ts: areia que se escreve, a onda que apaga e revela, fogos. Use com LOOKS.praia.
 // As partes também servem soltas: pisoTextura(), pisoMadeira(), paisagem(), cartaz(), telaCodigo(), telaGrafico(),
 // cidade(), lua(), cordaoDeLuzes(), PoeiraNoAr, volumeDeLuz().
 import * as THREE from "three";
